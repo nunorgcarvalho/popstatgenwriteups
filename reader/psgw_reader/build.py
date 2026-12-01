@@ -195,9 +195,12 @@ def run(doc: Path, out: Path, write_site: bool, fresh: bool = False,
         res.warnings.append("site not written: a fidelity check failed")
         return 1, res
 
+    # Stage 3 (figures) and the reference list: the figure and citation stage (task T2).
+    figs, entries = stage_figures_and_bib(doc, src, conv, run1, out, cache, res)
+
     # Stage 7: emit.
     from .emit import Emitter
-    em = Emitter(math.html, aux["cites"])
+    em = Emitter(math.html, aux["cites"], figs, entries)
     article = em.blocks(conv.root.children)
     res.warnings.extend(em.warnings)
     write_site_files(out, conv, article, st.title or doc.stem)
@@ -210,12 +213,41 @@ def run(doc: Path, out: Path, write_site: bool, fresh: bool = False,
     return 0, res
 
 
+def stage_figures_and_bib(doc: Path, src: str, conv: Conversion, run1: latex.LatexRun,
+                          out: Path, cache: Path, res: Result):
+    """Every TikZ picture compiled to SVG (cached by content) and the .bbl's reference list.
+    A picture that fails is a warning and stays a placeholder in the page."""
+    from . import bib, figures
+    figs: dict[tuple[int, int], Any] = {}
+    try:
+        specs = figures.specs_from_tree(conv.root.to_json(), doc.parent)
+        stage = figures.FigureStage(figures.Preamble.from_document(doc, src), cache)
+        results = stage.render_all(specs, out)
+        for r in results:
+            if r.spec.src is not None:
+                figs[tuple(r.spec.src)] = r
+        res.report["figures"] = figures.stage_report(results)
+    except figures.FigureError as e:
+        res.warnings.append(f"figure stage: {e}")
+    entries = None
+    if run1.bbl is not None:
+        try:
+            entries = bib.read_bbl(run1.bbl)
+            problems = bib.check_against_aux(entries, run1.aux.read_text())
+            res.warnings.extend(f"bibliography: {p}" for p in problems)
+            res.report["bibliography"] = {"entries": len(entries)}
+        except bib.BibError as e:
+            res.warnings.append(f"bibliography: {e}")
+    return figs, entries
+
+
 def write_site_files(out: Path, conv: Conversion, article: str, title: str) -> None:
     import jinja2
 
     assets = out / "assets"
     if assets.exists():
         shutil.rmtree(assets)
+    # figures/ is written by the figure stage before this.
     assets.mkdir(parents=True)
     shutil.copy(KATEX_DIST / "katex.min.css", assets / "katex.min.css")
     shutil.copytree(KATEX_DIST / "fonts", assets / "fonts")

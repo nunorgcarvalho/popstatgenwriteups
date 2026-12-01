@@ -51,6 +51,7 @@ section h5 + p { display: inline; }
 figure.float { margin: 1.2em 0; text-align: center; }
 figure.floatcard { border: 1px solid var(--rule); padding: 9px; }
 figcaption { font-size: 0.9em; text-align: left; margin-top: 0.5em; }
+.makebox.pos-l { text-align: left; } .makebox.pos-r { text-align: right; }
 .caption-label { font-weight: bold; }
 .figure-body.pending { min-height: 3em; border: 1px dashed var(--rule); }
 .note.todo { color: var(--todo); }

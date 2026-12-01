@@ -34,9 +34,17 @@ def attr(s: Any) -> str:
 
 
 class Emitter:
-    def __init__(self, math_html: dict[int, str], cites: dict[str, dict[str, str]]):
+    def __init__(self, math_html: dict[int, str], cites: dict[str, dict[str, str]],
+                 figures: dict[tuple[int, int], Any] | None = None,
+                 bib_entries: list[Any] | None = None):
         self.math = math_html
         self.cites = cites
+        self.figures = figures or {}          # figure_body source range -> figures.FigureResult
+        self.bib_entries = bib_entries        # bib.BibEntry list, from the .bbl
+        self.citations = None
+        if bib_entries:
+            from .bib import Citations
+            self.citations = Citations(bib_entries)
         self.ids: set[str] = set()
         self.paragraph_sections = 0
         self.warnings: list[str] = []
@@ -100,7 +108,8 @@ class Emitter:
 
     def b_paragraph(self, n: Node) -> str:
         if n.get("role") == "makebox":
-            return f'<div class="makebox">{self.inline(n.children).strip()}</div>'
+            pos = {"l": " pos-l", "r": " pos-r"}.get((n.get("pos") or "").strip(), "")
+            return f'<div class="makebox{pos}">{self.inline(n.children).strip()}</div>'
         return self.flow(n.children)
 
     def flow(self, children: list[Node], first_cont: bool = False) -> str:
@@ -213,6 +222,10 @@ class Emitter:
             r = FIGURE_RENDERER(n, self)
             if r is not None:
                 return r
+        r = self.figures.get(tuple(n.src)) if n.src else None
+        if r is not None:
+            from .figures import figure_body_html
+            return figure_body_html([r])
         src = n.get("path") or "inline"
         cls = "figure-body pending" + (" resize" if n.get("resize") else "")
         return f'<div class="{cls}" data-source="{attr(src)}"></div>'
@@ -236,6 +249,9 @@ class Emitter:
             r = BIBLIOGRAPHY_RENDERER(n, self)
             if r is not None:
                 return r
+        if self.bib_entries:
+            from .bib import bibliography_html
+            return bibliography_html(self.bib_entries)
         items = []
         for key, c in sorted(self.cites.items(), key=lambda kv: _num_key(kv[1]["number"])):
             who = (c.get("long") or c.get("short") or "").replace("~", " ")
@@ -290,6 +306,9 @@ class Emitter:
         raise ValueError(f"cannot emit inline node {t}")
 
     def cite(self, n: Node) -> str:
+        if self.citations is not None:
+            from .bib import cite_node, citation_html
+            return citation_html(cite_node(self.citations, n))
         entries = n.get("entries") or []
         links = [
             (f'<a class="ref" href="#cite:{attr(e["key"])}" data-ref="cite:{attr(e["key"])}"'
