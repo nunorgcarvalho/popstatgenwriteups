@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="assets/katex.min.css">
 <link rel="stylesheet" href="assets/reader.css">
 {% for s in head_scripts %}<script src="assets/{{ s }}"></script>
+{% endfor %}{% for s in data_scripts %}<script src="data/{{ s }}"></script>
 {% endfor %}</head>
 <body>
 <main class="article" id="article">

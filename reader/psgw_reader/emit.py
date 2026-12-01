@@ -267,9 +267,16 @@ class Emitter:
     def inl(self, n: Node) -> str:
         t = n.type
         if t == "text":
+            if n.get("terms"):            # terms marked by the glossary layer
+                from .glossary import text_html
+                return text_html(n, esc)
             return esc(n["text"])
         if t in INLINE_TAGS:
-            return f"<{INLINE_TAGS[t]}>{self.inline(n.children)}</{INLINE_TAGS[t]}>"
+            out = f"<{INLINE_TAGS[t]}>{self.inline(n.children)}</{INLINE_TAGS[t]}>"
+            if n.get("gloss_home"):       # the occurrence that introduces a glossary term
+                from .glossary import home_html
+                return home_html(n, out)
+            return out
         if t == "math":
             body = self.math.get(n.nid, f'<code class="tex">{esc(n["tex"])}</code>')
             return f'<span class="math" data-tex="{attr(n["tex"])}">{body}</span>'

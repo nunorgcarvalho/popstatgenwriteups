@@ -30,12 +30,14 @@ def main(argv: list[str] | None = None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("doctor", help="which tools are present and which stages can run")
     for name, help_ in (("build", "build the site"),
-                        ("check", "strict conversion and fidelity checks F1-F5; no site")):
+                        ("check", "strict conversion and fidelity checks F1-F5 and F7; no site")):
         p = sub.add_parser(name, help=help_)
         p.add_argument("--doc", type=Path, default=build.DEFAULT_DOC, help="the .tex")
         p.add_argument("--out", type=Path, default=None, help="output folder")
         p.add_argument("--fresh", action="store_true", help="rerun LaTeX even if cached")
         p.add_argument("--node", default="node", help="the node executable")
+        p.add_argument("--glossary", type=Path, default=None,
+                       help="the glossary.yaml (default: the one beside the .tex, if any)")
     args = ap.parse_args(argv)
 
     if args.cmd == "doctor":
@@ -47,7 +49,7 @@ def main(argv: list[str] | None = None) -> int:
 
     out = args.out or build.default_out(args.doc)
     code, res = build.run(args.doc, out, write_site=(args.cmd == "build"), fresh=args.fresh,
-                          node_bin=args.node)
+                          node_bin=args.node, glossary_path=args.glossary)
     _print_checks(res)
     if args.cmd == "build" and code == 0:
         print(f"site written to {out}/index.html (build report: {out}/build.json)")
