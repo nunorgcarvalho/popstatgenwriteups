@@ -738,6 +738,10 @@
       if (sc && sc.sizes) b.append(sizesLine(sc.sizes));
     }
     if (r.reason) b.append(el('p', { class: 'v-reason' }, r.reason));
+    // A check that did not run or failed to run says why in its messages: shown, not in details.
+    if (r.verdict === 'not_run' || r.verdict === 'error') {
+      (r.messages || []).filter((m) => typeof m === 'string').forEach((m) => b.append(el('p', { class: 'v-reason' }, m)));
+    }
     // What was compared.
     const cmp = compareLine(r);
     if (cmp) b.append(cmp);
