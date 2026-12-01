@@ -370,6 +370,7 @@
   checks:
     path_model: assumed
     sensitivity:
+      title: Founder count
       parameter: {population.founders.n: [25, 50, 100, 250, 1000, 5000, 20000]}
       driver: '1/(2*N_e)'
       replicates: 10
@@ -704,6 +705,7 @@
         rhs: {expr: '1'}
         relation: '>'
     sensitivity:
+      title: Number of sites
       parameter: {population.genome.n_sites: [20, 50, 100, 200, 2000]}
       driver: 'M_e'
       replicates: 4
@@ -731,6 +733,7 @@
         relation: '<'
         on: {generation: eq}
     sensitivity:
+      title: Assortment strength
       parameter: {'population.schedule[-1].mating.assortment.r': [0.2, 0.5, 0.8, 0.95]}
       driver: 'corr(g[i], g[j]; pairs=mates, members=parents)'
       replicates: 4
