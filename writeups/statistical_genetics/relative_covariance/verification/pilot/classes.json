@@ -1,0 +1,18 @@
+{
+ "light": {"select": [{"scenario":"screening_rm_uk"},{"scenario":"relatives_am"},{"scenario":"relatives_am_uk"}],
+  "resources": {"population":[1,2],"traits":[0.5,2],"measure":[8,2]}, "note":"screening, relatives_am, relatives_am_uk (1 to 6 min each)"},
+ "rm_core": {"select": [{"scenario":"rm"}],
+  "resources": {"population":[1,2],"traits":[0.5,2],"measure":[300,4]}, "note":"rm primary measure (about 2 h)"},
+ "rm_redraw": {"select": [{"scenario":"rm","draws":["trait_redraw","founder_redraw"]}],
+  "resources": {"population":[1,3.2],"traits":[0.5,2],"measure":[2,2]}, "note":"rm: 99 trait redraws and 4 founder redraws"},
+ "rm_sweep": {"select": [{"scenario":"rm","sweep":"Large-Ne.sensitivity"}],
+  "resources": {"population":[1,2],"traits":[0.5,2],"measure":[4,3.2]}, "note":"rm Large-Ne sweep, 7 values"},
+ "amrm_core": {"select": [{"scenario":"am_from_rm"}],
+  "resources": {"population":[48,6.4],"traits":[0.5,2],"measure":[384,6.4]}, "note":"am_from_rm primary (measured 1.25 h before the equilibrium window; up to 2.5 h more for mates kinship)"},
+ "amrm_sweep": {"select": [{"scenario":"am_from_rm","sweep":"Large-Me.sensitivity"},{"scenario":"am_from_rm","sweep":"Moderate-AM.sensitivity"}],
+  "resources": {"population":[48,6.4],"traits":[0.5,2],"measure":[10,6.4]}, "note":"am_from_rm Large-Me (5 values) and Moderate-AM (4 values) sweeps"},
+ "relrm": {"select": [{"scenario":"relatives_rm"}],
+  "resources": {"population":[1,2],"traits":[0.5,2],"measure":[384,12.8]}, "note":"relatives_rm (local run: 34 of 61 requests in 56 min, peak 1.95 GB)"},
+ "relrmuk": {"select": [{"scenario":"relatives_rm_uk"}],
+  "resources": {"population":[1,2],"traits":[0.5,2],"measure":[384,12.8]}, "note":"relatives_rm_uk (not measured at full size since the kinship fix)"}
+}

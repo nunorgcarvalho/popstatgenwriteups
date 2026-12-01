@@ -1,0 +1,1281 @@
+{
+ "schema": "simmgr.sheet/1",
+ "tool": "popstatgensim.integration.simmgr:tool",
+ "name": "psgw-pilot-light",
+ "description": "popstatgensim check studies, one set per study digest",
+ "base": {
+  "schema": "psgs.study/1",
+  "population": {
+   "schema": "psgs.population/1",
+   "genome": {
+    "kind": "unlinked_sites",
+    "n_sites": 1000
+   },
+   "founders": {
+    "kind": "independent",
+    "n": 20000,
+    "afs": [
+     "uniform",
+     0.05,
+     0.95
+    ]
+   },
+   "traits": {
+    "traits": [
+     {
+      "name": "y",
+      "components": [
+       {
+        "kind": "additive",
+        "name": "additive",
+        "pin": false,
+        "var": 0.5,
+        "n_causal": null,
+        "alpha": -1.0,
+        "dist": "normal",
+        "sites": null,
+        "maf_min": 0.0,
+        "effects": null,
+        "calibrate": "genic"
+       },
+       {
+        "kind": "noise",
+        "name": "noise",
+        "pin": false,
+        "var": 0.5
+       }
+      ],
+      "link": null
+     }
+    ],
+    "correlations": []
+   },
+   "mating": {
+    "assortment": null,
+    "partners": {
+     "q": [
+      1.0
+     ]
+    },
+    "offspring": {
+     "kind": "poisson",
+     "fertility": null
+    },
+    "avoid_relatives": null,
+    "forbid_cycles": true,
+    "repair_window": 32
+   },
+   "structure": null,
+   "deme_map": null,
+   "seed": {
+    "project": 303,
+    "replicate": 0,
+    "value": 7553652430718034
+   },
+   "schedule": [
+    {
+     "generations": 2,
+     "mating": null,
+     "structure": null,
+     "deme_map": null
+    },
+    {
+     "generations": 10,
+     "mating": {
+      "assortment": {
+       "r": 0.5,
+       "on": "y",
+       "female_on": null,
+       "male_on": null,
+       "standardize": "population"
+      },
+      "partners": {
+       "q": [
+        1.0
+       ]
+      },
+      "offspring": {
+       "kind": "poisson",
+       "fertility": null
+      },
+      "avoid_relatives": null,
+      "forbid_cycles": true,
+      "repair_window": 32
+     },
+     "structure": null,
+     "deme_map": null
+    }
+   ],
+   "added_traits": [],
+   "storage": "dense",
+   "storage_options": {},
+   "keep_genotypes": 3,
+   "founder_draw": null,
+   "pedigree": null
+  },
+  "draws": {
+   "founders": 0,
+   "traits": 0,
+   "cohort": 0
+  },
+  "redraw": [],
+  "cohorts": {},
+  "records": {},
+  "measurements": [
+   {
+    "id": "075a0cb8e5125052",
+    "quantity": {
+     "stat": "corr",
+     "args": [
+      "g[i]",
+      "e[j]"
+     ],
+     "pairs": "mates",
+     "members": "parents"
+    },
+    "on": {
+     "generation": -1
+    },
+    "args": {}
+   },
+   {
+    "id": "128dffca6a155e21",
+    "quantity": {
+     "stat": "corr",
+     "args": [
+      "h_p[i]",
+      "e[j]"
+     ],
+     "pairs": "mates",
+     "members": "parents"
+    },
+    "on": {
+     "generation": -1
+    },
+    "args": {}
+   },
+   {
+    "id": "2772d69897168166",
+    "quantity": {
+     "stat": "corr",
+     "args": [
+      "y[i]",
+      "y[j]"
+     ],
+     "pairs": "mates",
+     "members": "parents"
+    },
+    "on": {
+     "generation": -1
+    },
+    "args": {}
+   },
+   {
+    "id": "3cdb86ed6a60f635",
+    "quantity": {
+     "stat": "corr",
+     "args": [
+      "h_p[i]",
+      "e[j]"
+     ],
+     "pairs": "parent_offspring+full_siblings+grandparent_grandchild+avuncular+first_cousins+unrelated",
+     "members": "anchored"
+    },
+    "on": {
+     "generation": -1
+    },
+    "args": {}
+   },
+   {
+    "id": "43c6b3193b412bbb",
+    "quantity": {
+     "stat": "corr",
+     "args": [
+      "e[i]",
+      "h_p[j]"
+     ],
+     "pairs": "parent_offspring+full_siblings+grandparent_grandchild+avuncular+first_cousins+unrelated",
+     "members": "anchored"
+    },
+    "on": {
+     "generation": -1
+    },
+    "args": {}
+   },
+   {
+    "id": "43c6ce28b7180496",
+    "quantity": {
+     "stat": "corr",
+     "args": [
+      "h_m[i]",
+      "e[j]"
+     ],
+     "pairs": "mates",
+     "members": "parents"
+    },
+    "on": {
+     "generation": -1
+    },
+    "args": {}
+   },
+   {
+    "id": "6025b3afda917eb1",
+    "quantity": {
+     "stat": "corr",
+     "args": [
+      "g[i]",
+      "g[j]"
+     ],
+     "pairs": "mates",
+     "members": "parents"
+    },
+    "on": {
+     "generation": -1
+    },
+    "args": {}
+   },
+   {
+    "id": "729d18c15d4ba77f",
+    "quantity": {
+     "stat": "corr",
+     "args": [
+      "e[i]",
+      "g[j]"
+     ],
+     "pairs": "parent_offspring+full_siblings+grandparent_grandchild+avuncular+first_cousins+unrelated",
+     "members": "anchored"
+    },
+    "on": {
+     "generation": -1
+    },
+    "args": {}
+   },
+   {
+    "id": "752ece4608ff9d50",
+    "quantity": {
+     "stat": "corr",
+     "args": [
+      "e[i]",
+      "h_m[j]"
+     ],
+     "pairs": "parent_offspring+full_siblings+grandparent_grandchild+avuncular+first_cousins+unrelated",
+     "members": "anchored"
+    },
+    "on": {
+     "generation": -1
+    },
+    "args": {}
+   },
+   {
+    "id": "7b95fa8a90ad0319",
+    "quantity": {
+     "stat": "corr",
+     "args": [
+      "e[i]",
+      "e[j]"
+     ],
+     "pairs": "mates",
+     "members": "parents"
+    },
+    "on": {
+     "generation": -1
+    },
+    "args": {}
+   },
+   {
+    "id": "8cbc2eca4b322867",
+    "quantity": {
+     "stat": "corr",
+     "args": [
+      "g[i]",
+      "e[j]"
+     ],
+     "pairs": "parent_offspring+full_siblings+grandparent_grandchild+avuncular+first_cousins+unrelated",
+     "members": "anchored"
+    },
+    "on": {
+     "generation": -1
+    },
+    "args": {}
+   },
+   {
+    "id": "bdc512ce1354f93a",
+    "quantity": {
+     "stat": "corr",
+     "args": [
+      "e[i]",
+      "e[j]"
+     ],
+     "pairs": "parent_offspring+full_siblings+grandparent_grandchild+avuncular+first_cousins+unrelated",
+     "members": "anchored"
+    },
+    "on": {
+     "generation": -1
+    },
+    "args": {}
+   },
+   {
+    "id": "dd3e05074f0158c0",
+    "quantity": {
+     "stat": "corr",
+     "args": [
+      "h_m[i]",
+      "e[j]"
+     ],
+     "pairs": "parent_offspring+full_siblings+grandparent_grandchild+avuncular+first_cousins+unrelated",
+     "members": "anchored"
+    },
+    "on": {
+     "generation": -1
+    },
+    "args": {}
+   }
+  ],
+  "tool": {
+   "name": "popstatgensim",
+   "behavior": {
+    "population": 2,
+    "traits": 1,
+    "cohort": 1,
+    "records": 1,
+    "measure": 1,
+    "estimate": 1,
+    "export": 1
+   }
+  }
+ },
+ "sets": [
+  {
+   "name": "fe7d2ce7ad8733d7d1981911f61bfaa3703c5e089bf2df996f0a446719325726",
+   "description": "relatives_am replicate 0",
+   "override": {
+    "population": {
+     "schema": "psgs.population/1",
+     "genome": {
+      "kind": "unlinked_sites",
+      "n_sites": 1000
+     },
+     "founders": {
+      "kind": "independent",
+      "n": 20000,
+      "afs": [
+       "uniform",
+       0.05,
+       0.95
+      ]
+     },
+     "traits": {
+      "traits": [
+       {
+        "name": "y",
+        "components": [
+         {
+          "kind": "additive",
+          "name": "additive",
+          "pin": false,
+          "var": 0.5,
+          "n_causal": null,
+          "alpha": -1.0,
+          "dist": "normal",
+          "sites": null,
+          "maf_min": 0.0,
+          "effects": null,
+          "calibrate": "genic"
+         },
+         {
+          "kind": "noise",
+          "name": "noise",
+          "pin": false,
+          "var": 0.5
+         }
+        ],
+        "link": null
+       }
+      ],
+      "correlations": []
+     },
+     "mating": {
+      "assortment": null,
+      "partners": {
+       "q": [
+        1.0
+       ]
+      },
+      "offspring": {
+       "kind": "poisson",
+       "fertility": null
+      },
+      "avoid_relatives": null,
+      "forbid_cycles": true,
+      "repair_window": 32
+     },
+     "structure": null,
+     "deme_map": null,
+     "seed": {
+      "project": 303,
+      "replicate": 0,
+      "value": 7553652430718034
+     },
+     "schedule": [
+      {
+       "generations": 2,
+       "mating": null,
+       "structure": null,
+       "deme_map": null
+      },
+      {
+       "generations": 10,
+       "mating": {
+        "assortment": {
+         "r": 0.5,
+         "on": "y",
+         "female_on": null,
+         "male_on": null,
+         "standardize": "population"
+        },
+        "partners": {
+         "q": [
+          1.0
+         ]
+        },
+        "offspring": {
+         "kind": "poisson",
+         "fertility": null
+        },
+        "avoid_relatives": null,
+        "forbid_cycles": true,
+        "repair_window": 32
+       },
+       "structure": null,
+       "deme_map": null
+      }
+     ],
+     "added_traits": [],
+     "storage": "dense",
+     "storage_options": {},
+     "keep_genotypes": 3,
+     "founder_draw": null,
+     "pedigree": null
+    },
+    "redraw": [],
+    "draws": {
+     "founders": 0,
+     "traits": 0,
+     "cohort": 0
+    },
+    "cohorts": {},
+    "records": {},
+    "measurements": [
+     {
+      "id": "075a0cb8e5125052",
+      "quantity": {
+       "stat": "corr",
+       "args": [
+        "g[i]",
+        "e[j]"
+       ],
+       "pairs": "mates",
+       "members": "parents"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "128dffca6a155e21",
+      "quantity": {
+       "stat": "corr",
+       "args": [
+        "h_p[i]",
+        "e[j]"
+       ],
+       "pairs": "mates",
+       "members": "parents"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "2772d69897168166",
+      "quantity": {
+       "stat": "corr",
+       "args": [
+        "y[i]",
+        "y[j]"
+       ],
+       "pairs": "mates",
+       "members": "parents"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "3cdb86ed6a60f635",
+      "quantity": {
+       "stat": "corr",
+       "args": [
+        "h_p[i]",
+        "e[j]"
+       ],
+       "pairs": "parent_offspring+full_siblings+grandparent_grandchild+avuncular+first_cousins+unrelated",
+       "members": "anchored"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "43c6b3193b412bbb",
+      "quantity": {
+       "stat": "corr",
+       "args": [
+        "e[i]",
+        "h_p[j]"
+       ],
+       "pairs": "parent_offspring+full_siblings+grandparent_grandchild+avuncular+first_cousins+unrelated",
+       "members": "anchored"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "43c6ce28b7180496",
+      "quantity": {
+       "stat": "corr",
+       "args": [
+        "h_m[i]",
+        "e[j]"
+       ],
+       "pairs": "mates",
+       "members": "parents"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "6025b3afda917eb1",
+      "quantity": {
+       "stat": "corr",
+       "args": [
+        "g[i]",
+        "g[j]"
+       ],
+       "pairs": "mates",
+       "members": "parents"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "729d18c15d4ba77f",
+      "quantity": {
+       "stat": "corr",
+       "args": [
+        "e[i]",
+        "g[j]"
+       ],
+       "pairs": "parent_offspring+full_siblings+grandparent_grandchild+avuncular+first_cousins+unrelated",
+       "members": "anchored"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "752ece4608ff9d50",
+      "quantity": {
+       "stat": "corr",
+       "args": [
+        "e[i]",
+        "h_m[j]"
+       ],
+       "pairs": "parent_offspring+full_siblings+grandparent_grandchild+avuncular+first_cousins+unrelated",
+       "members": "anchored"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "7b95fa8a90ad0319",
+      "quantity": {
+       "stat": "corr",
+       "args": [
+        "e[i]",
+        "e[j]"
+       ],
+       "pairs": "mates",
+       "members": "parents"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "8cbc2eca4b322867",
+      "quantity": {
+       "stat": "corr",
+       "args": [
+        "g[i]",
+        "e[j]"
+       ],
+       "pairs": "parent_offspring+full_siblings+grandparent_grandchild+avuncular+first_cousins+unrelated",
+       "members": "anchored"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "bdc512ce1354f93a",
+      "quantity": {
+       "stat": "corr",
+       "args": [
+        "e[i]",
+        "e[j]"
+       ],
+       "pairs": "parent_offspring+full_siblings+grandparent_grandchild+avuncular+first_cousins+unrelated",
+       "members": "anchored"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "dd3e05074f0158c0",
+      "quantity": {
+       "stat": "corr",
+       "args": [
+        "h_m[i]",
+        "e[j]"
+       ],
+       "pairs": "parent_offspring+full_siblings+grandparent_grandchild+avuncular+first_cousins+unrelated",
+       "members": "anchored"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     }
+    ]
+   }
+  },
+  {
+   "name": "9b550ba8e9f8ca4bddcee83eeb0e01539fbaa12eb533c6045d60775e3d8e069a",
+   "description": "relatives_am_uk replicate 0",
+   "override": {
+    "population": {
+     "schema": "psgs.population/1",
+     "genome": {
+      "kind": "unlinked_sites",
+      "n_sites": 1000
+     },
+     "founders": {
+      "kind": "independent",
+      "n": 20000,
+      "afs": [
+       "uniform",
+       0.05,
+       0.95
+      ]
+     },
+     "traits": {
+      "traits": [
+       {
+        "name": "y",
+        "components": [
+         {
+          "kind": "additive",
+          "name": "additive",
+          "pin": false,
+          "var": 0.5,
+          "n_causal": null,
+          "alpha": -1.0,
+          "dist": "normal",
+          "sites": null,
+          "maf_min": 0.0,
+          "effects": null,
+          "calibrate": "genic"
+         },
+         {
+          "kind": "noise",
+          "name": "noise",
+          "pin": false,
+          "var": 0.5
+         }
+        ],
+        "link": null
+       }
+      ],
+      "correlations": []
+     },
+     "mating": {
+      "assortment": null,
+      "partners": {
+       "q": [
+        1.0,
+        0.163,
+        0.0323,
+        0.0095
+       ]
+      },
+      "offspring": {
+       "kind": "pmf",
+       "fertility": null,
+       "f": [
+        0.20888323659382088,
+        0.27880787296484383,
+        0.2903897003856791,
+        0.14014927939705973,
+        0.049760382076862675,
+        0.019376973014742834,
+        0.007581076736902012,
+        0.0030683037144042307,
+        0.0012136815350921267,
+        0.00043790608858697527,
+        0.00023023365726286684,
+        6.872097338269185e-05,
+        3.263286136004639e-05
+       ],
+       "retarget": true
+      },
+      "avoid_relatives": null,
+      "forbid_cycles": true,
+      "repair_window": 32
+     },
+     "structure": null,
+     "deme_map": null,
+     "seed": {
+      "project": 304,
+      "replicate": 0,
+      "value": 852954222357921
+     },
+     "schedule": [
+      {
+       "generations": 2,
+       "mating": null,
+       "structure": null,
+       "deme_map": null
+      },
+      {
+       "generations": 10,
+       "mating": {
+        "assortment": {
+         "r": 0.5,
+         "on": "y",
+         "female_on": null,
+         "male_on": null,
+         "standardize": "population"
+        },
+        "partners": {
+         "q": [
+          1.0,
+          0.163,
+          0.0323,
+          0.0095
+         ]
+        },
+        "offspring": {
+         "kind": "pmf",
+         "fertility": null,
+         "f": [
+          0.20888323659382088,
+          0.27880787296484383,
+          0.2903897003856791,
+          0.14014927939705973,
+          0.049760382076862675,
+          0.019376973014742834,
+          0.007581076736902012,
+          0.0030683037144042307,
+          0.0012136815350921267,
+          0.00043790608858697527,
+          0.00023023365726286684,
+          6.872097338269185e-05,
+          3.263286136004639e-05
+         ],
+         "retarget": true
+        },
+        "avoid_relatives": null,
+        "forbid_cycles": true,
+        "repair_window": 32
+       },
+       "structure": null,
+       "deme_map": null
+      }
+     ],
+     "added_traits": [],
+     "storage": "dense",
+     "storage_options": {},
+     "keep_genotypes": 3,
+     "founder_draw": null,
+     "pedigree": null
+    },
+    "redraw": [],
+    "draws": {
+     "founders": 0,
+     "traits": 0,
+     "cohort": 0
+    },
+    "cohorts": {},
+    "records": {},
+    "measurements": [
+     {
+      "id": "075a0cb8e5125052",
+      "quantity": {
+       "stat": "corr",
+       "args": [
+        "g[i]",
+        "e[j]"
+       ],
+       "pairs": "mates",
+       "members": "parents"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "128dffca6a155e21",
+      "quantity": {
+       "stat": "corr",
+       "args": [
+        "h_p[i]",
+        "e[j]"
+       ],
+       "pairs": "mates",
+       "members": "parents"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "2772d69897168166",
+      "quantity": {
+       "stat": "corr",
+       "args": [
+        "y[i]",
+        "y[j]"
+       ],
+       "pairs": "mates",
+       "members": "parents"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "3cdb86ed6a60f635",
+      "quantity": {
+       "stat": "corr",
+       "args": [
+        "h_p[i]",
+        "e[j]"
+       ],
+       "pairs": "parent_offspring+full_siblings+grandparent_grandchild+avuncular+first_cousins+unrelated",
+       "members": "anchored"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "43c6b3193b412bbb",
+      "quantity": {
+       "stat": "corr",
+       "args": [
+        "e[i]",
+        "h_p[j]"
+       ],
+       "pairs": "parent_offspring+full_siblings+grandparent_grandchild+avuncular+first_cousins+unrelated",
+       "members": "anchored"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "43c6ce28b7180496",
+      "quantity": {
+       "stat": "corr",
+       "args": [
+        "h_m[i]",
+        "e[j]"
+       ],
+       "pairs": "mates",
+       "members": "parents"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "6025b3afda917eb1",
+      "quantity": {
+       "stat": "corr",
+       "args": [
+        "g[i]",
+        "g[j]"
+       ],
+       "pairs": "mates",
+       "members": "parents"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "729d18c15d4ba77f",
+      "quantity": {
+       "stat": "corr",
+       "args": [
+        "e[i]",
+        "g[j]"
+       ],
+       "pairs": "parent_offspring+full_siblings+grandparent_grandchild+avuncular+first_cousins+unrelated",
+       "members": "anchored"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "752ece4608ff9d50",
+      "quantity": {
+       "stat": "corr",
+       "args": [
+        "e[i]",
+        "h_m[j]"
+       ],
+       "pairs": "parent_offspring+full_siblings+grandparent_grandchild+avuncular+first_cousins+unrelated",
+       "members": "anchored"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "7b95fa8a90ad0319",
+      "quantity": {
+       "stat": "corr",
+       "args": [
+        "e[i]",
+        "e[j]"
+       ],
+       "pairs": "mates",
+       "members": "parents"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "8cbc2eca4b322867",
+      "quantity": {
+       "stat": "corr",
+       "args": [
+        "g[i]",
+        "e[j]"
+       ],
+       "pairs": "parent_offspring+full_siblings+grandparent_grandchild+avuncular+first_cousins+unrelated",
+       "members": "anchored"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "bdc512ce1354f93a",
+      "quantity": {
+       "stat": "corr",
+       "args": [
+        "e[i]",
+        "e[j]"
+       ],
+       "pairs": "parent_offspring+full_siblings+grandparent_grandchild+avuncular+first_cousins+unrelated",
+       "members": "anchored"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "dd3e05074f0158c0",
+      "quantity": {
+       "stat": "corr",
+       "args": [
+        "h_m[i]",
+        "e[j]"
+       ],
+       "pairs": "parent_offspring+full_siblings+grandparent_grandchild+avuncular+first_cousins+unrelated",
+       "members": "anchored"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     }
+    ]
+   }
+  },
+  {
+   "name": "86d64d565148727fb9b9945854743698d3dcef1e6dba719db857dd94315ad7a4",
+   "description": "screening_rm_uk replicate 0",
+   "override": {
+    "population": {
+     "schema": "psgs.population/1",
+     "genome": {
+      "kind": "unlinked_sites",
+      "n_sites": 50
+     },
+     "founders": {
+      "kind": "independent",
+      "n": 20000,
+      "afs": [
+       "uniform",
+       0.05,
+       0.95
+      ]
+     },
+     "traits": {
+      "traits": [
+       {
+        "name": "y",
+        "components": [
+         {
+          "kind": "additive",
+          "name": "additive",
+          "pin": false,
+          "var": 0.5,
+          "n_causal": null,
+          "alpha": -1.0,
+          "dist": "normal",
+          "sites": null,
+          "maf_min": 0.0,
+          "effects": null,
+          "calibrate": "genic"
+         },
+         {
+          "kind": "noise",
+          "name": "noise",
+          "pin": false,
+          "var": 0.5
+         }
+        ],
+        "link": null
+       }
+      ],
+      "correlations": []
+     },
+     "mating": {
+      "assortment": null,
+      "partners": {
+       "q": [
+        1.0,
+        0.163,
+        0.0323,
+        0.0095
+       ]
+      },
+      "offspring": {
+       "kind": "pmf",
+       "fertility": null,
+       "f": [
+        0.20888323659382088,
+        0.27880787296484383,
+        0.2903897003856791,
+        0.14014927939705973,
+        0.049760382076862675,
+        0.019376973014742834,
+        0.007581076736902012,
+        0.0030683037144042307,
+        0.0012136815350921267,
+        0.00043790608858697527,
+        0.00023023365726286684,
+        6.872097338269185e-05,
+        3.263286136004639e-05
+       ],
+       "retarget": true
+      },
+      "avoid_relatives": null,
+      "forbid_cycles": true,
+      "repair_window": 32
+     },
+     "structure": null,
+     "deme_map": null,
+     "seed": {
+      "project": 305,
+      "replicate": 0,
+      "value": 6984522217766752
+     },
+     "schedule": [
+      {
+       "generations": 4,
+       "mating": null,
+       "structure": null,
+       "deme_map": null
+      }
+     ],
+     "added_traits": [],
+     "storage": "dense",
+     "storage_options": {},
+     "keep_genotypes": "all",
+     "founder_draw": null,
+     "pedigree": null
+    },
+    "redraw": [],
+    "draws": {
+     "founders": 0,
+     "traits": 0,
+     "cohort": 0
+    },
+    "cohorts": {},
+    "records": {},
+    "measurements": [
+     {
+      "id": "316c80ee7fb7911c",
+      "quantity": {
+       "stat": "sd",
+       "args": [
+        "pi"
+       ],
+       "pairs": "parent_offspring+full_siblings+half_siblings+grandparent_grandchild+avuncular+first_cousins+half_first_cousins+second_cousins",
+       "pool": true,
+       "members": "anchored"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "411ddfcfab9e1d9a",
+      "quantity": {
+       "stat": "slope",
+       "args": [
+        "y[i] * y[j]",
+        "A",
+        "Theta"
+       ],
+       "pairs": "parent_offspring+full_siblings+grandparent_grandchild+avuncular+first_cousins+unrelated",
+       "pool": true,
+       "members": "anchored"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "9443490e5c8df908",
+      "quantity": {
+       "stat": "sd",
+       "args": [
+        "d_deg"
+       ],
+       "pairs": "parent_offspring+full_siblings+half_siblings+grandparent_grandchild+avuncular+first_cousins+half_first_cousins+second_cousins",
+       "pool": true,
+       "members": "anchored"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "aac3b891837a1a7d",
+      "quantity": {
+       "stat": "sd",
+       "args": [
+        "Theta"
+       ],
+       "pairs": "parent_offspring+full_siblings+grandparent_grandchild+avuncular+first_cousins+unrelated",
+       "pool": true,
+       "members": "anchored"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "af69f17f3f38d78b",
+      "quantity": {
+       "stat": "var",
+       "args": [
+        "g_add"
+       ]
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "ed4db5537a552d53",
+      "quantity": {
+       "stat": "sd",
+       "args": [
+        "A"
+       ],
+       "pairs": "parent_offspring+full_siblings+grandparent_grandchild+avuncular+first_cousins+unrelated",
+       "pool": true,
+       "members": "anchored"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "fe308c1178ac905b",
+      "quantity": {
+       "stat": "slope",
+       "args": [
+        "y[i] * y[j]",
+        "pi",
+        "d_deg"
+       ],
+       "pairs": "parent_offspring+full_siblings+half_siblings+grandparent_grandchild+avuncular+first_cousins+half_first_cousins+second_cousins",
+       "pool": true,
+       "members": "anchored"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     }
+    ]
+   }
+  }
+ ]
+}

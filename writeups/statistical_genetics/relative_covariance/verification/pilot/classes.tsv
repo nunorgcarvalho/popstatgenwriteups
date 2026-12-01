@@ -1,0 +1,9 @@
+class	studies	note
+light	3	screening, relatives_am, relatives_am_uk (1 to 6 min each)
+rm_core	1	rm primary measure (about 2 h)
+rm_redraw	103	rm: 99 trait redraws and 4 founder redraws
+rm_sweep	7	rm Large-Ne sweep, 7 values
+amrm_core	1	am_from_rm primary (measured 1.25 h before the equilibrium window; up to 2.5 h more for mates kinship)
+amrm_sweep	9	am_from_rm Large-Me (5 values) and Moderate-AM (4 values) sweeps
+relrm	1	relatives_rm (local run: 34 of 61 requests in 56 min, peak 1.95 GB)
+relrmuk	1	relatives_rm_uk (not measured at full size since the kinship fix)

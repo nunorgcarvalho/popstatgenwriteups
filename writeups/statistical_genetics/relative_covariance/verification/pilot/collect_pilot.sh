@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Collect the pilot: update attempts from Slurm and the group logs, export every record, judge it.
+# Safe to run while jobs are still running (it only reads and updates the registry).
+#   collect_pilot.sh [--fake]
+set -euo pipefail
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+CODE="${PSGW_CODE:-/n/scratch/users/n/nur479/w121001}"
+ROOT="${PSGW_PILOT_ROOT:-/n/scratch/users/n/nur479/psgw_pilot/project}"
+CFGDIR="$HERE/configs"
+if [ "${1:-}" = "--fake" ]; then ROOT=/n/scratch/users/n/nur479/psgw_pilot_fake; CFGDIR="$ROOT/configs"; fi
+OUT="$ROOT/judge"; mkdir -p "$OUT"
+module load gcc/14.2.0
+source ~/alkes_nuno/.venv_py13/bin/activate
+export OMP_NUM_THREADS=1 PYTHONPATH="$CODE/psgs/src:$CODE/pathMgr/src:$CODE/simmgr"
+for c in light rm_core rm_redraw rm_sweep amrm_core amrm_sweep relrm relrmuk; do
+  python -m simmgr.cli collect --project-config "$CFGDIR/$c.yaml"
+done
+# predicted versus observed time and memory per attempt (verdicts: ok, ram_tight, time_tight, oom, timeout, ...)
+{ head -1 "$ROOT"/plans/plan_001/resource_assessment.tsv; tail -q -n +2 "$ROOT"/plans/plan_*/resource_assessment.tsv; } \
+  > "$OUT/resource_assessment.tsv" 2>/dev/null || echo "no resource assessment yet (nothing has finished)"
+python -m simmgr.cli export-results --project-config "$CFGDIR/light.yaml" -o "$OUT/results.jsonl"
+# judge the pilot's studies only (the set names of the sheets are the study digests)
+PLAN="$OUT/plan.json"; REQ="$OUT/requirements_pilot.json"
+V="$CODE/psgw/writeups/statistical_genetics/relative_covariance"
+[ -f "$PLAN" ] || (cd "$V/verification" && python -m popstatgensim check compile . --tex ../relative_covariance.tex --commit c7496cc -o "$PLAN")
+python -m popstatgensim check plan "$PLAN" --profile full -o "$OUT/requirements_full.json"
+python - "$HERE" "$OUT" <<'PY'
+import json, sys
+from pathlib import Path
+here, out = Path(sys.argv[1]), Path(sys.argv[2])
+keep = set()
+for f in (here / "sheets").glob("*.json"):
+    keep |= {s["name"] for s in json.loads(f.read_text())["sets"]}
+req = json.loads((out / "requirements_full.json").read_text())
+req["studies"] = [s for s in req["studies"] if s["digest"] in keep]
+(out / "requirements_pilot.json").write_text(json.dumps(req))
+print(len(req["studies"]), "pilot studies")
+PY
+python -m popstatgensim check judge "$PLAN" --requirements "$REQ" --measurements "$OUT/results.jsonl" -o "$OUT/judged.jsonl"
+echo "judged: $OUT/judged.jsonl; assessment: $OUT/resource_assessment.tsv"

@@ -1,0 +1,2329 @@
+{
+ "schema": "simmgr.sheet/1",
+ "tool": "popstatgensim.integration.simmgr:tool",
+ "name": "psgw-pilot-rm_sweep",
+ "description": "popstatgensim check studies, one set per study digest",
+ "base": {
+  "schema": "psgs.study/1",
+  "population": {
+   "schema": "psgs.population/1",
+   "genome": {
+    "kind": "unlinked_sites",
+    "n_sites": 2000
+   },
+   "founders": {
+    "kind": "independent",
+    "n": 25,
+    "afs": [
+     "uniform",
+     0.05,
+     0.95
+    ]
+   },
+   "traits": {
+    "traits": [
+     {
+      "name": "y",
+      "components": [
+       {
+        "kind": "additive",
+        "name": "additive",
+        "pin": false,
+        "var": 0.5,
+        "n_causal": null,
+        "alpha": -1.0,
+        "dist": "normal",
+        "sites": null,
+        "maf_min": 0.0,
+        "effects": null,
+        "calibrate": "none"
+       },
+       {
+        "kind": "noise",
+        "name": "noise",
+        "pin": false,
+        "var": 0.5
+       }
+      ],
+      "link": null
+     }
+    ],
+    "correlations": []
+   },
+   "mating": {
+    "assortment": null,
+    "partners": {
+     "q": [
+      1.0
+     ]
+    },
+    "offspring": {
+     "kind": "equal",
+     "fertility": null
+    },
+    "avoid_relatives": null,
+    "forbid_cycles": true,
+    "repair_window": 32
+   },
+   "structure": null,
+   "deme_map": null,
+   "seed": {
+    "project": 101,
+    "replicate": 0,
+    "value": 3563990797623089
+   },
+   "schedule": [
+    {
+     "generations": 4,
+     "mating": null,
+     "structure": null,
+     "deme_map": null
+    }
+   ],
+   "added_traits": [],
+   "storage": "dense",
+   "storage_options": {},
+   "keep_genotypes": "all",
+   "founder_draw": null,
+   "pedigree": null
+  },
+  "draws": {
+   "founders": 0,
+   "traits": 0,
+   "cohort": 0
+  },
+  "redraw": [],
+  "cohorts": {},
+  "records": {},
+  "measurements": [
+   {
+    "id": "0db7de36266ef5f5",
+    "quantity": {
+     "stat": "cov",
+     "args": [
+      "x_m",
+      "x_p"
+     ],
+     "by": "site"
+    },
+    "on": {
+     "generation": -1
+    },
+    "args": {}
+   },
+   {
+    "id": "226b014ccf14d06d",
+    "quantity": {
+     "stat": "mean",
+     "args": [
+      "p * q"
+     ],
+     "over": "sites"
+    },
+    "on": {
+     "generation": "each"
+    },
+    "args": {}
+   },
+   {
+    "id": "296db3f3dbe5244c",
+    "quantity": {
+     "stat": "mean",
+     "args": [
+      "Theta_hat"
+     ],
+     "pairs": "mates",
+     "members": "parents"
+    },
+    "on": {
+     "generation": -1
+    },
+    "args": {}
+   },
+   {
+    "id": "2f6699a2fc6e40aa",
+    "quantity": {
+     "stat": "N_e",
+     "args": []
+    },
+    "on": {
+     "generation": -1
+    },
+    "args": {}
+   },
+   {
+    "id": "49a206b496d27a8c",
+    "quantity": {
+     "stat": "var",
+     "args": [
+      "g"
+     ]
+    },
+    "on": {
+     "generation": -1
+    },
+    "args": {}
+   },
+   {
+    "id": "6bb08785eda40ada",
+    "quantity": {
+     "stat": "sum",
+     "args": [
+      "2 * p * q"
+     ],
+     "over": "sites"
+    },
+    "on": {
+     "generation": "each"
+    },
+    "args": {}
+   },
+   {
+    "id": "75312544f4cea316",
+    "quantity": {
+     "stat": "mean",
+     "args": [
+      "(p_now - p) ** 2"
+     ],
+     "over": "sites"
+    },
+    "on": {
+     "generation": "each"
+    },
+    "args": {}
+   },
+   {
+    "id": "a0e664654cd88b33",
+    "quantity": {
+     "stat": "var",
+     "args": [
+      "x"
+     ],
+     "by": "site"
+    },
+    "on": {
+     "generation": -1
+    },
+    "args": {}
+   },
+   {
+    "id": "d8cb3a2ba6577a0b",
+    "quantity": {
+     "stat": "mean",
+     "args": [
+      "g ** 2"
+     ]
+    },
+    "on": {
+     "generation": -1
+    },
+    "args": {}
+   },
+   {
+    "id": "e1dd04f765b08aa9",
+    "quantity": {
+     "stat": "each",
+     "args": [
+      "2 * p * q"
+     ],
+     "over": "sites"
+    },
+    "on": {
+     "generation": -1
+    },
+    "args": {}
+   },
+   {
+    "id": "ea9d624dcdbf4d78",
+    "quantity": {
+     "stat": "mean",
+     "args": [
+      "g"
+     ]
+    },
+    "on": {
+     "generation": -1
+    },
+    "args": {}
+   },
+   {
+    "id": "f1005e99861d316b",
+    "quantity": {
+     "stat": "mean",
+     "args": [
+      "p * q"
+     ],
+     "over": "sites"
+    },
+    "on": {
+     "generation": -1
+    },
+    "args": {}
+   },
+   {
+    "id": "f7d3bea7dc04e4eb",
+    "quantity": {
+     "stat": "mean",
+     "args": [
+      "f"
+     ]
+    },
+    "on": {
+     "generation": -1
+    },
+    "args": {}
+   },
+   {
+    "id": "f9df7ba4559145a3",
+    "quantity": {
+     "stat": "sum",
+     "args": [
+      "2 * p_now * (1 - p_now)"
+     ],
+     "over": "sites"
+    },
+    "on": {
+     "generation": "each"
+    },
+    "args": {}
+   }
+  ],
+  "tool": {
+   "name": "popstatgensim",
+   "behavior": {
+    "population": 2,
+    "traits": 1,
+    "cohort": 1,
+    "records": 1,
+    "measure": 1,
+    "estimate": 1,
+    "export": 1
+   }
+  }
+ },
+ "sets": [
+  {
+   "name": "7f8ffbff8de12e46a4358dc3bab687e52cccbc61d6b0dbc8a3ddde72f337fce5",
+   "description": "rm replicate 0 sweep Large-Ne.sensitivity=25",
+   "override": {
+    "population": {
+     "schema": "psgs.population/1",
+     "genome": {
+      "kind": "unlinked_sites",
+      "n_sites": 2000
+     },
+     "founders": {
+      "kind": "independent",
+      "n": 25,
+      "afs": [
+       "uniform",
+       0.05,
+       0.95
+      ]
+     },
+     "traits": {
+      "traits": [
+       {
+        "name": "y",
+        "components": [
+         {
+          "kind": "additive",
+          "name": "additive",
+          "pin": false,
+          "var": 0.5,
+          "n_causal": null,
+          "alpha": -1.0,
+          "dist": "normal",
+          "sites": null,
+          "maf_min": 0.0,
+          "effects": null,
+          "calibrate": "none"
+         },
+         {
+          "kind": "noise",
+          "name": "noise",
+          "pin": false,
+          "var": 0.5
+         }
+        ],
+        "link": null
+       }
+      ],
+      "correlations": []
+     },
+     "mating": {
+      "assortment": null,
+      "partners": {
+       "q": [
+        1.0
+       ]
+      },
+      "offspring": {
+       "kind": "equal",
+       "fertility": null
+      },
+      "avoid_relatives": null,
+      "forbid_cycles": true,
+      "repair_window": 32
+     },
+     "structure": null,
+     "deme_map": null,
+     "seed": {
+      "project": 101,
+      "replicate": 0,
+      "value": 3563990797623089
+     },
+     "schedule": [
+      {
+       "generations": 4,
+       "mating": null,
+       "structure": null,
+       "deme_map": null
+      }
+     ],
+     "added_traits": [],
+     "storage": "dense",
+     "storage_options": {},
+     "keep_genotypes": "all",
+     "founder_draw": null,
+     "pedigree": null
+    },
+    "redraw": [],
+    "draws": {
+     "founders": 0,
+     "traits": 0,
+     "cohort": 0
+    },
+    "cohorts": {},
+    "records": {},
+    "measurements": [
+     {
+      "id": "0db7de36266ef5f5",
+      "quantity": {
+       "stat": "cov",
+       "args": [
+        "x_m",
+        "x_p"
+       ],
+       "by": "site"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "226b014ccf14d06d",
+      "quantity": {
+       "stat": "mean",
+       "args": [
+        "p * q"
+       ],
+       "over": "sites"
+      },
+      "on": {
+       "generation": "each"
+      },
+      "args": {}
+     },
+     {
+      "id": "296db3f3dbe5244c",
+      "quantity": {
+       "stat": "mean",
+       "args": [
+        "Theta_hat"
+       ],
+       "pairs": "mates",
+       "members": "parents"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "2f6699a2fc6e40aa",
+      "quantity": {
+       "stat": "N_e",
+       "args": []
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "49a206b496d27a8c",
+      "quantity": {
+       "stat": "var",
+       "args": [
+        "g"
+       ]
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "6bb08785eda40ada",
+      "quantity": {
+       "stat": "sum",
+       "args": [
+        "2 * p * q"
+       ],
+       "over": "sites"
+      },
+      "on": {
+       "generation": "each"
+      },
+      "args": {}
+     },
+     {
+      "id": "75312544f4cea316",
+      "quantity": {
+       "stat": "mean",
+       "args": [
+        "(p_now - p) ** 2"
+       ],
+       "over": "sites"
+      },
+      "on": {
+       "generation": "each"
+      },
+      "args": {}
+     },
+     {
+      "id": "a0e664654cd88b33",
+      "quantity": {
+       "stat": "var",
+       "args": [
+        "x"
+       ],
+       "by": "site"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "d8cb3a2ba6577a0b",
+      "quantity": {
+       "stat": "mean",
+       "args": [
+        "g ** 2"
+       ]
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "e1dd04f765b08aa9",
+      "quantity": {
+       "stat": "each",
+       "args": [
+        "2 * p * q"
+       ],
+       "over": "sites"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "ea9d624dcdbf4d78",
+      "quantity": {
+       "stat": "mean",
+       "args": [
+        "g"
+       ]
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "f1005e99861d316b",
+      "quantity": {
+       "stat": "mean",
+       "args": [
+        "p * q"
+       ],
+       "over": "sites"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "f7d3bea7dc04e4eb",
+      "quantity": {
+       "stat": "mean",
+       "args": [
+        "f"
+       ]
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "f9df7ba4559145a3",
+      "quantity": {
+       "stat": "sum",
+       "args": [
+        "2 * p_now * (1 - p_now)"
+       ],
+       "over": "sites"
+      },
+      "on": {
+       "generation": "each"
+      },
+      "args": {}
+     }
+    ]
+   }
+  },
+  {
+   "name": "f5267e6ac694e2395617c88ad0dab21a3f302030bd53ed9da9e74b65e6408b29",
+   "description": "rm replicate 0 sweep Large-Ne.sensitivity=50",
+   "override": {
+    "population": {
+     "schema": "psgs.population/1",
+     "genome": {
+      "kind": "unlinked_sites",
+      "n_sites": 2000
+     },
+     "founders": {
+      "kind": "independent",
+      "n": 50,
+      "afs": [
+       "uniform",
+       0.05,
+       0.95
+      ]
+     },
+     "traits": {
+      "traits": [
+       {
+        "name": "y",
+        "components": [
+         {
+          "kind": "additive",
+          "name": "additive",
+          "pin": false,
+          "var": 0.5,
+          "n_causal": null,
+          "alpha": -1.0,
+          "dist": "normal",
+          "sites": null,
+          "maf_min": 0.0,
+          "effects": null,
+          "calibrate": "none"
+         },
+         {
+          "kind": "noise",
+          "name": "noise",
+          "pin": false,
+          "var": 0.5
+         }
+        ],
+        "link": null
+       }
+      ],
+      "correlations": []
+     },
+     "mating": {
+      "assortment": null,
+      "partners": {
+       "q": [
+        1.0
+       ]
+      },
+      "offspring": {
+       "kind": "equal",
+       "fertility": null
+      },
+      "avoid_relatives": null,
+      "forbid_cycles": true,
+      "repair_window": 32
+     },
+     "structure": null,
+     "deme_map": null,
+     "seed": {
+      "project": 101,
+      "replicate": 0,
+      "value": 7793973026125685
+     },
+     "schedule": [
+      {
+       "generations": 4,
+       "mating": null,
+       "structure": null,
+       "deme_map": null
+      }
+     ],
+     "added_traits": [],
+     "storage": "dense",
+     "storage_options": {},
+     "keep_genotypes": "all",
+     "founder_draw": null,
+     "pedigree": null
+    },
+    "redraw": [],
+    "draws": {
+     "founders": 0,
+     "traits": 0,
+     "cohort": 0
+    },
+    "cohorts": {},
+    "records": {},
+    "measurements": [
+     {
+      "id": "0db7de36266ef5f5",
+      "quantity": {
+       "stat": "cov",
+       "args": [
+        "x_m",
+        "x_p"
+       ],
+       "by": "site"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "226b014ccf14d06d",
+      "quantity": {
+       "stat": "mean",
+       "args": [
+        "p * q"
+       ],
+       "over": "sites"
+      },
+      "on": {
+       "generation": "each"
+      },
+      "args": {}
+     },
+     {
+      "id": "296db3f3dbe5244c",
+      "quantity": {
+       "stat": "mean",
+       "args": [
+        "Theta_hat"
+       ],
+       "pairs": "mates",
+       "members": "parents"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "2f6699a2fc6e40aa",
+      "quantity": {
+       "stat": "N_e",
+       "args": []
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "49a206b496d27a8c",
+      "quantity": {
+       "stat": "var",
+       "args": [
+        "g"
+       ]
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "6bb08785eda40ada",
+      "quantity": {
+       "stat": "sum",
+       "args": [
+        "2 * p * q"
+       ],
+       "over": "sites"
+      },
+      "on": {
+       "generation": "each"
+      },
+      "args": {}
+     },
+     {
+      "id": "75312544f4cea316",
+      "quantity": {
+       "stat": "mean",
+       "args": [
+        "(p_now - p) ** 2"
+       ],
+       "over": "sites"
+      },
+      "on": {
+       "generation": "each"
+      },
+      "args": {}
+     },
+     {
+      "id": "a0e664654cd88b33",
+      "quantity": {
+       "stat": "var",
+       "args": [
+        "x"
+       ],
+       "by": "site"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "d8cb3a2ba6577a0b",
+      "quantity": {
+       "stat": "mean",
+       "args": [
+        "g ** 2"
+       ]
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "e1dd04f765b08aa9",
+      "quantity": {
+       "stat": "each",
+       "args": [
+        "2 * p * q"
+       ],
+       "over": "sites"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "ea9d624dcdbf4d78",
+      "quantity": {
+       "stat": "mean",
+       "args": [
+        "g"
+       ]
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "f1005e99861d316b",
+      "quantity": {
+       "stat": "mean",
+       "args": [
+        "p * q"
+       ],
+       "over": "sites"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "f7d3bea7dc04e4eb",
+      "quantity": {
+       "stat": "mean",
+       "args": [
+        "f"
+       ]
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "f9df7ba4559145a3",
+      "quantity": {
+       "stat": "sum",
+       "args": [
+        "2 * p_now * (1 - p_now)"
+       ],
+       "over": "sites"
+      },
+      "on": {
+       "generation": "each"
+      },
+      "args": {}
+     }
+    ]
+   }
+  },
+  {
+   "name": "cde487554bc34f4209a7c29008fec390e0093f94f541c7da569d33ddb779c76b",
+   "description": "rm replicate 0 sweep Large-Ne.sensitivity=100",
+   "override": {
+    "population": {
+     "schema": "psgs.population/1",
+     "genome": {
+      "kind": "unlinked_sites",
+      "n_sites": 2000
+     },
+     "founders": {
+      "kind": "independent",
+      "n": 100,
+      "afs": [
+       "uniform",
+       0.05,
+       0.95
+      ]
+     },
+     "traits": {
+      "traits": [
+       {
+        "name": "y",
+        "components": [
+         {
+          "kind": "additive",
+          "name": "additive",
+          "pin": false,
+          "var": 0.5,
+          "n_causal": null,
+          "alpha": -1.0,
+          "dist": "normal",
+          "sites": null,
+          "maf_min": 0.0,
+          "effects": null,
+          "calibrate": "none"
+         },
+         {
+          "kind": "noise",
+          "name": "noise",
+          "pin": false,
+          "var": 0.5
+         }
+        ],
+        "link": null
+       }
+      ],
+      "correlations": []
+     },
+     "mating": {
+      "assortment": null,
+      "partners": {
+       "q": [
+        1.0
+       ]
+      },
+      "offspring": {
+       "kind": "equal",
+       "fertility": null
+      },
+      "avoid_relatives": null,
+      "forbid_cycles": true,
+      "repair_window": 32
+     },
+     "structure": null,
+     "deme_map": null,
+     "seed": {
+      "project": 101,
+      "replicate": 0,
+      "value": 1653738616959638
+     },
+     "schedule": [
+      {
+       "generations": 4,
+       "mating": null,
+       "structure": null,
+       "deme_map": null
+      }
+     ],
+     "added_traits": [],
+     "storage": "dense",
+     "storage_options": {},
+     "keep_genotypes": "all",
+     "founder_draw": null,
+     "pedigree": null
+    },
+    "redraw": [],
+    "draws": {
+     "founders": 0,
+     "traits": 0,
+     "cohort": 0
+    },
+    "cohorts": {},
+    "records": {},
+    "measurements": [
+     {
+      "id": "0db7de36266ef5f5",
+      "quantity": {
+       "stat": "cov",
+       "args": [
+        "x_m",
+        "x_p"
+       ],
+       "by": "site"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "226b014ccf14d06d",
+      "quantity": {
+       "stat": "mean",
+       "args": [
+        "p * q"
+       ],
+       "over": "sites"
+      },
+      "on": {
+       "generation": "each"
+      },
+      "args": {}
+     },
+     {
+      "id": "296db3f3dbe5244c",
+      "quantity": {
+       "stat": "mean",
+       "args": [
+        "Theta_hat"
+       ],
+       "pairs": "mates",
+       "members": "parents"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "2f6699a2fc6e40aa",
+      "quantity": {
+       "stat": "N_e",
+       "args": []
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "49a206b496d27a8c",
+      "quantity": {
+       "stat": "var",
+       "args": [
+        "g"
+       ]
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "6bb08785eda40ada",
+      "quantity": {
+       "stat": "sum",
+       "args": [
+        "2 * p * q"
+       ],
+       "over": "sites"
+      },
+      "on": {
+       "generation": "each"
+      },
+      "args": {}
+     },
+     {
+      "id": "75312544f4cea316",
+      "quantity": {
+       "stat": "mean",
+       "args": [
+        "(p_now - p) ** 2"
+       ],
+       "over": "sites"
+      },
+      "on": {
+       "generation": "each"
+      },
+      "args": {}
+     },
+     {
+      "id": "a0e664654cd88b33",
+      "quantity": {
+       "stat": "var",
+       "args": [
+        "x"
+       ],
+       "by": "site"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "d8cb3a2ba6577a0b",
+      "quantity": {
+       "stat": "mean",
+       "args": [
+        "g ** 2"
+       ]
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "e1dd04f765b08aa9",
+      "quantity": {
+       "stat": "each",
+       "args": [
+        "2 * p * q"
+       ],
+       "over": "sites"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "ea9d624dcdbf4d78",
+      "quantity": {
+       "stat": "mean",
+       "args": [
+        "g"
+       ]
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "f1005e99861d316b",
+      "quantity": {
+       "stat": "mean",
+       "args": [
+        "p * q"
+       ],
+       "over": "sites"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "f7d3bea7dc04e4eb",
+      "quantity": {
+       "stat": "mean",
+       "args": [
+        "f"
+       ]
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "f9df7ba4559145a3",
+      "quantity": {
+       "stat": "sum",
+       "args": [
+        "2 * p_now * (1 - p_now)"
+       ],
+       "over": "sites"
+      },
+      "on": {
+       "generation": "each"
+      },
+      "args": {}
+     }
+    ]
+   }
+  },
+  {
+   "name": "f9d95daa7bfa6d7af7d1bfe3d7c4183d42c0d7b6663e2f893e67a060dfb1ad68",
+   "description": "rm replicate 0 sweep Large-Ne.sensitivity=250",
+   "override": {
+    "population": {
+     "schema": "psgs.population/1",
+     "genome": {
+      "kind": "unlinked_sites",
+      "n_sites": 2000
+     },
+     "founders": {
+      "kind": "independent",
+      "n": 250,
+      "afs": [
+       "uniform",
+       0.05,
+       0.95
+      ]
+     },
+     "traits": {
+      "traits": [
+       {
+        "name": "y",
+        "components": [
+         {
+          "kind": "additive",
+          "name": "additive",
+          "pin": false,
+          "var": 0.5,
+          "n_causal": null,
+          "alpha": -1.0,
+          "dist": "normal",
+          "sites": null,
+          "maf_min": 0.0,
+          "effects": null,
+          "calibrate": "none"
+         },
+         {
+          "kind": "noise",
+          "name": "noise",
+          "pin": false,
+          "var": 0.5
+         }
+        ],
+        "link": null
+       }
+      ],
+      "correlations": []
+     },
+     "mating": {
+      "assortment": null,
+      "partners": {
+       "q": [
+        1.0
+       ]
+      },
+      "offspring": {
+       "kind": "equal",
+       "fertility": null
+      },
+      "avoid_relatives": null,
+      "forbid_cycles": true,
+      "repair_window": 32
+     },
+     "structure": null,
+     "deme_map": null,
+     "seed": {
+      "project": 101,
+      "replicate": 0,
+      "value": 3518355391091326
+     },
+     "schedule": [
+      {
+       "generations": 4,
+       "mating": null,
+       "structure": null,
+       "deme_map": null
+      }
+     ],
+     "added_traits": [],
+     "storage": "dense",
+     "storage_options": {},
+     "keep_genotypes": "all",
+     "founder_draw": null,
+     "pedigree": null
+    },
+    "redraw": [],
+    "draws": {
+     "founders": 0,
+     "traits": 0,
+     "cohort": 0
+    },
+    "cohorts": {},
+    "records": {},
+    "measurements": [
+     {
+      "id": "0db7de36266ef5f5",
+      "quantity": {
+       "stat": "cov",
+       "args": [
+        "x_m",
+        "x_p"
+       ],
+       "by": "site"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "226b014ccf14d06d",
+      "quantity": {
+       "stat": "mean",
+       "args": [
+        "p * q"
+       ],
+       "over": "sites"
+      },
+      "on": {
+       "generation": "each"
+      },
+      "args": {}
+     },
+     {
+      "id": "296db3f3dbe5244c",
+      "quantity": {
+       "stat": "mean",
+       "args": [
+        "Theta_hat"
+       ],
+       "pairs": "mates",
+       "members": "parents"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "2f6699a2fc6e40aa",
+      "quantity": {
+       "stat": "N_e",
+       "args": []
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "49a206b496d27a8c",
+      "quantity": {
+       "stat": "var",
+       "args": [
+        "g"
+       ]
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "6bb08785eda40ada",
+      "quantity": {
+       "stat": "sum",
+       "args": [
+        "2 * p * q"
+       ],
+       "over": "sites"
+      },
+      "on": {
+       "generation": "each"
+      },
+      "args": {}
+     },
+     {
+      "id": "75312544f4cea316",
+      "quantity": {
+       "stat": "mean",
+       "args": [
+        "(p_now - p) ** 2"
+       ],
+       "over": "sites"
+      },
+      "on": {
+       "generation": "each"
+      },
+      "args": {}
+     },
+     {
+      "id": "a0e664654cd88b33",
+      "quantity": {
+       "stat": "var",
+       "args": [
+        "x"
+       ],
+       "by": "site"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "d8cb3a2ba6577a0b",
+      "quantity": {
+       "stat": "mean",
+       "args": [
+        "g ** 2"
+       ]
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "e1dd04f765b08aa9",
+      "quantity": {
+       "stat": "each",
+       "args": [
+        "2 * p * q"
+       ],
+       "over": "sites"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "ea9d624dcdbf4d78",
+      "quantity": {
+       "stat": "mean",
+       "args": [
+        "g"
+       ]
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "f1005e99861d316b",
+      "quantity": {
+       "stat": "mean",
+       "args": [
+        "p * q"
+       ],
+       "over": "sites"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "f7d3bea7dc04e4eb",
+      "quantity": {
+       "stat": "mean",
+       "args": [
+        "f"
+       ]
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "f9df7ba4559145a3",
+      "quantity": {
+       "stat": "sum",
+       "args": [
+        "2 * p_now * (1 - p_now)"
+       ],
+       "over": "sites"
+      },
+      "on": {
+       "generation": "each"
+      },
+      "args": {}
+     }
+    ]
+   }
+  },
+  {
+   "name": "0006c4de51b143f821709c84ad194ee4e8b9a504d74a0cd3c04009dbe7500624",
+   "description": "rm replicate 0 sweep Large-Ne.sensitivity=1000",
+   "override": {
+    "population": {
+     "schema": "psgs.population/1",
+     "genome": {
+      "kind": "unlinked_sites",
+      "n_sites": 2000
+     },
+     "founders": {
+      "kind": "independent",
+      "n": 1000,
+      "afs": [
+       "uniform",
+       0.05,
+       0.95
+      ]
+     },
+     "traits": {
+      "traits": [
+       {
+        "name": "y",
+        "components": [
+         {
+          "kind": "additive",
+          "name": "additive",
+          "pin": false,
+          "var": 0.5,
+          "n_causal": null,
+          "alpha": -1.0,
+          "dist": "normal",
+          "sites": null,
+          "maf_min": 0.0,
+          "effects": null,
+          "calibrate": "none"
+         },
+         {
+          "kind": "noise",
+          "name": "noise",
+          "pin": false,
+          "var": 0.5
+         }
+        ],
+        "link": null
+       }
+      ],
+      "correlations": []
+     },
+     "mating": {
+      "assortment": null,
+      "partners": {
+       "q": [
+        1.0
+       ]
+      },
+      "offspring": {
+       "kind": "equal",
+       "fertility": null
+      },
+      "avoid_relatives": null,
+      "forbid_cycles": true,
+      "repair_window": 32
+     },
+     "structure": null,
+     "deme_map": null,
+     "seed": {
+      "project": 101,
+      "replicate": 0,
+      "value": 8635318901744553
+     },
+     "schedule": [
+      {
+       "generations": 4,
+       "mating": null,
+       "structure": null,
+       "deme_map": null
+      }
+     ],
+     "added_traits": [],
+     "storage": "dense",
+     "storage_options": {},
+     "keep_genotypes": "all",
+     "founder_draw": null,
+     "pedigree": null
+    },
+    "redraw": [],
+    "draws": {
+     "founders": 0,
+     "traits": 0,
+     "cohort": 0
+    },
+    "cohorts": {},
+    "records": {},
+    "measurements": [
+     {
+      "id": "0db7de36266ef5f5",
+      "quantity": {
+       "stat": "cov",
+       "args": [
+        "x_m",
+        "x_p"
+       ],
+       "by": "site"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "226b014ccf14d06d",
+      "quantity": {
+       "stat": "mean",
+       "args": [
+        "p * q"
+       ],
+       "over": "sites"
+      },
+      "on": {
+       "generation": "each"
+      },
+      "args": {}
+     },
+     {
+      "id": "296db3f3dbe5244c",
+      "quantity": {
+       "stat": "mean",
+       "args": [
+        "Theta_hat"
+       ],
+       "pairs": "mates",
+       "members": "parents"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "2f6699a2fc6e40aa",
+      "quantity": {
+       "stat": "N_e",
+       "args": []
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "49a206b496d27a8c",
+      "quantity": {
+       "stat": "var",
+       "args": [
+        "g"
+       ]
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "6bb08785eda40ada",
+      "quantity": {
+       "stat": "sum",
+       "args": [
+        "2 * p * q"
+       ],
+       "over": "sites"
+      },
+      "on": {
+       "generation": "each"
+      },
+      "args": {}
+     },
+     {
+      "id": "75312544f4cea316",
+      "quantity": {
+       "stat": "mean",
+       "args": [
+        "(p_now - p) ** 2"
+       ],
+       "over": "sites"
+      },
+      "on": {
+       "generation": "each"
+      },
+      "args": {}
+     },
+     {
+      "id": "a0e664654cd88b33",
+      "quantity": {
+       "stat": "var",
+       "args": [
+        "x"
+       ],
+       "by": "site"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "d8cb3a2ba6577a0b",
+      "quantity": {
+       "stat": "mean",
+       "args": [
+        "g ** 2"
+       ]
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "e1dd04f765b08aa9",
+      "quantity": {
+       "stat": "each",
+       "args": [
+        "2 * p * q"
+       ],
+       "over": "sites"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "ea9d624dcdbf4d78",
+      "quantity": {
+       "stat": "mean",
+       "args": [
+        "g"
+       ]
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "f1005e99861d316b",
+      "quantity": {
+       "stat": "mean",
+       "args": [
+        "p * q"
+       ],
+       "over": "sites"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "f7d3bea7dc04e4eb",
+      "quantity": {
+       "stat": "mean",
+       "args": [
+        "f"
+       ]
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "f9df7ba4559145a3",
+      "quantity": {
+       "stat": "sum",
+       "args": [
+        "2 * p_now * (1 - p_now)"
+       ],
+       "over": "sites"
+      },
+      "on": {
+       "generation": "each"
+      },
+      "args": {}
+     }
+    ]
+   }
+  },
+  {
+   "name": "8154ec4607e9dd3847a6f33c321dba38879b47ee1737760152fc9c417889bf2c",
+   "description": "rm replicate 0 sweep Large-Ne.sensitivity=5000",
+   "override": {
+    "population": {
+     "schema": "psgs.population/1",
+     "genome": {
+      "kind": "unlinked_sites",
+      "n_sites": 2000
+     },
+     "founders": {
+      "kind": "independent",
+      "n": 5000,
+      "afs": [
+       "uniform",
+       0.05,
+       0.95
+      ]
+     },
+     "traits": {
+      "traits": [
+       {
+        "name": "y",
+        "components": [
+         {
+          "kind": "additive",
+          "name": "additive",
+          "pin": false,
+          "var": 0.5,
+          "n_causal": null,
+          "alpha": -1.0,
+          "dist": "normal",
+          "sites": null,
+          "maf_min": 0.0,
+          "effects": null,
+          "calibrate": "none"
+         },
+         {
+          "kind": "noise",
+          "name": "noise",
+          "pin": false,
+          "var": 0.5
+         }
+        ],
+        "link": null
+       }
+      ],
+      "correlations": []
+     },
+     "mating": {
+      "assortment": null,
+      "partners": {
+       "q": [
+        1.0
+       ]
+      },
+      "offspring": {
+       "kind": "equal",
+       "fertility": null
+      },
+      "avoid_relatives": null,
+      "forbid_cycles": true,
+      "repair_window": 32
+     },
+     "structure": null,
+     "deme_map": null,
+     "seed": {
+      "project": 101,
+      "replicate": 0,
+      "value": 4736816638873727
+     },
+     "schedule": [
+      {
+       "generations": 4,
+       "mating": null,
+       "structure": null,
+       "deme_map": null
+      }
+     ],
+     "added_traits": [],
+     "storage": "dense",
+     "storage_options": {},
+     "keep_genotypes": "all",
+     "founder_draw": null,
+     "pedigree": null
+    },
+    "redraw": [],
+    "draws": {
+     "founders": 0,
+     "traits": 0,
+     "cohort": 0
+    },
+    "cohorts": {},
+    "records": {},
+    "measurements": [
+     {
+      "id": "0db7de36266ef5f5",
+      "quantity": {
+       "stat": "cov",
+       "args": [
+        "x_m",
+        "x_p"
+       ],
+       "by": "site"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "226b014ccf14d06d",
+      "quantity": {
+       "stat": "mean",
+       "args": [
+        "p * q"
+       ],
+       "over": "sites"
+      },
+      "on": {
+       "generation": "each"
+      },
+      "args": {}
+     },
+     {
+      "id": "296db3f3dbe5244c",
+      "quantity": {
+       "stat": "mean",
+       "args": [
+        "Theta_hat"
+       ],
+       "pairs": "mates",
+       "members": "parents"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "2f6699a2fc6e40aa",
+      "quantity": {
+       "stat": "N_e",
+       "args": []
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "49a206b496d27a8c",
+      "quantity": {
+       "stat": "var",
+       "args": [
+        "g"
+       ]
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "6bb08785eda40ada",
+      "quantity": {
+       "stat": "sum",
+       "args": [
+        "2 * p * q"
+       ],
+       "over": "sites"
+      },
+      "on": {
+       "generation": "each"
+      },
+      "args": {}
+     },
+     {
+      "id": "75312544f4cea316",
+      "quantity": {
+       "stat": "mean",
+       "args": [
+        "(p_now - p) ** 2"
+       ],
+       "over": "sites"
+      },
+      "on": {
+       "generation": "each"
+      },
+      "args": {}
+     },
+     {
+      "id": "a0e664654cd88b33",
+      "quantity": {
+       "stat": "var",
+       "args": [
+        "x"
+       ],
+       "by": "site"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "d8cb3a2ba6577a0b",
+      "quantity": {
+       "stat": "mean",
+       "args": [
+        "g ** 2"
+       ]
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "e1dd04f765b08aa9",
+      "quantity": {
+       "stat": "each",
+       "args": [
+        "2 * p * q"
+       ],
+       "over": "sites"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "ea9d624dcdbf4d78",
+      "quantity": {
+       "stat": "mean",
+       "args": [
+        "g"
+       ]
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "f1005e99861d316b",
+      "quantity": {
+       "stat": "mean",
+       "args": [
+        "p * q"
+       ],
+       "over": "sites"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "f7d3bea7dc04e4eb",
+      "quantity": {
+       "stat": "mean",
+       "args": [
+        "f"
+       ]
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "f9df7ba4559145a3",
+      "quantity": {
+       "stat": "sum",
+       "args": [
+        "2 * p_now * (1 - p_now)"
+       ],
+       "over": "sites"
+      },
+      "on": {
+       "generation": "each"
+      },
+      "args": {}
+     }
+    ]
+   }
+  },
+  {
+   "name": "8437fde8e9baf930c2756cc3f6dbd1881ba560b04667b1616ff3db250757f91e",
+   "description": "rm replicate 0 sweep Large-Ne.sensitivity=20000",
+   "override": {
+    "population": {
+     "schema": "psgs.population/1",
+     "genome": {
+      "kind": "unlinked_sites",
+      "n_sites": 2000
+     },
+     "founders": {
+      "kind": "independent",
+      "n": 20000,
+      "afs": [
+       "uniform",
+       0.05,
+       0.95
+      ]
+     },
+     "traits": {
+      "traits": [
+       {
+        "name": "y",
+        "components": [
+         {
+          "kind": "additive",
+          "name": "additive",
+          "pin": false,
+          "var": 0.5,
+          "n_causal": null,
+          "alpha": -1.0,
+          "dist": "normal",
+          "sites": null,
+          "maf_min": 0.0,
+          "effects": null,
+          "calibrate": "none"
+         },
+         {
+          "kind": "noise",
+          "name": "noise",
+          "pin": false,
+          "var": 0.5
+         }
+        ],
+        "link": null
+       }
+      ],
+      "correlations": []
+     },
+     "mating": {
+      "assortment": null,
+      "partners": {
+       "q": [
+        1.0
+       ]
+      },
+      "offspring": {
+       "kind": "equal",
+       "fertility": null
+      },
+      "avoid_relatives": null,
+      "forbid_cycles": true,
+      "repair_window": 32
+     },
+     "structure": null,
+     "deme_map": null,
+     "seed": {
+      "project": 101,
+      "replicate": 0,
+      "value": 6824455599859723
+     },
+     "schedule": [
+      {
+       "generations": 4,
+       "mating": null,
+       "structure": null,
+       "deme_map": null
+      }
+     ],
+     "added_traits": [],
+     "storage": "dense",
+     "storage_options": {},
+     "keep_genotypes": "all",
+     "founder_draw": null,
+     "pedigree": null
+    },
+    "redraw": [],
+    "draws": {
+     "founders": 0,
+     "traits": 0,
+     "cohort": 0
+    },
+    "cohorts": {},
+    "records": {},
+    "measurements": [
+     {
+      "id": "0db7de36266ef5f5",
+      "quantity": {
+       "stat": "cov",
+       "args": [
+        "x_m",
+        "x_p"
+       ],
+       "by": "site"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "226b014ccf14d06d",
+      "quantity": {
+       "stat": "mean",
+       "args": [
+        "p * q"
+       ],
+       "over": "sites"
+      },
+      "on": {
+       "generation": "each"
+      },
+      "args": {}
+     },
+     {
+      "id": "296db3f3dbe5244c",
+      "quantity": {
+       "stat": "mean",
+       "args": [
+        "Theta_hat"
+       ],
+       "pairs": "mates",
+       "members": "parents"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "2f6699a2fc6e40aa",
+      "quantity": {
+       "stat": "N_e",
+       "args": []
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "49a206b496d27a8c",
+      "quantity": {
+       "stat": "var",
+       "args": [
+        "g"
+       ]
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "6bb08785eda40ada",
+      "quantity": {
+       "stat": "sum",
+       "args": [
+        "2 * p * q"
+       ],
+       "over": "sites"
+      },
+      "on": {
+       "generation": "each"
+      },
+      "args": {}
+     },
+     {
+      "id": "75312544f4cea316",
+      "quantity": {
+       "stat": "mean",
+       "args": [
+        "(p_now - p) ** 2"
+       ],
+       "over": "sites"
+      },
+      "on": {
+       "generation": "each"
+      },
+      "args": {}
+     },
+     {
+      "id": "a0e664654cd88b33",
+      "quantity": {
+       "stat": "var",
+       "args": [
+        "x"
+       ],
+       "by": "site"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "d8cb3a2ba6577a0b",
+      "quantity": {
+       "stat": "mean",
+       "args": [
+        "g ** 2"
+       ]
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "e1dd04f765b08aa9",
+      "quantity": {
+       "stat": "each",
+       "args": [
+        "2 * p * q"
+       ],
+       "over": "sites"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "ea9d624dcdbf4d78",
+      "quantity": {
+       "stat": "mean",
+       "args": [
+        "g"
+       ]
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "f1005e99861d316b",
+      "quantity": {
+       "stat": "mean",
+       "args": [
+        "p * q"
+       ],
+       "over": "sites"
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "f7d3bea7dc04e4eb",
+      "quantity": {
+       "stat": "mean",
+       "args": [
+        "f"
+       ]
+      },
+      "on": {
+       "generation": -1
+      },
+      "args": {}
+     },
+     {
+      "id": "f9df7ba4559145a3",
+      "quantity": {
+       "stat": "sum",
+       "args": [
+        "2 * p_now * (1 - p_now)"
+       ],
+       "over": "sites"
+      },
+      "on": {
+       "generation": "each"
+      },
+      "args": {}
+     }
+    ]
+   }
+  }
+ ]
+}
