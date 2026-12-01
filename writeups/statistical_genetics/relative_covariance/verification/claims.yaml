@@ -667,9 +667,9 @@ claims:
 
   - id: R29/ibd
     quote: '\Cov[x^{(m)}_{ik},x^{(p)}_{ik}] = p_k q_k \; \E[ \IBD(x^{(m)}_{ik},x^{(p)}_{ik}) ]'
-    lhs: '\Cov[x^{(m)}_{ik},x^{(p)}_{ik}]'
+    lhs: {expr: 'cov(x_m, x_p; by=site)'}
     rhs: {expr: 'p*q*mean(f_site; by=site)'}
-    for: {i: individuals, k: sites}
+    for: {i: individuals}
     aggregate: regression
     scenarios: [rm]
     methods: [simulation]
@@ -677,7 +677,9 @@ claims:
     note: >-
       IBD(x^(m)_ik, x^(p)_ik) is the IBD state of a unit with itself, the per-site inbreeding state
       f_ik (f_site), so the right side is written through it. It then says what R29 says; both are
-      kept because they anchor two lines of the text.
+      kept because they anchor two lines of the text. The left side is the plain form too, so both
+      sides are site-valued with the same dimensions (the LaTeX left side carried a site dimension
+      the plain right side lacked).
 
   # R30: expected inbreeding of the offspring of random mates (in the Random-mates-unrelated box;
   # the box's own "approximately 0" is that approximation's derived check).
@@ -1607,8 +1609,8 @@ claims:
   # R81: the recursion for gamma.
   - id: 'eq:gamma-recursion'
     label: 'eq:gamma-recursion'
-    lhs: '\gamma^{(t+1)}_k'
-    rhs: {expr: '0.5*(1 + rho_g_t)*gamma + beta/(p*q)*0.5*(p*q - D_nongametic_diag)'}
+    lhs: {expr: 'gamma[t=t+1, k=k]'}
+    rhs: {expr: '0.5*(1 + rho_g_t)*gamma[t=t, k=k] + beta[k=k]/(p[k=k]*q[k=k])*0.5*(p[k=k]*q[k=k] - D_nongametic_diag[t=t, k=k])'}
     for: {t: generations, k: sites}
     on_symbol:
       gamma: {generation: t}
@@ -1620,7 +1622,10 @@ claims:
     note: >-
       Provisional (V19). The second line; its right side carries underbraces, so it is written
       in the plain-expression form over the symbol ids (rho_g_t is \rhogt, D_nongametic_diag is
-      D^(t)_{k/k}), all at generation t, against gamma at t+1.
+      D^(t)_{k/k}), all at generation t, against gamma at t+1. Both sides are written in the plain
+      form with every symbol's t and k bound (gamma[t=t+1, k=k] against the right side at t), so the
+      two sides carry the same (t, site) dimensions; the LaTeX left side carried a site dimension
+      the plain right side lacked, and the check compared an outer product (slope about 0.0002).
 
   # R82: the second-order closed form.
   - id: 'eq:gamma-closed'
