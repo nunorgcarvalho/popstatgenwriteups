@@ -61,3 +61,8 @@ def serve(site: Path, port: int, host: str = "127.0.0.1") -> int:
         except KeyboardInterrupt:
             pass
     return 0
+
+
+if __name__ == "__main__":       # also usable on its own: python3 serve.py SITE [PORT]
+    import sys
+    sys.exit(serve(Path(sys.argv[1]).resolve(), int(sys.argv[2]) if len(sys.argv) > 2 else 8000))

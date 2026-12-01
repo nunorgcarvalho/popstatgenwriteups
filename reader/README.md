@@ -14,15 +14,22 @@ with PyYAML and Jinja2 (`source ~/alkes_nuno/.venv_py13/bin/activate`).
 make doctor     # which tools are present and which stages can run
 make check      # strict conversion and fidelity checks F1-F5 and F7; writes no site
 make build      # the site, into $(OUT)
-make serve      # python -m http.server on $(OUT), for VS Code's port forwarding
+make serve      # serve $(OUT) on 127.0.0.1:$(PORT), compressed, for VS Code's port forwarding
 make test       # the unit tests (synthetic fixtures; real-document tests skip if it is absent)
+make contact    # F8: contact sheets of the numbered displays, PDF beside reader, into $(F8)
 ```
 
 `BUNDLE=PATH` gives `build` and `check` a verification bundle (see "The verification layer"
 below); `python -m psgw_reader` takes it as `--bundle PATH`.
 
 To view the site, open `$(OUT)/index.html` from disk, or run `make serve` and forward the
-port. `DOC` selects the `.tex`. The default is `relative_covariance.tex`. `OUT` defaults to
+port. `make serve` runs `python -m psgw_reader serve SITE --port N` (`psgw_reader/serve.py`,
+standard library only, also runnable on its own as `python3 serve.py SITE PORT`): it listens on
+127.0.0.1 only, so other users of a shared node cannot reach it, and sends text files
+gzip-compressed (the page is about 4 MB as HTML, a quarter of a megabyte compressed). In VS
+Code, forward the port in the Ports view and open `http://localhost:PORT/`. The folder is
+self-contained (the verification report is copied in as `report/index.html`), so it can also be
+packed and opened anywhere. `DOC` selects the `.tex`. The default is `relative_covariance.tex`. `OUT` defaults to
 `/n/scratch/users/<u>/<user>/psgw_reader/<name>/`. Each target calls
 `python -m psgw_reader {doctor,build,check} [--doc PATH] [--out DIR] [--fresh] [--glossary YAML]`,
 where `--fresh` reruns LaTeX even when its cached run is current and `--glossary` names the
@@ -74,7 +81,29 @@ The output folder contains:
 
 | F7 | Wrapping the glossary's symbols leaves each formula's layout unchanged: every formula with a wrapped symbol is typeset again without the wrappers, and the width of each of KaTeX's top-level boxes must agree within half a pixel, measured in headless Chromium (`js/measure_widths.mjs`). It runs when a glossary is loaded and Playwright is installed; otherwise it is reported as not run. |
 
-F8 belongs to a later task: the contact sheets.
+F8 is a review aid rather than a pass/fail check: `make contact` (`shots/contact_pdf.py`, then
+`shots/contact.mjs`) rasterizes the cached PDF at 108 dpi (its 12 pt text as large as the
+reader's 18 px), finds each display's number with `pdftotext -bbox-layout` (a number alone on its
+line, in the right margin), and writes one sheet per section part to `$(F8)/sheets/`: each
+numbered display of the reader (1600 px, light) beside the PDF crop around the same number. A
+person compares them; the review of the critique build is in `CRITIQUE_GUIDE.md`.
+
+## Layout details worth knowing
+
+- **Punctuation next to inline math.** A browser may break a line between a formula and the
+  comma after it, or after an opening bracket before it; TeX never does. The emitter wraps a
+  short formula (at most two of KaTeX's breakable pieces) with that punctuation in
+  `<span class="mglue">` (no wrapping inside); a longer formula keeps its own break points. The
+  glossary layer does the same with `.g-nobr`.
+- **Table columns.** A `p{w}` column is written as a share of the text width (`<col
+  style="width:X%;--tw:X">`). In the article, which is a CSS size container, its width is
+  `X cqw`, that share of the text width as in LaTeX, so that `l` and `c` columns keep their
+  natural width.
+- **Narrow windows.** Below 1200 px the cards are a drawer; below 900 px the outline is a button
+  (the design says about 800; at 800 px the outline left the article too narrow).
+- **Markers and wide displays.** A display that carries a status marker extends into the gutter
+  only up to the marker's room, and its marker then moves to the gutter's outer edge, so that no
+  marker covers an equation number.
 
 ## What the converter handles
 

@@ -4,7 +4,7 @@
 //
 // For each width (1600, 1200, 800) and theme (light, dark): the top of the page, and a reading
 // state with cards pinned and a preview open, scrolled to --section (default: the second
-// top-level section). At 800 px also the card drawer and the outline drawer, open. The page is
+// top-level section). Below 1200 px also the card drawer, and at 700 px the outline drawer. The page is
 // opened from disk (file://), as a reader would open the folder.
 
 import { createRequire } from 'node:module';
@@ -88,7 +88,7 @@ for (const theme of THEMES) {
     }
     await ctx.close();
   }
-  // Below 800 px the outline is behind a button.
+  // Below 900 px the outline is behind a button.
   const ctx = await browser.newContext({ viewport: { width: 700, height: HEIGHT }, colorScheme: theme });
   const page = await ctx.newPage();
   await page.goto(url);
