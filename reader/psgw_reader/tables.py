@@ -543,7 +543,10 @@ def table_html(table: Table, render_cell: Callable[[object, tuple[int, int]], st
     out = [f"<table {attrs}>"]
     if any(c.width_frac is not None for c in table.columns):
         out.append("<colgroup>" + "".join(
-            f'<col style="width:{c.width_frac * 100:.1f}%">' if c.width_frac is not None else "<col>" for c in table.columns
+            # --tw: the same width as a share of the text width, which the interface uses
+            # where the text width is known (the article), as LaTeX sizes p columns.
+            f'<col style="width:{c.width_frac * 100:.1f}%;--tw:{c.width_frac * 100:.1f}">'
+            if c.width_frac is not None else "<col>" for c in table.columns
         ) + "</colgroup>")
 
     def render_rows(rows: Sequence[Row], tag: str) -> list[str]:

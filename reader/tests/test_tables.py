@@ -154,7 +154,7 @@ def test_table_html():
     assert '<tr class="rc-rule-above">' in h and "[v]" in h
     lt = T.table_html(T.find_tables(DOC)[1])
     assert "<thead>" in lt and '<th class="rc-j" scope="col">\\textbf{T}</th>' in lt
-    assert '<col style="width:25.1%">' in lt
+    assert '<col style="width:25.1%;--tw:25.1">' in lt
 
 
 def test_html_escapes_by_default():
@@ -225,4 +225,4 @@ def test_table_from_the_converters_tree_shape():
     assert t.columns[-1].bar_right == 1
     html_ = T.table_html(t, render_cell=lambda c, src: c["children"][0]["text"])
     assert "<thead>" in html_ and ">H1<" in html_ and ">c<" in html_ and 'class="rc-rule-below"' in html_
-    assert '<col style="width:18.8%">' in html_
+    assert '<col style="width:18.8%;--tw:18.8">' in html_
