@@ -242,6 +242,7 @@
     derived:
       - lhs: {expr: 'T_mismatch()'}
         rhs: {expr: '0'}
+        method: self
         tolerance: {rel: 1.0e-9, of: '1'}
   note: >-
     The derived check is a self-test of the simulator: the fraction of transmitted alleles that
@@ -303,13 +304,27 @@
   checks:
     path_model: assumed
     derived:
-      - lhs: {expr: 'fraction(max_mrcas_violated > 0; pairs=parent_offspring+full_siblings+grandparent_grandchild+avuncular+first_cousins, members=anchored)'}
+      - lhs: {expr: 'fraction(max_mrcas_violated > 0; pairs=parent_offspring+full_siblings+grandparent_grandchild+avuncular+first_cousins, members=anchored, base_generation=1)'}
         rhs: {expr: '0'}
   note: >-
     Holds for the whole document (D-0033). Measured per relation as the fraction of pairs that
     violate any clause of the box (double relatives). relatives_rm_uk, with several matching
     rounds, is where violations are expected first. A sweep over population size and partner
     models (inventory A19) is not written.
+  provisional: >-
+    Reading (task-20261201-062751 item 4): the document means recent ancestors. It works with the
+    recent coalescence graph, alleles not older than the baseline generation t_B (L694), calls the
+    MRCAs "recent common ancestors" (L956-963) and Outbred-founders makes generation t_B the
+    founders (L709). Common ancestry traced back to the simulation's generation 0 is background
+    relatedness of a finite population, which the document does not count. So the check passes
+    base_generation=1 (individuals at or before generation 1 are founders). The first toy run
+    (base generation 0) had 2.2% (relatives_rm) and 3.1% (relatives_rm_uk) of one relation's pairs
+    violating; with base_generation=1 the toy gives 0.6% and 0.8% (the other relations 0). The
+    document does not name t_B, so the value is a reading. Limitation: base_generation is an
+    absolute generation, and 1 is "three generations back" only in the 4-generation scenarios
+    (rm, relatives_rm, relatives_rm_uk and the toy relatives_am*); in the 12-generation full
+    profile of the others it is nearly the old reading. A base relative to the latest generation
+    (for example 3 back) would need a psgs option.
 
 # ------------------------------------------------------------------------------------------------
 # Section 2, Additive genetics under random mating
@@ -449,7 +464,10 @@
 - box: Effects-second-moment-var-constant
   justifies: [Many-variants]
   checks:
-    structural: {named: effects.frequency_form}
+    structural:
+      all:
+        - {named: effects.frequency_form}
+        - {named: effects.not_rescaled}
     path_model: assumed
     derived:
       - lhs: {expr: 'cov(log(beta**2), log(2*p*q); over=sites, sites=causal) / var(log(2*p*q); over=sites, sites=causal)'}
@@ -502,6 +520,7 @@
 
 - box: Many-variants
   checks:
+    structural: {named: effects.not_rescaled}
     path_model: assumed
     derived:
       - lhs: {expr: 'var(g)'}
