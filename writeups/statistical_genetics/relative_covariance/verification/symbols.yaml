@@ -980,14 +980,15 @@ symbols:
 
   - tex: '\rhogeq'
     id: rho_g_eq
+    psgs: 'corr(g[i], g[j]; pairs=mates)'
+    on: {generation: eq}
     kind: 'equilibrium value'
     ref: [S107]
-    status: todo
-    reason: >-
-      Waiting for the equilibrium window (inventory G19, Part 7 P4): a scenario's `equilibrium:
-      {from: t}` and `on: {generation: eq}`, which popstatgensim does not implement yet. In the
-      text since 4bfcd8a (sec:am-equilibrium, L1977-L2140). Once P4 lands this entry goes, and the
-      template \rhogt matches \rho_g^{(\mathrm{eq})} with on: {generation: eq}.
+    note: >-
+      Mates' genetic correlation at equilibrium (sec:am-equilibrium, L1977-L2140): the binding of
+      \rhogt averaged over the scenario's equilibrium window (design 4.5; am_from_rm, t >= 12 in the
+      full profile, V22, provisional). Each replicate's window mean is one value, and the scenario's
+      no-trend check of the window covers it.
 
   # S106 "convergence": a term (psgs values are fixed at birth).
 
@@ -998,8 +999,9 @@ symbols:
     define: '\frac{\rho_y}{\VYeq}'
     note: >-
       "We write \mueq := \rho_y/\VYeq for the co-path coefficient at equilibrium" (L1977, inside
-      \add{}): the co-path coefficient \mu (S118) at equilibrium. Through \VYeq it waits for the
-      equilibrium window (G19, P4).
+      \add{}): the co-path coefficient \mu (S118) at equilibrium, through \VYeq over the window.
+      \rho_y carries its own generation (t); a claim that reads \mueq measures it over the window
+      too, with `on_symbol: {rho_y: {generation: eq}}`.
 
   - tex: 'M_e'
     id: M_e
@@ -1035,12 +1037,11 @@ symbols:
 
   - tex: '\VAeq'
     id: V_A_eq
+    psgs: 'var(g_add)'
+    on: {generation: eq}
     kind: 'equilibrium value'
     ref: [S107]
-    status: todo
-    reason: >-
-      Waiting for the equilibrium window (G19, P4; see rho_g_eq). In the text since 4bfcd8a
-      (eq:VA-eq-exact, eq:VA-eq and onward). Once P4 lands this entry goes and \VAt matches it.
+    note: 'The binding of \VAt averaged over the equilibrium window (see rho_g_eq).'
 
   - tex: '\VYt'
     id: V_Y_t
@@ -1064,12 +1065,11 @@ symbols:
 
   - tex: '\VYeq'
     id: V_Y_eq
+    psgs: 'var(y)'
+    on: {generation: eq}
     kind: 'equilibrium value'
     ref: [S107]
-    status: todo
-    reason: >-
-      Waiting for the equilibrium window (G19, P4; see rho_g_eq). In the text since 4bfcd8a (\mueq,
-      eq:hsq-eq). Once P4 lands this entry goes and \VYt matches it.
+    note: 'The binding of \VYt averaged over the equilibrium window (see rho_g_eq).'
 
   - tex: '\hsqt'
     id: h2_t
@@ -1088,10 +1088,10 @@ symbols:
     id: h2_eq
     kind: 'equilibrium value'
     ref: [S107]
-    status: todo
-    reason: >-
-      Waiting for the equilibrium window (G19, P4; see rho_g_eq). In the text since 4bfcd8a
-      (eq:hsq-eq). Once P4 lands this entry is replaced by the define of \hsqt at eq.
+    define: '\frac{\VAeq}{\VYeq}'
+    note: >-
+      The define of \hsqt at equilibrium (eq:hsq-eq's first equality): the ratio of the window means
+      of V_A and V_Y (see rho_g_eq).
 
   # S109 "co-path": a path-diagram edge (pathMgr).
 
@@ -1134,6 +1134,38 @@ symbols:
     ref: [S111]
     note: 'As D_nongametic; the reduced sum sum_l beta_l D_kl is D_gametic_beta.'
 
+  - tex: 'D^{(\mathrm{eq})}_{k/k}'
+    id: D_nongametic_diag_eq
+    indices: {k: site}
+    psgs: D_nongametic
+    on: {generation: eq}
+    kind: 'site equilibrium value'
+    ref: [S110, S112]
+    note: >-
+      D^{(t)}_{k/k} averaged over the equilibrium window (design 4.5; see rho_g_eq). The literal
+      \mathrm{eq} in the generation slot is its own template, matched before D^{(t)}_{k/l}.
+
+  - tex: 'D^{(\mathrm{eq})}_{k/l}'
+    id: D_nongametic_eq
+    indices: {k: site, l: site}
+    psgs: 'D_matrix(; kind=nongametic)'
+    on: {generation: eq}
+    kind: 'site-pair equilibrium value'
+    ref: [S110]
+    note: >-
+      D^{(t)}_{k/l} averaged over the equilibrium window. The claims on it (eq:D-eq-gametic,
+      eq:D-eq, eq:covx-eq) are written in the effect-weighted reduced form, so this template is not
+      lowered to a site-pair request (design 5.8).
+
+  - tex: 'D^{(\mathrm{eq})}_{kl}'
+    id: D_gametic_eq
+    indices: {k: site, l: site}
+    psgs: 'D_matrix(; kind=gametic)'
+    on: {generation: eq}
+    kind: 'site-pair equilibrium value'
+    ref: [S111]
+    note: 'As D_nongametic_eq: D^{(t)}_{kl} averaged over the equilibrium window, claimed in the reduced form.'
+
   - tex: '\sum_{l} \beta_l\,D^{(t)}_{k/l}'
     id: D_nongametic_beta
     indices: {t: generation, k: site}
@@ -1171,8 +1203,19 @@ symbols:
       generation dimension, which the symbol has only where it is measured at every generation:
       a claim that uses them gives `on_symbol: {gamma: {generation: t}}` (design 5.8), so the
       symbol table keeps no `on` and the Section 3 claims written for the latest generation are
-      unchanged. The literal \mathrm{eq} waits for the equilibrium window (G19, P4).
+      unchanged. The literal \mathrm{eq} is the template of gamma_eq.
       Clash 11: in eq:gamma-closed the site letter is j.
+
+  - tex: '\gamma^{(\mathrm{eq})}_{k}'
+    id: gamma_eq
+    indices: {k: site}
+    psgs: gamma
+    on: {generation: eq}
+    kind: 'site equilibrium value'
+    ref: [S113]
+    note: >-
+      gamma^{(t)}_k averaged over the equilibrium window (design 4.5; see rho_g_eq);
+      \gamma_k^{(\mathrm{eq})} is the same template.
 
   # S115: the (t+1)-labeled segregation residuals are entries of Section 1.4 above.
 

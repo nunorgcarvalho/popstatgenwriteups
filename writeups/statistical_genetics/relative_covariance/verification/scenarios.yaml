@@ -38,9 +38,9 @@
 # sweep over the number of sites is the violation study for Uniform-inflation and VA-inflation
 # (small M_e), in place of a separate few-sites scenario.
 #
-# Not here yet: the equilibrium window (`equilibrium: {from: t}`, design 4.5), which popstatgensim
-# does not implement (inventory G19, Part 7 P4); am_from_rm states its intended start in a comment. The exact scenarios (figure pedigrees, designed pedigrees and
-# pathMgr's path models) are at the end of the file.
+# The equilibrium window (`equilibrium: {from: t}`, design 4.5) is set on am_from_rm, the one scenario
+# whose claims read quantities at equilibrium (sec:am-equilibrium). The exact scenarios (figure
+# pedigrees, designed pedigrees and pathMgr's path models) are at the end of the file.
 
 # ----------------------------------------------------------------------------------------------
 # Random mating (sections 1 and 2)
@@ -128,9 +128,12 @@ rm_linked:
 # ----------------------------------------------------------------------------------------------
 # Primary assortative mating from random mating (section 3)
 # ----------------------------------------------------------------------------------------------
-# The equilibrium window, once popstatgensim has it (G19, P4): `equilibrium: {from: 12}` (V22: by
-# theory V_A is within 0.4% of its equilibrium value at t = 12 for h^2_0 = 0.5, r = 0.5, so an exact
-# claim at the 2% tolerance has margin); the toy profile's 6 generations exercise a window from 4.
+# The equilibrium window (design 4.5): t >= 12 in the full profile (V22, provisional: by theory V_A
+# is within 0.4% of its equilibrium value at t = 12 for h^2_0 = 0.5, r = 0.5, so an exact claim at
+# the 2% tolerance has margin; the gap is about 3.5% at t = 6 and 0.9% at t = 10), so 9 generations,
+# t = 12 to 20. The toy profile's window, t = 3 to 6, only exercises the machinery: the population is
+# not yet at equilibrium there. No `tolerance`: every quantity read at equilibrium is nonzero there,
+# so the no-trend check takes the policy's 1% of the window mean.
 am_from_rm:
   kind: simulation
   description: >-
@@ -138,9 +141,11 @@ am_from_rm:
     two offspring per couple) from the founders, who are in Hardy-Weinberg and linkage
     equilibrium (Founder-equilibrium). t = 0 is the founder generation (reading V16 (a),
     provisional). Serves section 3 (R48-R99). The full profile runs 20 generations of
-    assortative mating, for the equilibrium window from t = 12 (V22); the toy profile 6.
+    assortative mating, for the equilibrium window from t = 12 (V22, provisional); the toy profile
+    6, with a window from t = 3 that exercises the checks but is not at equilibrium.
   replicates: 6
   generation_origin: {generation: 0}
+  equilibrium: {from: {toy: 3, full: 12}}
   profiles:
     toy:
       schema: psgs.study/1
