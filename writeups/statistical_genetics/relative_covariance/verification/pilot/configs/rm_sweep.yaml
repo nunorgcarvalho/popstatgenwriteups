@@ -27,7 +27,7 @@ resources:
   timeout_retry_multiplier: 2.0
   kinds:
     population:
-      time_minutes: 1
+      time_minutes: 30
       ram_gb: 2
       cpus: 1
     traits:
@@ -35,7 +35,7 @@ resources:
       ram_gb: 2
       cpus: 1
     measure:
-      time_minutes: 4
+      time_minutes: 30
       ram_gb: 3.2
       cpus: 1
 retry:
