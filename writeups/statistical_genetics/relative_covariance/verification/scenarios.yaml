@@ -1,0 +1,372 @@
+# Scenarios the document's results are checked under.
+# Format: popstatgensim docs/architecture/integration_design.md, sections 2.3, 4.5 and 9.
+#
+# Every simulation scenario has two profiles. A profile changes sizes, never structure:
+#   toy   seconds on a laptop, for `make toy` after every change of the translation;
+#   full  the sizes of popstatgensim docs/validation_report.md: 20,000 individuals per
+#         generation for assortative mating and the relatives designs (and for random mating),
+#         with 2,000 sites (1,000 for the relatives designs, as in that report).
+# `replicates` applies to both profiles; the judge's standard error is the spread across
+# replicates (D-0015).
+#
+# Common to every simulation scenario (the document's base model):
+# - an unlinked genome (Independent-assortment) and founders drawn independently per site
+#   (Hardy-Weinberg and linkage equilibrium, Outbred-founders);
+# - one trait y = additive + noise, h^2 = 0.5 in the founders, every site causal, effect
+#   variance proportional to (2pq)^alpha with alpha = -1 (Effects-alpha-minus-one) and genic
+#   calibration. The components are named `additive` and `noise`, not psgs's defaults `A` and
+#   `E`, because a component named `A` would shadow the pair variable A (genotypic similarity)
+#   in an individual statistic;
+# - matings pair a female with a male (D-0035: this counts as Random-mating when the pairing is
+#   random);
+# - fixed seeds (`seed: {project: n}`, resolved by `complete`), so runs are reproducible (D-0037).
+#
+# Document time: t = 0 is the generation of `generation_origin` (default: generation 0, the
+# founders). For assortative mating it is the first generation that mates assortatively
+# (implicit I11: assortative mating starts from a randomly mating population).
+#
+# Not here yet: sweeps over the founder count (they belong to the assumption entries' sensitivity
+# blocks, task W2), a `traits` replicate level for effect redraws on fixed genomes (R35-R40; needs
+# psgs task Q5), the other figure pedigrees (fig:path-example, fig:ibd-cousins,
+# fig:fractional-degree, fig:double-half-cousins) and the path models for pathMgr.
+
+# ----------------------------------------------------------------------------------------------
+# Random mating (sections 1 and 2)
+# ----------------------------------------------------------------------------------------------
+rm:
+  kind: simulation
+  description: >-
+    Random monogamous mating on an unlinked genome, y = additive + noise with alpha = -1, four
+    generations after the founders (so that second cousins exist), two offspring per couple.
+    Serves sections 1 and 2 (design section 9: R1-R5, R8-R18, R21, R29-R47).
+  replicates: 6
+  profiles:
+    toy:
+      schema: psgs.study/1
+      population:
+        genome: {kind: unlinked_sites, n_sites: 200}
+        founders: {kind: independent, n: 1000}
+        traits:
+          traits:
+          - name: y
+            components:
+            - {kind: additive, name: additive, var: 0.5, alpha: -1.0}
+            - {kind: noise, name: noise, var: 0.5}
+        seed: {project: 101}
+        schedule:
+        - {generations: 4}
+    full:
+      schema: psgs.study/1
+      population:
+        genome: {kind: unlinked_sites, n_sites: 2000}
+        founders: {kind: independent, n: 20000}
+        traits:
+          traits:
+          - name: y
+            components:
+            - {kind: additive, name: additive, var: 0.5, alpha: -1.0}
+            - {kind: noise, name: noise, var: 0.5}
+        seed: {project: 101}
+        schedule:
+        - {generations: 4}
+
+rm_linked:
+  kind: simulation
+  description: >-
+    As rm on a linked map (two chromosomes of one Morgan each in both profiles): a violation
+    study for Independent-assortment, run on purpose and labeled as such.
+  replicates: 2
+  profiles:
+    toy:
+      schema: psgs.study/1
+      population:
+        genome: {kind: uniform, n_sites: 200, n_chrom: 2, morgans: 2.0}
+        founders: {kind: independent, n: 1000}
+        traits:
+          traits:
+          - name: y
+            components:
+            - {kind: additive, name: additive, var: 0.5, alpha: -1.0}
+            - {kind: noise, name: noise, var: 0.5}
+        seed: {project: 102}
+        schedule:
+        - {generations: 4}
+    full:
+      schema: psgs.study/1
+      population:
+        genome: {kind: uniform, n_sites: 2000, n_chrom: 2, morgans: 2.0}
+        founders: {kind: independent, n: 20000}
+        traits:
+          traits:
+          - name: y
+            components:
+            - {kind: additive, name: additive, var: 0.5, alpha: -1.0}
+            - {kind: noise, name: noise, var: 0.5}
+        seed: {project: 102}
+        schedule:
+        - {generations: 4}
+
+# ----------------------------------------------------------------------------------------------
+# Primary assortative mating from random mating (section 3)
+# ----------------------------------------------------------------------------------------------
+am_from_rm:
+  kind: simulation
+  description: >-
+    Two generations of random mating, then primary phenotypic assortative mating on y at a
+    requested r = 0.5 (rank matching, monogamous, two offspring per couple). t = 0 is the first
+    assortatively mating generation (phase 1). Serves section 3 (R48-R62). The full profile runs
+    10 generations of assortative mating, enough for the approach to equilibrium that
+    docs/validation_report.md section 1 shows.
+  replicates: 6
+  generation_origin: {phase: 1}
+  profiles:
+    toy:
+      schema: psgs.study/1
+      population:
+        genome: {kind: unlinked_sites, n_sites: 200}
+        founders: {kind: independent, n: 2000}
+        traits:
+          traits:
+          - name: y
+            components:
+            - {kind: additive, name: additive, var: 0.5, alpha: -1.0}
+            - {kind: noise, name: noise, var: 0.5}
+        seed: {project: 201}
+        schedule:
+        - {generations: 2}
+        - generations: 4
+          mating:
+            assortment: {'on': y, r: 0.5}
+    full:
+      schema: psgs.study/1
+      population:
+        genome: {kind: unlinked_sites, n_sites: 2000}
+        founders: {kind: independent, n: 20000}
+        traits:
+          traits:
+          - name: y
+            components:
+            - {kind: additive, name: additive, var: 0.5, alpha: -1.0}
+            - {kind: noise, name: noise, var: 0.5}
+        seed: {project: 201}
+        schedule:
+        - {generations: 2}
+        - generations: 10
+          mating:
+            assortment: {'on': y, r: 0.5}
+
+# ----------------------------------------------------------------------------------------------
+# The relatives designs (docs/validation_report.md section 2): random mating or assortative
+# mating at r = 0.5, each with monogamous couples and Poisson family sizes, or with the UK
+# non-monogamy presets (uk_1970: about 16% of adults have a second partner with children and 3%
+# a third). 12 generations in the full profile; claims are judged on the last generations.
+# relatives_rm_uk is the design's `rm_multimate` (several mating rounds: half-relatives,
+# step-siblings, mating distances, Max-MRCAs). The uk_1970 presets are written out as arrays
+# (popstatgensim mating/presets.py: Partners q and the Offspring pmf), because a spec sheet has
+# no preset field.
+# The assortative designs start from random mating as the document does (implicit I11): one
+# (toy) or two (full) random generations, then assortative mating; docs/validation_report.md
+# ran them assortative from the founders, which this does not change for the last generations.
+# ----------------------------------------------------------------------------------------------
+relatives_rm:
+  kind: simulation
+  description: Random monogamous mating, Poisson family sizes, 12 generations (full).
+  replicates: 6
+  profiles:
+    toy:
+      schema: psgs.study/1
+      population:
+        genome: {kind: unlinked_sites, n_sites: 300}
+        founders: {kind: independent, n: 2000}
+        traits:
+          traits:
+          - name: y
+            components:
+            - {kind: additive, name: additive, var: 0.5, alpha: -1.0}
+            - {kind: noise, name: noise, var: 0.5}
+        mating:
+          offspring: {kind: poisson}
+        seed: {project: 301}
+        schedule:
+        - {generations: 4}
+    full:
+      schema: psgs.study/1
+      population:
+        genome: {kind: unlinked_sites, n_sites: 1000}
+        founders: {kind: independent, n: 20000}
+        traits:
+          traits:
+          - name: y
+            components:
+            - {kind: additive, name: additive, var: 0.5, alpha: -1.0}
+            - {kind: noise, name: noise, var: 0.5}
+        mating:
+          offspring: {kind: poisson}
+        seed: {project: 301}
+        schedule:
+        - {generations: 12}
+
+relatives_rm_uk:
+  kind: simulation
+  description: >-
+    Random mating with the UK presets (several matching rounds), 12 generations (full). The
+    design's rm_multimate.
+  replicates: 6
+  profiles:
+    toy:
+      schema: psgs.study/1
+      population:
+        genome: {kind: unlinked_sites, n_sites: 300}
+        founders: {kind: independent, n: 2000}
+        traits:
+          traits:
+          - name: y
+            components:
+            - {kind: additive, name: additive, var: 0.5, alpha: -1.0}
+            - {kind: noise, name: noise, var: 0.5}
+        mating: &uk_mating
+          partners: {q: [1.0, 0.163, 0.0323, 0.0095]}
+          offspring:
+            kind: pmf
+            f: [0.20888323659382088, 0.27880787296484383, 0.2903897003856791, 0.14014927939705973,
+                0.049760382076862675, 0.019376973014742834, 0.007581076736902012,
+                0.0030683037144042307, 0.0012136815350921267, 0.00043790608858697527,
+                0.00023023365726286684, 6.872097338269185e-05, 3.263286136004639e-05]
+        seed: {project: 302}
+        schedule:
+        - {generations: 4}
+    full:
+      schema: psgs.study/1
+      population:
+        genome: {kind: unlinked_sites, n_sites: 1000}
+        founders: {kind: independent, n: 20000}
+        traits:
+          traits:
+          - name: y
+            components:
+            - {kind: additive, name: additive, var: 0.5, alpha: -1.0}
+            - {kind: noise, name: noise, var: 0.5}
+        mating: *uk_mating
+        seed: {project: 302}
+        schedule:
+        - {generations: 12}
+
+relatives_am:
+  kind: simulation
+  description: >-
+    Assortative mating at r = 0.5 after random mating, monogamous, Poisson family sizes;
+    12 generations in all (full).
+  replicates: 6
+  generation_origin: {phase: 1}
+  profiles:
+    toy:
+      schema: psgs.study/1
+      population:
+        genome: {kind: unlinked_sites, n_sites: 300}
+        founders: {kind: independent, n: 2000}
+        traits:
+          traits:
+          - name: y
+            components:
+            - {kind: additive, name: additive, var: 0.5, alpha: -1.0}
+            - {kind: noise, name: noise, var: 0.5}
+        mating:
+          offspring: {kind: poisson}
+        seed: {project: 303}
+        schedule:
+        - {generations: 1}
+        - generations: 3
+          mating:
+            assortment: {'on': y, r: 0.5}
+            offspring: {kind: poisson}
+    full:
+      schema: psgs.study/1
+      population:
+        genome: {kind: unlinked_sites, n_sites: 1000}
+        founders: {kind: independent, n: 20000}
+        traits:
+          traits:
+          - name: y
+            components:
+            - {kind: additive, name: additive, var: 0.5, alpha: -1.0}
+            - {kind: noise, name: noise, var: 0.5}
+        mating:
+          offspring: {kind: poisson}
+        seed: {project: 303}
+        schedule:
+        - {generations: 2}
+        - generations: 10
+          mating:
+            assortment: {'on': y, r: 0.5}
+            offspring: {kind: poisson}
+
+relatives_am_uk:
+  kind: simulation
+  description: >-
+    Assortative mating at r = 0.5 after random mating, with the UK presets; 12 generations in
+    all (full).
+  replicates: 6
+  generation_origin: {phase: 1}
+  profiles:
+    toy:
+      schema: psgs.study/1
+      population:
+        genome: {kind: unlinked_sites, n_sites: 300}
+        founders: {kind: independent, n: 2000}
+        traits:
+          traits:
+          - name: y
+            components:
+            - {kind: additive, name: additive, var: 0.5, alpha: -1.0}
+            - {kind: noise, name: noise, var: 0.5}
+        mating: *uk_mating
+        seed: {project: 304}
+        schedule:
+        - {generations: 1}
+        - generations: 3
+          mating: &uk_am_mating
+            assortment: {'on': y, r: 0.5}
+            partners: {q: [1.0, 0.163, 0.0323, 0.0095]}
+            offspring:
+              kind: pmf
+              f: [0.20888323659382088, 0.27880787296484383, 0.2903897003856791, 0.14014927939705973,
+                  0.049760382076862675, 0.019376973014742834, 0.007581076736902012,
+                  0.0030683037144042307, 0.0012136815350921267, 0.00043790608858697527,
+                  0.00023023365726286684, 6.872097338269185e-05, 3.263286136004639e-05]
+    full:
+      schema: psgs.study/1
+      population:
+        genome: {kind: unlinked_sites, n_sites: 1000}
+        founders: {kind: independent, n: 20000}
+        traits:
+          traits:
+          - name: y
+            components:
+            - {kind: additive, name: additive, var: 0.5, alpha: -1.0}
+            - {kind: noise, name: noise, var: 0.5}
+        mating: *uk_mating
+        seed: {project: 304}
+        schedule:
+        - {generations: 2}
+        - generations: 10
+          mating: *uk_am_mating
+
+# ----------------------------------------------------------------------------------------------
+# Figure pedigrees (evaluated exactly; abstract people, no data)
+# ----------------------------------------------------------------------------------------------
+fig_step_sib:
+  kind: pedigree
+  description: >-
+    fig:step-sib: four parents joined by three matings, one child per mating. A and B are the
+    parents of E, B and C of F, C and D of G. Sexes follow from the matings: B mates with A and
+    C, and C with B and D, so A and C are mothers and B and D fathers.
+  spec:
+    schema: psgs.pedigree/1
+    individuals:
+    - {id: A, generation: 0}
+    - {id: B, generation: 0}
+    - {id: C, generation: 0}
+    - {id: D, generation: 0}
+    - {id: E, generation: 1, mother: A, father: B}
+    - {id: F, generation: 1, mother: C, father: B}
+    - {id: G, generation: 1, mother: C, father: D}

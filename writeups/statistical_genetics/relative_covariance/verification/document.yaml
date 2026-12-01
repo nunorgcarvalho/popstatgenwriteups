@@ -1,0 +1,56 @@
+# The document this translation describes, and every reading of it that a check depends on.
+# Format: popstatgensim docs/architecture/integration_design.md, sections 5.1 and 5.6.
+# The .tex is input only: nothing here is ever written back to it (D-0031, D-0036).
+
+tex: ../relative_covariance.tex          # v2 (branch restructure); relative to this directory
+macros: ../../../../tex/macros.sty        # the shared macro file the .tex loads (\usepackage{macros})
+
+# The user's rulings and the design's defaults, as data. Symbol bindings and scope rules read
+# these values, so a new ruling changes one line here and a recompile, not the entries.
+# Keys of design section 11.2 keep its ids (V1, ...) in the comments.
+conventions:
+  p_k: reference_frequency        # V1: p_k is psgs's reference frequency (realized founder frequency)
+  constant_freq: realized         # V2, C3: Constant-freq is judged on realized frequencies
+  V_A0: genic                     # V3, C5, D-0018: \VAo = sum_k 2 p_k q_k beta_k^2; V_A, \VAt realized
+  expectation: within_population  # V5, I1: moments over individuals of one population (sites for effects)
+  M: all_sites                    # V6: M is every site (every scenario makes every site causal)
+  breaks: revokes                 # V11, C2, D-0034: "breaks" revokes, for the named relations only
+  well_behaved_scope: document    # V10, C1, D-0033: Unrelated-mates and Max-MRCAs hold for the whole document
+  independence: first_moments     # V12
+  rho_y: measured                 # V13, D-0009: rho_y is the realized mates' correlation
+  random_mating: sex_stratified   # V4, D-0035: random pairing of females with males counts as Random-mating
+  genetic_value: own_genotype     # D-0038: g is the value of the own genotype (dominance, GxG included)
+  environmental_value: remainder  # D-0038: e = y - g, indirect genetic effects included
+
+# D-0032: exact claims beyond 2% of the prediction, predicted zeros beyond 0.01 absolute,
+# approximations beyond 5%, decisions at 3 standard errors. Any entry may override.
+tolerance: {z: 3, exact: {rel: 0.02}, approx: {rel: 0.05}, zero: {abs: 0.01}}
+
+# Relation sets of this document, beside psgs's own (nuclear_family, close_family, named), which
+# are not redefined here.
+relation_sets:
+  # The named classes whose genetic degree the document and its figure script state (R25):
+  # degree 0, 1, 1, 2, 2, 2, 3, 4, 5.
+  degree_classes: [self, parent_offspring, full_siblings, half_siblings, grandparent_grandchild,
+                   avuncular, first_cousins, half_first_cousins, second_cousins]
+
+# What the report prints beside an item ({item id: text}); conventions that a reader of the
+# report should see where they apply.
+notes:
+  Random-mating: >-
+    Random mating and random mating between the sexes (pairing females with males) are treated
+    as equivalent (D-0035): the box holds for a simulation that pairs females with males at
+    random. Under monogamy the pairing probability is then 1 / (number of the opposite sex),
+    not (|M| - 1)^{-1} as the box states (design V4).
+  Additive-phenotype: >-
+    g is the genetic value of the individual's own genotype, which may include dominance and
+    gene-by-gene interaction, and e = y - g includes indirect genetic effects (D-0038). Only
+    gene-by-environment interaction and a non-identity link violate y = g + e.
+  Random-mates-unrelated: >-
+    Justified by Large-Ne and Random-mating, it shows that Random-mating suffices for
+    Unrelated-mates (approximately); Unrelated-mates itself holds for the whole document,
+    including under assortative mating, where this approximation is not relevant (D-0033).
+  Env-indep: >-
+    Revoked for mate pairs at the sentence that says assortative mating breaks it (D-0034); the
+    user indicated that the mates' ancestors are likely meant too, which the entry does not yet
+    say.

@@ -1,0 +1,955 @@
+# Symbol table of relative_covariance.tex (v2, branch restructure): every symbol of the document,
+# in the document's own LaTeX with its macros unexpanded, bound to what each tool computes.
+# Format: popstatgensim docs/architecture/integration_design.md, section 5.2.
+#
+# Entry keys (the symbol table accepts no others):
+#   tex       a template, or a list of alternative templates for one symbol. The letters named in
+#             `indices` are placeholders; subscript and superscript order does not matter.
+#   id        the shared-vocabulary name (design section 1.3). One id, one meaning: every entry
+#             with the same id carries the same bindings, because the engine keys symbols by id.
+#   indices   placeholder letter -> index type (individual, site, origin, generation, relation).
+#   psgs      a quantity request or a variable of popstatgensim's registry (design section 3). A
+#             binding written with `{u}` / `{v}` (for example `x_{u}`) is a template over the
+#             parent of origin: it stands for the registered variables with u, v in {m, p}
+#             (`x_m`, `x_p`), as in the design's own example.
+#   spec      a path in the complete study spec, for symbols that are simulation parameters.
+#   on        where a psgs quantity is measured; a letter (`t`) is the claim's generation index.
+#   size_of   the symbol is the size of an index set (M is the number of sites).
+#   comment   the inventory's S-number (docs/integration/psgw_v2_inventory.md, Part 1) and kind.
+#   note      readings, clashes and binding status. A symbol with no binding has a note that
+#             starts with one of:
+#               `to_do:`       a numeric symbol popstatgensim cannot compute yet; the note names
+#                              the missing variable or function. (There is no `psgs: to_do`: the
+#                              engine would send it as a variable named `to_do`; an absent binding
+#                              makes a claim `not_applicable` with this reason, as intended.)
+#               `no binding:`  not a number popstatgensim could return (an information set, a
+#                              function, a set, a chain or path, a matrix, a figure label); by
+#                              design, not a gap.
+#
+# The user's rulings that bear on bindings are in document.yaml `conventions` (D-0009, D-0018,
+# D-0033 to D-0035, D-0038). Terms with no symbol (S10 variants, S17 breeding value, ...) and
+# the do-not-edit draft block M are listed in comments where they occur, so every S-number of the
+# inventory appears in this file.
+
+literals:
+  origin: [m, p]            # the parents of origin (S11)
+  individual: [m, p, o]     # a mating pair (m, p) and their offspring o; m(i), p(i), u(i) are parents
+
+symbols:
+
+  # ------------------------------------------------------------------------------------------
+  # Section 1.1, Causal form of phenotypes (sec:pheno-form)
+  # ------------------------------------------------------------------------------------------
+  - tex: '\Yinfo'
+    id: Y_info
+    comment: 'S1; information category'
+    note: 'no binding: all phenotypic information; appears only as a conditioning set.'
+
+  - tex: ['y_{i}', 'y']
+    id: y
+    indices: {i: individual}
+    psgs: y
+    comment: 'S2; individual value'
+    note: >-
+      The observed value of the trait (after any link). psgs centers the genetic part on the
+      reference frequencies and the noise has mean 0, so E[y] = 0 holds in expectation, not
+      exactly in a finite cohort. y_m, y_p are the mates' values (literal individuals).
+
+  - tex: 'f_y'
+    id: f_y
+    comment: 'S3; function'
+    note: 'no binding: the map from (G_i, E_i) to y; in psgs, the trait''s component list.'
+
+  - tex: ['\Ginfo', '\Ginfo_{i}']
+    id: G_info
+    indices: {i: individual}
+    comment: 'S4; information category'
+    note: 'no binding: genetic information (of individual i); conditioning only.'
+
+  - tex: ['\Einfo', '\Einfo_{i}']
+    id: E_info
+    indices: {i: individual}
+    comment: 'S5; information category'
+    note: 'no binding: environmental (non-genetic) information; conditioning only.'
+
+  - tex: ['g_{i}', 'g']
+    id: g
+    indices: {i: individual}
+    psgs: g
+    pathmgr: {symbol: g}
+    comment: 'S6, S24; individual value'
+    note: >-
+      D-0038: g is the genetic value of the individual's own genotype, which may include
+      dominance and gene-by-gene interaction. psgs's `g` today sums the trait's additive parts
+      only; task-20261130-233612 widens it to every own-genotype component. In every scenario of
+      scenarios.yaml the trait is additive, so the two readings coincide there.
+
+  - tex: ['e_{i}', 'e']
+    id: e
+    indices: {i: individual}
+    psgs: e
+    pathmgr: {symbol: e}
+    comment: 'S7; individual value'
+    note: >-
+      D-0038: e = y - g is everything that is not the own-genotype value, including indirect
+      genetic effects (a parent's genotype acting through the offspring's environment). psgs's
+      `e` is latent - g, so it follows g (see g's note). Clash: the bold \mathbf{e} (S26) is a
+      different symbol, matched as a separate template.
+
+  - tex: 'f_g'
+    id: f_g
+    comment: 'S8; function'
+    note: >-
+      no binding: the genetic function. Clash 2 (f): f_g, f_e, f_y, f_g^{(k)} and \fbeta are
+      functions; f_i, f_{ik} and \widehat{f}_i are inbreeding coefficients. Templates are matched
+      in full and g, e, y are not individual placeholders, so f_g never reads as f_i.
+
+  - tex: 'f_e'
+    id: f_e
+    comment: 'S8; function'
+    note: 'no binding: the environmental function (see f_g for the f clash).'
+
+  # S9 (y_i = g_i + e_i, eq:additive-pheno-y) is an identity, not a symbol.
+  # S10 "variants" is a term: the sites of the genome. S11: u, v are origin placeholders (literals).
+
+  - tex: 'G^{(u)}_{ik}'
+    id: G_allele
+    indices: {u: origin, i: individual, k: site}
+    psgs: 'G_{u}'
+    comment: 'S12; allele value'
+    note: 'Haploid alternate-allele count (0 or 1); G_m, G_p in psgs (haplotype 0 is maternal).'
+
+  - tex: 'M'
+    id: M
+    size_of: site
+    spec: population.genome.n_sites
+    comment: 'S13; population parameter'
+    note: >-
+      Convention M: all_sites (design V6): every site of the genome. Every scenario makes every
+      site causal (n_causal null), so all sites and causal sites coincide. Clash: M_T (S62) is a
+      separate, longer template.
+
+  - tex: 'f_g^{(k)}'
+    id: f_g_site
+    indices: {k: site}
+    comment: 'S14; function'
+    note: 'no binding: the per-variant term of f_g (beta_k G_ik under Linearity).'
+
+  - tex: 'G_{ik}'
+    id: G
+    indices: {i: individual, k: site}
+    psgs: G
+    comment: 'S15; genotype value'
+
+  - tex: '\beta_{k}'
+    id: beta
+    indices: {k: site}
+    psgs: beta
+    pathmgr: {symbol: beta_k}
+    comment: 'S16; site parameter'
+    note: 'Per centered genotype; 0 at non-causal sites. \beta^2_k and \beta_k^2 are powers of it.'
+
+  # S17 "breeding value" is a term (the document keeps "genetic value").
+
+  # ------------------------------------------------------------------------------------------
+  # Section 1.2, Variables
+  # ------------------------------------------------------------------------------------------
+  - tex: 'p_{k}'
+    id: p
+    indices: {k: site}
+    psgs: p
+    comment: 'S18; site parameter'
+    note: >-
+      Convention p_k: reference_frequency (design V1): psgs's reference frequency, the realized
+      founder frequency (pop.p0), fixed for the whole run. Clash: p is also the literal paternal
+      origin and the father of a mating pair; those occur only in index slots, never as a base.
+
+  - tex: 'q_{k}'
+    id: q
+    indices: {k: site}
+    psgs: q
+    comment: 'S19; site parameter'
+
+  - tex: 'x^{(u)}_{ik}'
+    id: x_allele
+    indices: {u: origin, i: individual, k: site}
+    psgs: 'x_{u}'
+    comment: 'S20; allele value'
+    note: 'x_m, x_p: the allele centered at the reference frequency. x^{(m)}_{u(i),k} is a parent''s.'
+
+  - tex: 'x_{ik}'
+    id: x
+    indices: {i: individual, k: site}
+    psgs: x
+    comment: 'S21; genotype value'
+    note: 'G - 2p at the reference frequency. x_{mk}, x_{pl}: the mates'' genotypes (literals).'
+
+  - tex: '\tilde{x}^{(u)}_{ik}'
+    id: x_allele_std
+    indices: {u: origin, i: individual, k: site}
+    psgs: 'x_{u}_std'
+    comment: 'S22; allele value'
+    note: 'x_m_std, x_p_std: x_u / sqrt(2 p q) at the reference frequency (not the in-sample one).'
+
+  - tex: '\tilde{x}_{ik}'
+    id: x_std
+    indices: {i: individual, k: site}
+    psgs: x_std
+    comment: 'S22; genotype value'
+
+  - tex: '\tilde{\beta}_{k}'
+    id: beta_std
+    indices: {k: site}
+    psgs: beta_std
+    comment: 'S23; site parameter'
+
+  # S24 (g_i as a sum over variants, eq:genetic-value) is an identity over g, beta, x.
+
+  - tex: '\bbeta'
+    id: beta_vector
+    comment: 'S25; site parameter vector'
+    note: 'no binding: the vector of effect sizes; appears as a conditioning set (beta per site is `beta`).'
+
+  - tex: '\mathbf{e}'
+    id: environment
+    comment: 'S26; information (environment)'
+    note: 'no binding: the environment the population lives in (the only bold e).'
+
+  - tex: ['\Binfo', '\Binfo_{k}']
+    id: B_info
+    indices: {k: site}
+    comment: 'S27; information category, per site'
+    note: >-
+      no binding: functional information of a variant; psgs draws effects directly. Clash 8: the
+      text calls it "functional" (L348) and "biological" (L403, tab:info-categories); one symbol,
+      reported as a naming inconsistency (C7). Clash 5: \Binfo (calligraphic) and \B{B} (bold,
+      Appendix B) are different templates.
+
+  - tex: ['\fbeta', 'f_\beta']
+    id: f_beta
+    comment: 'S28; function'
+    note: 'no binding: the trait-specific map from functional information to beta_k^2.'
+
+  - tex: '\delta_{k}'
+    id: delta
+    indices: {k: site}
+    comment: 'S29; site parameter'
+    note: >-
+      to_do: no psgs variable for the sign of an effect size (missing site variable `delta`,
+      sign(beta); the quantity grammar has no sign function, and abs(beta)/beta is not a variable).
+
+  - tex: '\mathbf{G}_{k}'
+    id: G_site_vector
+    indices: {k: site}
+    comment: 'S30; vector of genotypes at one site'
+    note: >-
+      no binding: the column of genotypes at variant k, conditioned on (L374); per individual it
+      is `G`. Clash: \mathbf{G}_{i} (S99) is the row of individual i; the placeholder's index
+      type (site k, individual i) tells the two apart.
+
+  - tex: 'V_A'
+    id: V_A
+    psgs: 'var(g)'
+    pathmgr: {symbol: V_A}
+    comment: 'S31; population parameter'
+    note: >-
+      Realized Var[g] of the measured generation (convention V_A0: genic applies to \VAo only;
+      design V3, C5). Written without a generation in sections 1-2, where random mating keeps it
+      constant; measured on the claim's generation (default the latest). Distinct ids for the
+      three forms: V_A, V_A_t (\VAt) and V_A0 (\VAo), because their bindings differ.
+
+  - tex: 'V_E'
+    id: V_E
+    psgs: 'var(e)'
+    pathmgr: {symbol: V_E}
+    comment: 'S32; population parameter (generation-invariant)'
+    note: >-
+      Var[e]; the document writes no (t) on V_E (implicit I8: generation-invariant), which the
+      assumption entries check. e follows D-0038 (see e).
+
+  - tex: 'V_Y'
+    id: V_Y
+    psgs: 'var(y)'
+    pathmgr: {symbol: V_Y}
+    comment: 'S33; population parameter'
+
+  - tex: 'h^{2}'
+    id: h2
+    comment: 'S34; population parameter'
+    note: >-
+      to_do: h^2 = V_A / V_Y is a ratio of two statistics, and a psgs binding is one quantity
+      (the grammar rejects var(g)/var(y)). Missing: a registered function `h2` (var(g)/var(y) on
+      one cohort), or bindings that may be expressions of quantities. Claims can still state the
+      ratio through V_A and V_Y.
+
+  # ------------------------------------------------------------------------------------------
+  # Section 1.3, Pedigrees and paths (sec:pedpath)
+  # ------------------------------------------------------------------------------------------
+  - tex: '\Pinfo'
+    id: P_info
+    comment: 'S35; information category (the pedigree)'
+    note: 'no binding: the pedigree; conditioning only. Hat symbols are expectations given it.'
+
+  # S36 mate pairs (psgs relation `mates`; i is the female, j the male), S37 the mating graph,
+  # S38 meiosis and the meiosis graph: graph terms with no symbol.
+
+  - tex: 't'
+    id: t
+    comment: 'S39; index used as a number'
+    note: >-
+      no binding: the generation index where it enters arithmetic (2^{t_i - t}, R21); its value
+      is the claim's `for` binding. In every other place t is a generation placeholder.
+
+  # S40 run, cycle, forest, tree: graph terms.
+
+  - tex: ['\Mu(i,j)', '\Mu']
+    id: mating_chain
+    comment: 'S41; pedigree object (ordered list of individuals)'
+    note: >-
+      no binding: a chain, not a number; its length is \dmu_{ij}. Clash 1: \Mu is
+      \overleftrightarrow{\mathcal{M}}, a different template from the set \mathcal{M} (S95) and
+      from the draft's \mathcal{M}(i) (block M, not in force).
+
+  - tex: ['\dmu_{ij}', '\dmu']
+    id: d_mu
+    indices: {i: individual, j: individual}
+    psgs: d_mu
+    comment: 'S42; pair, pedigree'
+    note: >-
+      Mating distance (eq:mating-dist). The bare \dmu of fig:step-sib's caption names no pair;
+      it is the same symbol, and a claim on it must say which pairs (a pedigree check).
+
+  - tex: 't_{i}'
+    id: t_birth
+    indices: {i: individual}
+    psgs: generation
+    comment: 'S43; individual attribute'
+    note: 'The generation an individual belongs to (psgs generation column, absolute numbering).'
+
+  # S44 m(i), p(i) (and S52 u(i)): the parents of i, accepted in individual slots (literals).
+  # S45 ancestor, descendant, lineal relatives: pair terms (psgs relations parent_offspring,
+  # grandparent_grandchild, ...).
+
+  - tex: ['\Lin(j,i)', '\Lin']
+    id: lineal_chain
+    comment: 'S46; pedigree object'
+    note: 'no binding: a directed run of individuals; its length is \dlin_{ij}.'
+
+  - tex: '\dlin_{ij}'
+    id: d_lin
+    indices: {i: individual, j: individual}
+    psgs: d_lin
+    comment: 'S47; pair, pedigree'
+
+  - tex: ['\PedPath(i,j)', '\PedPath']
+    id: pedigree_path
+    comment: 'S48; pedigree object'
+    note: 'no binding: a sequence of chains; psgs PathSignature summarizes one (at most one mating chain today).'
+
+  - tex: 'N_o'
+    id: N_o
+    comment: 'S49; per-chain integer'
+    note: >-
+      to_do: the out-degree of a chain in the chain digraph; no per-chain variable in psgs (only
+      the totals of a PathSignature, `sum_N_o`, and its mating chains' (N_mu, N_o)). Missing: a
+      chain-level accessor, needed only for the pedigree check of fig:path-example.
+
+  # S50 "dominant path": a term (psgs Relationship.dominant is the nearest analog).
+
+  # ------------------------------------------------------------------------------------------
+  # Section 1.4, Transmission (sec:transmission)
+  # ------------------------------------------------------------------------------------------
+  - tex: '\Tinfo'
+    id: T_info
+    comment: 'S51; information category'
+    note: 'no binding: transmission information (psgs transmission records); conditioning only.'
+
+  - tex: 'T^{(u)}_{ik}'
+    id: T
+    indices: {u: origin, i: individual, k: site}
+    psgs: 'T_{u}'
+    comment: 'S53; allele value (per meiosis and site)'
+    note: >-
+      T_m, T_p in psgw's coding (T = 1: the parent's maternal allele was passed on; psgs strand 0
+      means the same, so T = 1 - strand, converted inside psgs). Clash 3 (T): \Tchain, \Cpath
+      (arrowed T), \Tset, \Cset (blackboard T) and \Tinfo (calligraphic T) are other templates.
+      Clash 10: psgs's `Transmission` trait component (cultural transmission) is unrelated; this
+      is the meiosis record.
+
+  # S54 (the conditional mean of a transmitted allele) is a claim, not a symbol.
+
+  - tex: 'x^{\perp(u)}_{ik}'
+    id: x_perp_allele
+    indices: {u: origin, i: individual, k: site}
+    psgs: 'x_perp_{u}'
+    comment: 'S55; allele value'
+
+  - tex: 'x^{\perp(u)\,(t)}_{ik}'
+    id: x_perp_allele
+    indices: {u: origin, t: generation, i: individual, k: site}
+    psgs: 'x_perp_{u}'
+    comment: 'S115; allele value, generation-labeled'
+    note: >-
+      The same residual with the document's temporary (t+1) label (sec:am, segregation variation):
+      the offspring generation, which the claim's generation option selects. Same id and binding
+      as the unlabeled form; the spacing command (\, or \;) is ignored.
+
+  - tex: 'x^{\perp}_{ik}'
+    id: x_perp
+    indices: {i: individual, k: site}
+    psgs: x_perp
+    comment: 'S56; genotype value'
+
+  - tex: 'x^{\perp\,(t)}_{ik}'
+    id: x_perp
+    indices: {t: generation, i: individual, k: site}
+    psgs: x_perp
+    comment: 'S115; genotype value, generation-labeled'
+    note: 'As x^{\perp(u)\,(t)}_{ik}: the (t+1) label is the generation of the offspring.'
+
+  - tex: 'g^{\perp}_{i}'
+    id: g_perp
+    indices: {i: individual}
+    comment: 'S57; individual value'
+    note: >-
+      to_do: no psgs variable `g_perp` (design section 3.2 lists it; the registry does not have
+      it yet). Its variance is available as var(g - 0.5*g[mother] - 0.5*g[father]), which claims
+      can use through the escape hatch; a variable is needed for g_perp to appear in LaTeX sides.
+
+  # ------------------------------------------------------------------------------------------
+  # Section 1.5, Identity-by-state (sec:ibs)
+  # ------------------------------------------------------------------------------------------
+  - tex: '\IBS(G^{(u)}_{ik}, G^{(v)}_{jk})'
+    id: IBS
+    indices: {u: origin, v: origin, i: individual, j: individual, k: site}
+    comment: 'S58; allele pair'
+    note: >-
+      to_do: no psgs variable for the IBS state of an allele pair at a site (missing pair-and-site
+      variable, IBS_{uv}; it equals 1 - (G_u[i] - G_v[j])^2). A bare \IBS (the text's shorthand)
+      names no allele pair and is deliberately not a template.
+
+  - tex: '\overline{\IBS}_{ij}'
+    id: IBS_bar
+    indices: {i: individual, j: individual}
+    comment: 'S59; pair, realized'
+    note: 'to_do: no psgs pair variable for the IBS proportion (missing `IBS`, listed in design section 3.2).'
+
+  - tex: 'A_{ij}'
+    id: A
+    indices: {i: individual, j: individual}
+    psgs: A
+    comment: 'S60; pair, realized'
+    note: >-
+      Genotypic similarity at the reference frequency over all M sites (psgs `A`, not the
+      in-sample GRM). psgs clash: a trait component named `A` would shadow the pair variable in
+      an individual statistic, so the scenarios name their components `additive` and `noise`.
+
+  - tex: '\bA'
+    id: GRM
+    comment: 'S61; matrix'
+    note: >-
+      no binding: the matrix of A_{ij} (per pair: `A`). Clash 5: \bA, \B{B}, \bS are different
+      templates (\bA is bold A; \Binfo is calligraphic B).
+
+  - tex: 'M_T'
+    id: M_T
+    comment: 'S62; population parameter'
+    note: >-
+      to_do: the number of genotyped variants. No scenario defines a genotyped subset; missing: a
+      named site mask (for example `genotyped`) whose size would bind M_T. Clash: matched in full,
+      so it never reads as M.
+
+  - tex: '\widehat{A}_{ij}'
+    id: A_hat
+    indices: {i: individual, j: individual}
+    comment: 'S63; pair, realized'
+    note: >-
+      to_do: A over the genotyped variants only; needs the same site mask as M_T (psgs `A` with
+      `sites=<mask>`). Clash 9: this hat means "estimate", unlike \widehat\Theta (expected given
+      the pedigree) and \hat{t}_{ij} (most recent).
+
+  # ------------------------------------------------------------------------------------------
+  # Section 1.6, Identity-by-descent (sec:ibd)
+  # ------------------------------------------------------------------------------------------
+  # S64 the coalescence graph: a graph term.
+
+  - tex: ['\Tchain^{(t)}', '\Tchain', '\Tchain_1', '\Tchain_2']
+    id: transmission_chain
+    indices: {t: generation}
+    comment: 'S65; allele-level object'
+    note: 'no binding: a run in the coalescence graph (its source is found through psgs origin records).'
+
+  - tex: 't_a'
+    id: t_allele
+    comment: 'S66; allele attribute'
+    note: 'no binding: the generation of allele a (its carrier''s); appears only in prose definitions.'
+
+  - tex: ['\Cpath(a,b)', '\Cpath(i,j)', '\Cpath']
+    id: coalescence_path
+    comment: 'S67; allele-pair object'
+    note: 'no binding: a pair of transmission chains; its length for a pair of individuals is cpath_length.'
+
+  - tex: '|\Cpath(i,j)|'
+    id: cpath_length
+    psgs: cpath_length
+    comment: 'S90 (and S67 length); pair, pedigree'
+    note: >-
+      (t_i - \hat t_ij) + (t_j - \hat t_ij) (eq:cpath-length). The pair (i, j) is written
+      literally in the template; the claim's pairs set says which pairs. |\Cpath(a,b)| for alleles
+      has no binding.
+
+  # S68 "polymorphic": a term (p_k in (0, 1)).
+
+  - tex: 't_B'
+    id: t_B
+    comment: 'S69; index (baseline generation)'
+    note: >-
+      no binding: psgs's IBD is "since the founders", t_B = generation 0, the default of every IBD
+      variable; a later baseline is the option `base_generation` of a request, not a quantity.
+
+  - tex: ['\Theta^{(uv)}_{ijk}', '\IBD(x^{(u)}_{ik}, x^{(v)}_{jk})', '\IBD(G^{(u)}_{ik}, G^{(v)}_{jk})']
+    id: Theta_uv
+    indices: {u: origin, v: origin, i: individual, j: individual, k: site}
+    comment: 'S70, S72; allele pair (IBD state at one site)'
+    note: >-
+      to_do: no per-site IBD-state variable. psgs has Theta_mm, Theta_mp, Theta_pm, Theta_pp,
+      which are this indicator already averaged over all sites ((1/M) sum_k), so binding them here
+      would be wrong inside a sum over k. Missing: a pair-and-site variable `Theta_uv` (design
+      section 3.2). f_site covers the within-individual case \Theta^{(mp)}_{iik}.
+
+  - tex: '\Theta_{ij}'
+    id: Theta
+    indices: {i: individual, j: individual}
+    psgs: Theta
+    comment: 'S72; pair, realized'
+    note: 'Realized kinship averaged over all sites (not centimorgans), IBD since the founders. \Theta_{ii} is pairs=self.'
+
+  - tex: '\pi_{ij}'
+    id: pi
+    indices: {i: individual, j: individual}
+    psgs: pi
+    comment: 'S73; pair, realized'
+
+  # S71 founder alleles (the alleles of the baseline generation t_B): a term; see \mathring{x}.
+  # S74 inbreeding, recent common ancestor: terms.
+
+  - tex: 'f_{i}'
+    id: f
+    indices: {i: individual}
+    psgs: f
+    comment: 'S75; individual, realized'
+    note: 'Realized inbreeding coefficient (clash 2: not the functions f_g, f_e, f_y, \fbeta).'
+
+  - tex: 'f_{ik}'
+    id: f_site
+    indices: {i: individual, k: site}
+    psgs: f_site
+    comment: 'S75; genotype-level, realized'
+    note: '\Theta^{(mp)}_{iik}: whether the two alleles of i at site k are IBD.'
+
+  # S76 outbred (genotype, individual, pedigree) and S77 path analysis / path diagram: terms.
+
+  - tex: ['\mathring{x}^{(u)}_{ik}', '\mathring{x}']
+    id: x_founder
+    indices: {u: origin, i: individual, k: site}
+    comment: 'S78; allele value'
+    note: >-
+      to_do: no psgs variable for the founder allele an allele descends from (centered). psgs has
+      the origin records and the founder haplotypes; missing: a genotype-level variable
+      `x_founder_m` / `x_founder_p`.
+
+  - tex: '\mathring{x}^{(u)}_{i}'
+    id: x_founder_any
+    indices: {u: origin, i: individual}
+    comment: 'S83, S84; allele (generic variant)'
+    note: 'no binding: the u-sided founder allele of i at an unspecified variant, the argument of \Tset and \Cset.'
+
+  - tex: '\mathring{x}^{\perp(u)}_{ik}'
+    id: x_perp_founder
+    indices: {u: origin, i: individual, k: site}
+    comment: 'S78; allele value'
+    note: 'to_do: the segregation residual of founder alleles; needs x_founder (missing, see above).'
+
+  - tex: '\widehat\Theta^{(uv)}_{ij}'
+    id: Theta_uv_hat
+    indices: {u: origin, v: origin, i: individual, j: individual}
+    psgs: 'Theta_hat_{u}{v}'
+    comment: 'S79; pair, pedigree (per allele side)'
+    note: 'Theta_hat_mm, _mp, _pm, _pp; \widehat\Theta^{(mp)}_{ii} and \widehat\Theta^{(mp)}_{u(i)u(i)} use pairs=self.'
+
+  - tex: '\widehat\Theta_{ij}'
+    id: Theta_hat
+    indices: {i: individual, j: individual}
+    psgs: Theta_hat
+    comment: 'S80; pair, pedigree'
+    note: >-
+      Pedigree kinship relative to the founders (t_B = 0). Clash 9: here the hat means "expected
+      given the pedigree" (also \widehat{f}, \widehat\pi). \widehat{\Theta} is the same template.
+
+  - tex: '\widehat{f}_{i}'
+    id: f_hat
+    indices: {i: individual}
+    psgs: f_hat
+    comment: 'S80; individual, pedigree'
+    note: '\widehat{f}_m, \widehat{f}_p (a pair''s mother and father) and \widehat{f}_{u(i)} are this symbol.'
+
+  # S81 "random allele" and S82 "focal allele": terms.
+
+  - tex: ['\Tset^{(t)}', '\Tset']
+    id: tchain_set
+    indices: {t: generation}
+    comment: 'S83; set (pedigree)'
+    note: 'no binding: the set of possible transmission chains; its size 2^{t_i - t} is arithmetic on t_i.'
+
+  - tex: ['\Cset^{(t)}', '\Cset', '\Cset(i,j)']
+    id: cpath_set
+    indices: {t: generation}
+    comment: 'S84; set (pedigree)'
+    note: 'no binding: the set of possible coalescence paths; its size is |\Cset(i,j)|.'
+
+  - tex: '|\Cset(i,j)|'
+    id: n_cpaths
+    psgs: n_cpaths
+    comment: 'S84 (size); pair, pedigree'
+    note: 'Number of possible coalescence paths (0, 2 or 4 in a well-behaved pedigree); (i, j) written literally.'
+
+  # S85 "well-behaved pedigree": a predicate (D-0033: Unrelated-mates and Max-MRCAs hold for the
+  # whole document).
+
+  - tex: '\hat{t}_{ij}'
+    id: t_hat
+    indices: {i: individual, j: individual}
+    psgs: t_hat
+    comment: 'S86; pair, pedigree'
+    note: 'Generation of the most recent common ancestors; clash 9: this hat means "most recent".'
+
+  - tex: '\widehat{\mathcal{A}}_{ij}'
+    id: mrca_set
+    indices: {i: individual, j: individual}
+    comment: 'S87; set (pedigree)'
+    note: 'no binding: the set of MRCAs; its size is |\widehat{\mathcal{A}}_{ij}| (n_mrca). Clash 9: "most recent".'
+
+  - tex: '|\widehat{\mathcal{A}}_{ij}|'
+    id: n_mrca
+    indices: {i: individual, j: individual}
+    psgs: n_mrca
+    comment: 'S87 (size), S88; pair, pedigree'
+    note: '1 for half-relatives and lineal relatives, 2 for full-relatives (S88), 0 when unrelated.'
+
+  - tex: ['u_{t}', 'v_{t}']
+    id: transmission_state
+    indices: {t: generation}
+    comment: 'S89; pedigree object (one entry of a transmission-state vector)'
+    note: >-
+      no binding: a coalescence path's transmission state at generation t (eq:well-behaved-cpaths);
+      its constraints are pedigree checks through n_cpaths. Clash: u and v are also origin
+      placeholders, but only in index slots; as a base letter they are this symbol.
+
+  - tex: ['\ddeg_{ij}', '\ddeg']
+    id: d_deg
+    indices: {i: individual, j: individual}
+    psgs: d_deg
+    comment: 'S91; pair, pedigree'
+    note: >-
+      psgs computes -log2(\widehat\pi_{ij}), Appendix A's general definition (C6). eq:genetic-degree
+      (a path length) agrees with it on well-behaved pedigrees, which D-0033 makes the whole
+      document's setting. A bare \ddeg names no pair.
+
+  - tex: '\widehat\pi_{ij}'
+    id: pi_hat
+    indices: {i: individual, j: individual}
+    psgs: pi_hat
+    comment: 'S92; pair, pedigree'
+
+  # tab:info-categories and tab:info-flow introduce no symbols.
+
+  # ------------------------------------------------------------------------------------------
+  # Section 2, Additive genetics under random mating (sec:random-mating)
+  # ------------------------------------------------------------------------------------------
+  # S93 fitness (psgs Offspring fertility) and S94 random mating: terms.
+
+  - tex: '|\mathcal{M}|'
+    id: n_mating_pool
+    psgs: 'sum(n_mates > 0)'
+    comment: 'S95 (size); generation parameter'
+    note: >-
+      The number of individuals of a generation that mate. It must be measured on a generation
+      that has mated (not the latest, whose members have no mates yet): the claim sets `on`.
+      psgs pairs only females with males (D-0035 treats that as random mating), so the pairing
+      probability under monogamy is 1 / (number of the opposite sex), not (|M| - 1)^{-1} (design
+      V4); a claim on R32 states which it checks.
+
+  - tex: '\mathcal{M}'
+    id: mating_pool
+    comment: 'S95; set'
+    note: >-
+      no binding: the set of individuals of a generation that mate. Clash 1: not \Mu (the mating
+      chain, an arrowed \mathcal{M}) and not \mathcal{M}(i) of the do-not-edit draft.
+
+  # Block M (Section 2.1.1, inside a do-not-edit block, not in force): M1 mating model, M2 rounds
+  # n, M3 \mathcal{M}(i), M4 \mathbf{\delta}^{(\mathcal{M})}, M5 the mating tensor \mathbb{M}.
+  # Not translated: the text is marked as not necessarily accurate.
+
+  - tex: 'N_e'
+    id: N_e
+    psgs: N_e
+    comment: 'S96; generation parameter'
+    note: >-
+      Registered function: 1 / (2P), P the realized probability that alleles of two distinct
+      members of the generation are IBD since the baseline (default the previous generation).
+
+  - tex: '\Iinfo_{ij}'
+    id: I_info
+    indices: {i: individual, j: individual}
+    comment: 'S97; placeholder information'
+    note: 'no binding: "any information about a pair"; conditioning only.'
+
+  - tex: ['\mathbf{G}', '\bG']
+    id: G_matrix
+    comment: 'S98; matrix'
+    note: >-
+      no binding: the genotype matrix (per entry: G). Clash 4: macros.sty defines \bG as
+      \mathbf{G}, documented as the "true genetic relationship matrix"; the macro expands to the
+      same atom, so both spellings are this symbol, and the document never uses \bG for a GRM.
+
+  - tex: '\bX'
+    id: X_matrix
+    comment: 'S98; matrix'
+    note: >-
+      no binding: the centered genotype matrix (per entry: x), conditioned on. macros.sty calls
+      \bX "normalized"; the text (L1227) says centered, which this table follows.
+
+  - tex: ['\mathbf{G}_{i}', '\mathbf{G}^{(u)}_{i}']
+    id: G_individual_vector
+    indices: {i: individual, u: origin}
+    comment: 'S99; vector'
+    note: 'no binding: an individual''s genotypes (alleles); appears inside the GE-joint-indep boxes.'
+
+  - tex: '\varbeta'
+    id: sigma2_beta
+    comment: 'S100; population parameter'
+    note: >-
+      to_do: E[beta_k^2 | p_k] = sigma_beta^2 (2 p_k q_k)^alpha. No psgs variable. The spec has
+      the additive component's `var` (with calibrate: genic and every site causal,
+      var = M sigma_beta^2 in expectation), but a binding cannot divide a spec value by M.
+      Missing: a registered function `sigma2_beta` (or spec arithmetic in bindings). Where
+      alpha = -1, mean(beta_std**2; over=sites) is its realized analog.
+
+  - tex: '\sigma_\beta'
+    id: sigma_beta
+    comment: 'S100, S103; population parameter'
+    note: >-
+      to_do: the square root of \varbeta, declared so that \sigma_\beta^4 (in \kappa) reads as a
+      power; missing as for sigma2_beta.
+
+  - tex: '\alpha'
+    id: alpha
+    spec: 'population.traits.traits[name=y].components[kind=additive].alpha'
+    comment: 'S100; population parameter'
+    note: 'The frequency exponent of the additive component (alpha = -1 in every scenario, Effects-alpha-minus-one).'
+
+  # S101 "second-order exchangeable": a term. S102 E[V_A]: an expectation of V_A, not a symbol.
+
+  - tex: '\kappa'
+    id: kappa
+    comment: 'S103; population parameter'
+    note: >-
+      to_do: E[\tilde\beta_k^4] / sigma_beta^4; missing a registered function `kappa` (psgs has
+      M_e = (sum beta_std^2)^2 / sum beta_std^4, a related ratio, but not kappa).
+
+  - tex: '\bar{\ell}'
+    id: mean_ld_score
+    psgs: mean_ld_score
+    comment: 'S103; population parameter'
+    note: 'Registered function over all site pairs (not a cM window); sites=sample(n) estimates it on large genomes.'
+
+  # ------------------------------------------------------------------------------------------
+  # Section 3, Additive genetics under assortative mating (sec:am)
+  # ------------------------------------------------------------------------------------------
+  - tex: '\rho_y'
+    id: rho_y
+    psgs: 'corr(y[i], y[j]; pairs=mates)'
+    spec: 'population.schedule[-1].mating.assortment.r'
+    on: {generation: t}
+    pathmgr: {symbol: rho_y}
+    comment: 'S104; population parameter (generation-invariant)'
+    note: >-
+      Convention rho_y: measured (D-0009): the realized correlation of mates' phenotypes, with
+      the requested r reported beside it as nominal. Measured per generation so that I7 (rho_y
+      constant across generations) can be judged. Under non-monogamy mates are every union and
+      by=round separates matching rounds (D-0014). The spec path exists only in assortative
+      scenarios. Clash 6: L1482 says rho_y "is often written as \mu or r in the literature";
+      \mu here is the co-path coefficient (S118), as the same sentence says.
+
+  - tex: '\rho_g'
+    id: rho_g
+    psgs: 'corr(g[i], g[j]; pairs=mates)'
+    comment: 'S105; generation parameter'
+    note: 'Mates'' genetic correlation, written without (t) where it is introduced (L1480).'
+
+  - tex: '\rhogt'
+    id: rho_g_t
+    indices: {t: generation}
+    psgs: 'corr(g[i], g[j]; pairs=mates)'
+    on: {generation: t}
+    pathmgr: {symbol: rho_g, generation: t}
+    comment: 'S107; generation parameter'
+    note: 'Mates of generation t (document time: t = 0 is the first assortatively mating generation).'
+
+  - tex: '\rhogo'
+    id: rho_g0
+    psgs: 'corr(g[i], g[j]; pairs=mates)'
+    on: {generation: 0}
+    comment: 'S107, S108; generation parameter at t = 0'
+    note: 'Matched before \rhogt at t = 0 (fewer placeholders).'
+
+  - tex: '\rhogeq'
+    id: rho_g_eq
+    comment: 'S107; equilibrium value'
+    note: >-
+      to_do: not yet in the v2 text (macro only). No psgs notion of "at equilibrium"; missing a
+      convention for it (for example the mean over the last generations of a long run).
+
+  # S106 "convergence": a term (psgs values are fixed at birth).
+
+  - tex: '\VAt'
+    id: V_A_t
+    indices: {t: generation}
+    psgs: 'var(g)'
+    on: {generation: t}
+    pathmgr: {symbol: V_A, generation: t}
+    comment: 'S107; generation parameter'
+    note: 'Realized Var[g] in generation t (design V3).'
+
+  - tex: '\VAo'
+    id: V_A0
+    psgs: 'sum(2*p*q*beta**2; over=sites)'
+    pathmgr: {symbol: V_A, generation: 0}
+    comment: 'S108; population parameter'
+    note: >-
+      Convention V_A0: genic (D-0018, design V3, C5): the sum the text gives at L1661, at the
+      reference frequencies. It equals the realized Var[g] at t = 0 only under Hardy-Weinberg and
+      linkage equilibrium (implicit I2), which the assumption entries check.
+
+  - tex: '\VAeq'
+    id: V_A_eq
+    comment: 'S107; equilibrium value'
+    note: 'to_do: macro only, not yet in the v2 text; no equilibrium convention in psgs (see rho_g_eq).'
+
+  - tex: '\VYt'
+    id: V_Y_t
+    indices: {t: generation}
+    psgs: 'var(y)'
+    on: {generation: t}
+    pathmgr: {symbol: V_Y, generation: t}
+    comment: 'S114; generation parameter'
+
+  - tex: '\VYo'
+    id: V_Y0
+    psgs: 'var(y)'
+    on: {generation: 0}
+    pathmgr: {symbol: V_Y, generation: 0}
+    comment: 'S108; population parameter'
+    note: >-
+      Realized Var[y] at t = 0. Under the genic V_A0 this is not exactly V_A0 + V_E; the
+      difference is the same base-generation disequilibrium that I2 checks.
+
+  - tex: '\VYeq'
+    id: V_Y_eq
+    comment: 'S107; equilibrium value'
+    note: 'to_do: macro only, not yet in the v2 text; no equilibrium convention in psgs (see rho_g_eq).'
+
+  - tex: '\hsqt'
+    id: h2_t
+    indices: {t: generation}
+    comment: 'S114; generation parameter'
+    note: 'to_do: \VAt / \VYt, a ratio; missing the function `h2` (see h2).'
+
+  - tex: '\hsqo'
+    id: h2_0
+    comment: 'S108; population parameter'
+    note: 'to_do: \VAo / \VYo, a ratio; missing the function `h2` (see h2).'
+
+  - tex: '\hsqeq'
+    id: h2_eq
+    comment: 'S107; equilibrium value'
+    note: 'to_do: macro only, not yet in the v2 text; missing `h2` and an equilibrium convention.'
+
+  # S109 "co-path": a path-diagram edge (pathMgr).
+
+  - tex: 'D^{(t)}_{k/k}'
+    id: D_nongametic_diag
+    indices: {t: generation, k: site}
+    psgs: D_nongametic
+    comment: 'S110, S112; site generation parameter (Hardy-Weinberg disequilibrium)'
+    note: 'The diagonal Cov[x^(m)_k, x^(p)_k]; matched before D^{(t)}_{k/l} when both indices are k.'
+
+  - tex: 'D^{(t)}_{k/l}'
+    id: D_nongametic
+    indices: {t: generation, k: site, l: site}
+    psgs: 'D_matrix(; kind=nongametic)'
+    comment: 'S110; site-pair generation parameter'
+    note: >-
+      The full site-pair matrix, capped in size (use sites=sample(n) on large genomes). The sum
+      sum_l beta_l D_{k/l} of eq:gamma-from-D has its own reduced variable, D_nongametic_beta,
+      which a claim can name through the escape hatch. m and p are exchangeable (implicit I6):
+      psgs averages the two orientations.
+
+  - tex: 'D^{(t)}_{kk}'
+    id: D_gametic_diag
+    indices: {t: generation, k: site}
+    psgs: D_gametic
+    comment: 'S111; site generation parameter'
+    note: 'The diagonal Var[x^(u)_k] (= p_k q_k for all t, eq:D-gametic), averaged over u.'
+
+  - tex: 'D^{(t)}_{kl}'
+    id: D_gametic
+    indices: {t: generation, k: site, l: site}
+    psgs: 'D_matrix(; kind=gametic)'
+    comment: 'S111; site-pair generation parameter'
+    note: 'As D_nongametic; the reduced sum sum_l beta_l D_kl is D_gametic_beta.'
+
+  - tex: '\gamma^{(t)}_{k}'
+    id: gamma
+    indices: {t: generation, k: site}
+    psgs: gamma
+    comment: 'S113; site generation parameter'
+    note: >-
+      Allelic marginal effect, Cov[x^(u)_k, y] / Var[x^(u)_k], pooled over u (gamma_m and
+      gamma_p separately); \gamma_{k}^{(t)} is the same template.
+
+  # S115: the (t+1)-labeled segregation residuals are entries of Section 1.4 above.
+
+  # ------------------------------------------------------------------------------------------
+  # Appendices (path analysis, Appendix B)
+  # ------------------------------------------------------------------------------------------
+  # S116 directed and bidirected edges, self-loops: path-diagram terms. S117 "valid chain": a term.
+
+  - tex: ['\epsilon_a', '\epsilon_b']
+    id: disturbance
+    comment: 'S116; path-diagram variable'
+    note: 'no binding: a variable''s disturbance in a path diagram (pathMgr). Clash 7: \epsilon has no other use.'
+
+  - tex: '\mu'
+    id: mu
+    comment: 'S118; population parameter (co-path coefficient)'
+    note: >-
+      to_do: rho / sqrt(Var[a'] Var[b']); for phenotypic assortment rho_y / V_Y, a ratio of two
+      statistics; missing a function (or expression bindings) as for h2. Clash 6: see rho_y.
+
+  - tex: '\rho'
+    id: rho_copath
+    comment: 'S118; path-diagram parameter'
+    note: 'no binding: the generic co-path correlation of eq:copath-mu (rho_y when the co-path is on y).'
+
+  - tex: ['\bSigma', '\B{B}', '\bS', '\B{F}', '\bv', '\bepsilon', '\bI']
+    id: ram_matrices
+    comment: 'S119; matrices (RAM form)'
+    note: >-
+      no binding: pathMgr's own algebra (eq:ram); the LaTeX subset has no matrices. Their entries
+      B_{ij}, S_{ij}, \Sigma_{ij} index path-diagram variables, not individuals, and are not
+      declared.
+
+  # Not symbols: the metavariables w_m, z_p of eq:leg-rule (any variable of either mate; each
+  # instance is a claim of its own); figure node names (A to G, Q, L, X_1, Y_1, G_1, F_1, a_1,
+  # c_1, ...); \Pr (probability, outside the LaTeX subset); the stray "Pinfo" of L1461 (C7).
