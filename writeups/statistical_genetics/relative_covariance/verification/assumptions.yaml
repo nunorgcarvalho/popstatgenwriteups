@@ -338,12 +338,16 @@
       replicates: 10
       scenarios: [rm]
       targets: [Random-mates-unrelated.derived, Unrelated-mates.derived, Constant-freq.derived,
-                I9.derived]
+                I9.derived, 'eq:var-x', 'eq:additive-variance-effects']
   note: >-
     "Large" is operational (design section 4.4): above the founder count at which the
     approximations it justifies trip at the plan's tolerances. The targets are the derived checks
-    of the entries whose error scales with 1/(2 N_e). The claims eq:var-x and
-    eq:additive-variance-effects belong among the targets once claims.yaml defines them.
+    of the entries whose error scales with 1/(2 N_e), and the two claims whose approximation
+    rests on Large-Ne: eq:var-x (Var[x_ik] = 2 p_k q_k, dropping the 1/(2 N_e) term that
+    eq:var-x/exact keeps) and eq:additive-variance-effects (Var[g_i] = E[g_i^2], the mean genetic
+    value about 0). Both list rm, the sweep's scenario. Not targets: eq:var-x/exact (exact in
+    N_e) and eq:additive-variance-effects/M-sigma2 (a moment over effect redraws, replicate level
+    `traits`).
 
 - box: Random-mates-unrelated
   justifies: [Unrelated-mates]
