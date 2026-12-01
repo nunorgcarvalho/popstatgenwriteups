@@ -21,13 +21,14 @@ copy, `/n/scratch/users/n/nur479/psgw_reader/critique.tar.gz`.
 - **Through VS Code, without copying:** in a VS Code terminal on the cluster, run
 
   ```
-  python3 /n/groups/price/nuno/worktrees/worker-popstatgenwriteups-20261201-155459/reader/psgw_reader/serve.py /n/scratch/users/n/nur479/psgw_reader/critique 8765
+  python3 /n/scratch/users/n/nur479/psgw_reader/critique/serve.py /n/scratch/users/n/nur479/psgw_reader/critique 8765
   ```
 
   VS Code offers to forward port 8765. If it does not, open the Ports view and add 8765. Then
   open <http://localhost:8765/>. The server answers only on this machine (other users of the node
   cannot reach it) and sends the page compressed (0.25 MB instead of 4.2 MB). Stop it with
-  Ctrl-C. Once the branch is merged, the command is `make serve OUT=<site> PORT=8765` from
+  Ctrl-C. (`serve.py` is a copy of `reader/psgw_reader/serve.py`, placed in the folder for
+  convenience.) Once the branch is merged, the command is `make serve OUT=<site> PORT=8765` from
   `reader/`. With no Python at hand, `python3 -m http.server 8765 --bind 127.0.0.1 --directory
   <site>` does the same without compression.
 
