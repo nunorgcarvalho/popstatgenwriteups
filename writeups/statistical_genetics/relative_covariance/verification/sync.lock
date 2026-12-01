@@ -307,6 +307,12 @@
         "definition"
       ]
     },
+    "label:eq:VA-eq": {
+      "digest": "a8a2d1f68451915d",
+      "roles": [
+        "scope_as_of"
+      ]
+    },
     "label:eq:VA-eq-correction": {
       "digest": "1412398973875264",
       "roles": [
@@ -1000,6 +1006,12 @@
         "claim"
       ]
     },
+    "quote:Because we assume \\assumptionid{Large...#c6742c45": {
+      "digest": "df4dc22d340d4132",
+      "roles": [
+        "scope_as_of"
+      ]
+    },
     "quote:Four such possible coalescence paths ...#8e34334d": {
       "digest": "b0379887cd8c0261",
       "roles": [
@@ -1130,6 +1142,12 @@
       "digest": "ee3381a3e3f39a2e",
       "roles": [
         "assumption"
+      ]
+    },
+    "quote:We will then solve for equilibrium an...#749c7aac": {
+      "digest": "142b22615504ccdc",
+      "roles": [
+        "scope_as_of"
       ]
     },
     "quote:When $i = j$, $\\E[y_i^2] = \\Var[y_i] ...#ce70cff6": {
@@ -1324,6 +1342,12 @@
         "scope_as_of"
       ]
     },
+    "section:sec:transmission-alleles": {
+      "digest": "b78e41defca1a75a",
+      "roles": [
+        "scope_as_of"
+      ]
+    },
     "section_end:sec:am": {
       "digest": "850ad532211a1ef5",
       "roles": [
@@ -1382,6 +1406,7 @@
     "label:eq:lineal-dist",
     "label:fig:path-example",
     "box:Constant-freq",
+    "section:sec:transmission-alleles",
     "box:No-mutation",
     "box:Segregation",
     "label:eq:segregation",
@@ -1465,6 +1490,7 @@
     "quote:\\E\\big[\\beta_k^2 \\mid p_k\\big] \\;=\\; ...#98f90cee",
     "label:eq:additive-variance-effects",
     "quote:the following approximation assumes t...#8590571b",
+    "quote:Because we assume \\assumptionid{Large...#c6742c45",
     "quote:Note that the realized $V_A$ is not i...#ffeb31c8",
     "box:Many-variants",
     "quote:V_A \\;\\approx\\; \\E[V_A] \\;\\approx\\; M...#7674aae3",
@@ -1488,6 +1514,7 @@
     "box:No-convergence",
     "quote:switches to primary assortative matin...#b701471e",
     "quote:Note that $\\rho_y$ does not change ac...#bf4710c0",
+    "quote:We will then solve for equilibrium an...#749c7aac",
     "quote:Throughout this section, assume all q...#86c60277",
     "label:eq:D-nongametic",
     "quote:Since mothers and fathers are exchang...#e1f454a3",
@@ -1548,6 +1575,7 @@
     "label:eq:VA-eq-drag",
     "label:eq:VA-eq-correction",
     "box:VA-inflation",
+    "label:eq:VA-eq",
     "label:eq:hsq-eq",
     "label:eq:rhog-quadratic",
     "label:eq:rhog-eq",
