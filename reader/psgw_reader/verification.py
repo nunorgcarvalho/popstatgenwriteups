@@ -327,17 +327,19 @@ def _norm_title(s: str) -> str:
 # Marking the ends of quoted stretches for the emitter
 # ---------------------------------------------------------------------------------------------
 
-def _text_offsets(src: str, node: Node) -> list[tuple[int, int, int]] | None:
-    """For a text node: ``(token start, token end, output offset of the token)`` for each
-    source token it covers, or None when its text cannot be matched token by token."""
+def _text_offsets(src: str, node: Node) -> list[tuple[int, int, int, int]] | None:
+    """For a text node: ``(token start, token end, output offset, output length)`` for each
+    source token it covers, or None when its text cannot be matched token by token. As in the
+    parser, a comment and the end of line after it give nothing."""
     a, b = node.src
     out = []
     pos = 0
+    prev = None
     for t in lex(src, a, b):
         if t.kind == "text":
             s = text_of(t.value)
         elif t.kind == "space":
-            s = " "
+            s = "" if prev == "comment" else " "
         elif t.kind == "tilde":
             s = "\u00a0"
         elif t.kind in ("lbrack", "rbrack"):
@@ -346,8 +348,9 @@ def _text_offsets(src: str, node: Node) -> list[tuple[int, int, int]] | None:
             s = ""
         else:
             return None
-        out.append((t.start, t.end, pos))
+        out.append((t.start, t.end, pos, len(s)))
         pos += len(s)
+        prev = t.kind
     if pos != len(node["text"]):
         return None
     return out
@@ -392,7 +395,7 @@ def edge_marks(src: str, root: Node, places: list[Place]) -> tuple[dict[int, dic
             offs = _text_offsets(src, n)
             if offs:
                 tok = next(t for t in offs if t[1] >= q)
-                end = tok[2] + len(_out_of(src, tok, n))
+                end = tok[2] + tok[3]
                 if end < len(n["text"]):
                     slot(n)["at"].append((end, html))
                     return True
@@ -412,13 +415,6 @@ def edge_marks(src: str, root: Node, places: list[Place]) -> tuple[dict[int, dic
     for m in marks.values():
         m["at"].sort(key=lambda x: x[0])
     return marks, problems
-
-
-def _out_of(src: str, tok: tuple[int, int, int], node: Node) -> str:
-    t = lex(src, tok[0], tok[1])[0]
-    if t.kind == "text":
-        return text_of(t.value)
-    return {"space": " ", "tilde": "\u00a0", "comment": ""}.get(t.kind, t.value)
 
 
 def _attr(s: str) -> str:

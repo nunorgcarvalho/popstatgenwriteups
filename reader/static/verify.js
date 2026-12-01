@@ -496,7 +496,7 @@
     methods.forEach((m) => {
       const g = block(S['vm_' + m] || m);
       if (m === 'self') g.append(el('p', { class: 'v-meta' }, S.vm_selfNote));
-      recs.filter((r) => r.method === m).forEach((r) => g.append(recordBlock(r, it)));
+      recs.filter((r) => r.method === m).forEach((r) => g.append(recordBlock(r, it, false, recs.length === 1)));
       box.append(g);
     });
     // What has not run (the plan's expected checks without a record).
@@ -712,7 +712,8 @@
     return String(x);
   }
 
-  function recordBlock(r, it, inScenario) {
+  // solo: the item's only record, whose assumptions and diagnosis the card itself shows.
+  function recordBlock(r, it, inScenario, solo) {
     const toy = !isEvidence(r);
     const intended = r.verdict === 'violated' && r.scenario && (it.expect || {})[r.scenario] === 'violated';
     const sum = el('summary', { class: 'vrec-head' },
@@ -748,8 +749,8 @@
     if (rows.length > 1) b.append(tableBlock(rows, r.rows_total));
     // The assumptions this check rests on, with their status in this scenario.
     const rs = r.rests_on && typeof r.rests_on === 'object' ? r.rests_on : {};
-    if (Object.keys(rs).length) b.append(el('div', { class: 'v-rec-rests' }, el('span', { class: 'v-k' }, S.v_restsOn), chips(Object.keys(rs), rs)));
-    if (r.diagnosis && S['vd_' + r.diagnosis]) b.append(el('p', { class: 'v-diag', 'data-diagnosis': r.diagnosis }, S['vd_' + r.diagnosis]));
+    if (Object.keys(rs).length && !solo) b.append(el('div', { class: 'v-rec-rests' }, el('span', { class: 'v-k' }, S.v_restsOn), chips(Object.keys(rs), rs)));
+    if (r.diagnosis && S['vd_' + r.diagnosis] && !solo) b.append(el('p', { class: 'v-diag', 'data-diagnosis': r.diagnosis }, S['vd_' + r.diagnosis]));
     b.append(recordDetails(r));
     return d;
   }
