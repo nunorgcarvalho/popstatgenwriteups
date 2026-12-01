@@ -1,0 +1,1394 @@
+# Claims and definitions of relative_covariance.tex (v2, branch restructure).
+# Format: popstatgensim docs/architecture/integration_design.md, sections 4.3, 4.5 and 5.3 to 5.8.
+# Inventory: popstatgensim docs/integration/psgw_v2_inventory.md, Part 3 (results R1-R64 and the
+# 41 definition labels). Each entry carries its inventory R-number in the comment above it.
+#
+# Conventions of this file:
+# - A claim anchored by a label has that label as its id (so sweeps can name it as a target,
+#   e.g. `eq:var-x`); further claims on the same display are `<label>/<what>`. A claim anchored
+#   by a quote is `R<n>` or `R<n>/<what>`.
+# - Sides quote the document's LaTeX. The escape hatch ({expr: ...}, design 5.4) is used only for
+#   table cells, figure captions and prose with no equation; each such entry says so in `note`.
+# - `for` binds every free index letter: i, j individuals (a pair "(i, j)" takes a relation or a
+#   relation set), k, l sites, u, v origins, t generations (document time; t = 0 is the first
+#   assortatively mating generation in the assortative scenarios).
+# - Per-site claims with a right side that varies over sites use `aggregate: regression`; a
+#   right side constant over sites, or a predicted zero, uses `aggregate: mean` (as the design's
+#   own Random-mates-unrelated example). Everything else uses the plan's policy (D-0032).
+# - A predicted zero whose left side has units names its scale in `tolerance: {of: ...}`.
+# - `rests_on` uses the box names and the implicit ids I1-I13 of the inventory (assumptions.yaml).
+# - Methods: simulation, self (true by construction in psgs), pedigree (exact, on a figure
+#   pedigree), symbolic (pathMgr on a path model). No path-model scenario exists yet, and of the
+#   figure pedigrees only fig_step_sib does; entries that need one say which in `note`.
+# - Claims whose symbols have no psgs binding (`to_do` in symbols.yaml) stay active; they come out
+#   not_applicable with that reason.
+
+claims:
+
+  # ==========================================================================================
+  # Section 1.2, Variables
+  # ==========================================================================================
+
+  # R1: moments of genotypes and centered alleles.
+  - id: R1/genotype-mean
+    quote: 'It follows that the expected genotype of a variant is twice its allele frequency, $\E[G_{ik}] = 2 p_k$.'
+    lhs: '\E[G_{ik}]'
+    rhs: '2 p_k'
+    for: {i: individuals, k: sites}
+    aggregate: regression
+    scenarios: [rm, am_from_rm]
+    methods: [simulation]
+    rests_on: [Constant-freq, I1]
+
+  - id: R1/allele-variance
+    quote: 'so that we can write $\Var[G_{ik}^{(u)}] = p_k q_k$'
+    lhs: '\Var[G_{ik}^{(u)}]'
+    rhs: 'p_k q_k'
+    for: {u: origins, i: individuals, k: sites}
+    aggregate: regression
+    scenarios: [rm, am_from_rm]
+    methods: [simulation]
+    rests_on: [Constant-freq, I1]
+
+  - id: R1/centered-allele-mean
+    quote: 'This results in $\E[x_{ik}^{(u)}] = \E[x_{ik}] = 0$'
+    latex: '\E[x_{ik}^{(u)}] = \E[x_{ik}] = 0'
+    sides: [0, 2]
+    for: {u: origins, i: individuals, k: sites}
+    aggregate: mean
+    tolerance: {of: 'sqrt(p*q)'}
+    scenarios: [rm, am_from_rm]
+    methods: [simulation]
+    rests_on: [Constant-freq, I1]
+
+  - id: R1/centered-genotype-mean
+    quote: 'This results in $\E[x_{ik}^{(u)}] = \E[x_{ik}] = 0$'
+    latex: '\E[x_{ik}^{(u)}] = \E[x_{ik}] = 0'
+    sides: [1, 2]
+    for: {i: individuals, k: sites}
+    aggregate: mean
+    tolerance: {of: 'sqrt(2*p*q)'}
+    scenarios: [rm, am_from_rm]
+    methods: [simulation]
+    rests_on: [Constant-freq, I1]
+
+  - id: R1/centered-allele-variance
+    quote: 'and an unchanged variance, $\Var[x_{ik}^{(u)}] = p_k q_k$'
+    lhs: '\Var[x_{ik}^{(u)}]'
+    rhs: 'p_k q_k'
+    for: {u: origins, i: individuals, k: sites}
+    aggregate: regression
+    scenarios: [rm, am_from_rm]
+    methods: [simulation]
+    rests_on: [Constant-freq, I1]
+
+  # R2: standardized alleles have variance 1/2.
+  - id: R2
+    quote: 'Standardized alleles always have a variance of $\Var[\tilde{x}_{ik}^{(u)}] = \tfrac12$.'
+    lhs: '\Var[\tilde{x}_{ik}^{(u)}]'
+    rhs: '\tfrac12'
+    for: {u: origins, i: individuals, k: sites}
+    aggregate: mean
+    scenarios: [rm, am_from_rm]
+    methods: [simulation]
+    rests_on: [Constant-freq, I1]
+
+  # R3: the genetic value as a linear combination of genotypes (an identity over individuals).
+  - label: 'eq:genetic-value'
+    lhs: 'g_i'
+    rhs: '\sum_{k=1}^{M} \beta_k\, x_{ik}'
+    for: {i: individuals}
+    scenarios: [rm]
+    methods: [self]
+    rests_on: [Additive-phenotype, Biallelic, Additivity, Linearity]
+    note: >-
+      True by construction in psgs for an additive trait. Under D-0038 psgs's g includes
+      dominance and gene-by-gene components; the document's g here is additive (Additivity,
+      Linearity), so in a scenario with such components this identity holds for g_add, not g.
+
+  - id: 'eq:genetic-value/standardized'
+    label: 'eq:genetic-value'
+    lhs: 'g_i'
+    rhs: '\sum_{k=1}^{M} \tilde{\beta}_k\, \tilde{x}_{ik}'
+    for: {i: individuals}
+    scenarios: [rm]
+    methods: [self]
+    rests_on: [Additive-phenotype, Biallelic, Additivity, Linearity]
+
+  # ==========================================================================================
+  # Section 1.3, Pedigrees and paths
+  # ==========================================================================================
+
+  # R4: the meiosis graph is acyclic. Operational form (escape hatch, prose claim): every meiosis
+  # steps from generation t to t + 1, which makes the directed graph acyclic.
+  - id: R4
+    quote: 'Therefore, the meiosis graph is guaranteed to be a \emph{directed acyclic graph}.'
+    lhs: {expr: 'fraction(generation[j] - generation[i] == 1; pairs=parent_offspring)'}
+    rhs: {expr: '1'}
+    scenarios: [rm, relatives_rm_uk]
+    methods: [self]
+    rests_on: [Discrete-generations]
+    note: >-
+      The text states acyclicity, which has no quantity; the check is the property that implies
+      it (every parent-offspring pair spans exactly one generation), true by construction in psgs.
+
+  # R5: lineal distance is the generation difference (second equality; the first is a definition).
+  - label: 'eq:lineal-dist'
+    lhs: '\dlin_{ij}'
+    rhs: '\big|\, t_i - t_j \,\big|'
+    for: {'(i, j)': grandparent_grandchild}
+    scenarios: [rm]
+    methods: [self]
+    rests_on: [Discrete-generations]
+    note: 'Lineal relatives; grandparent-grandchild pairs (distance 2) are used, parent-offspring would give 1.'
+
+  # R6: mating distances on fig:step-sib (caption). Escape hatch: the caption names pairs by
+  # figure letter, which the quantity API selects through relations.
+  - id: 'fig:step-sib'
+    label: 'fig:step-sib'
+    lhs: {expr: 'mean(d_mu; pairs=mates)'}
+    rhs: {expr: '1'}
+    scenarios: [fig_step_sib]
+    methods: [pedigree, symbolic]
+    rests_on: [No-mating-loops]
+    note: 'Caption: each parent is at mating distance 1 from their own mate.'
+
+  - id: 'fig:step-sib/self'
+    label: 'fig:step-sib'
+    lhs: {expr: 'fraction(d_mu == 0; pairs=self)'}
+    rhs: {expr: '1'}
+    scenarios: [fig_step_sib]
+    methods: [pedigree]
+    rests_on: [No-mating-loops]
+    note: 'Caption: each parent is at mating distance 0 from themselves (d_mu_ii = 0 by definition).'
+
+  - id: 'fig:step-sib/chains'
+    label: 'fig:step-sib'
+    status: todo
+    reason: >-
+      The caption's other values (distance 2 to a mate's other mate, (A,C) and (B,D); 3 across the
+      chain, (A,D); infinite between every pair of offspring) name pairs that no relation of
+      psgs's registry selects (there is no "mate's other mate" relation), and a mean over
+      infinite distances is not a number. Needs pairs given by figure individual, or a fraction
+      such as fraction(d_mu > 10; pairs=half_siblings+step_siblings) agreed with the user.
+    scenarios: [fig_step_sib]
+    methods: [pedigree]
+    rests_on: [No-mating-loops]
+
+  # R7: the pedigree path and chain digraph of fig:path-example.
+  - id: 'fig:path-example'
+    label: 'fig:path-example'
+    status: todo
+    reason: >-
+      The claim is a sequence of chains, not a number; checking it needs the figure's pedigree
+      (missing pedigree scenario fig_path_example), path enumeration with two mating chains (gap
+      G6) and the chain out-degree N_o (to_do in symbols.yaml).
+    methods: [pedigree, symbolic]
+    rests_on: [Discrete-generations, No-mating-loops]
+
+  # ==========================================================================================
+  # Section 1.4, Transmission
+  # ==========================================================================================
+
+  # R8: expected transmitted allele given the transmitting parent's alleles (conditional claim).
+  - id: R8
+    quote: '\E[x^{(u)}_{ik} \mid x^{(m)}_{u(i),k}, x^{(p)}_{u(i),k}] \;=\; \tfrac12 (x^{(m)}_{u(i),k} + x^{(p)}_{u(i),k}) \;=\; \tfrac12 x_{u(i),k} \;=\; \E[x^{(u)}_{ik} \mid x_{u(i),k} ]'
+    latex: '\E[x^{(u)}_{ik} \mid x^{(m)}_{u(i),k}, x^{(p)}_{u(i),k}] \;=\; \tfrac12 (x^{(m)}_{u(i),k} + x^{(p)}_{u(i),k}) \;=\; \tfrac12 x_{u(i),k} \;=\; \E[x^{(u)}_{ik} \mid x_{u(i),k} ]'
+    sides: [0, 1]
+    for: {u: origins, i: individuals, k: sites}
+    scenarios: [rm, am_from_rm]
+    methods: [simulation]
+    rests_on: [Segregation, Independent-assortment]
+
+  - id: R8/genotype
+    quote: '\E[x^{(u)}_{ik} \mid x^{(m)}_{u(i),k}, x^{(p)}_{u(i),k}] \;=\; \tfrac12 (x^{(m)}_{u(i),k} + x^{(p)}_{u(i),k}) \;=\; \tfrac12 x_{u(i),k} \;=\; \E[x^{(u)}_{ik} \mid x_{u(i),k} ]'
+    latex: '\E[x^{(u)}_{ik} \mid x^{(m)}_{u(i),k}, x^{(p)}_{u(i),k}] \;=\; \tfrac12 (x^{(m)}_{u(i),k} + x^{(p)}_{u(i),k}) \;=\; \tfrac12 x_{u(i),k} \;=\; \E[x^{(u)}_{ik} \mid x_{u(i),k} ]'
+    sides: [3, 2]
+    for: {u: origins, i: individuals, k: sites}
+    scenarios: [rm, am_from_rm]
+    methods: [simulation]
+    rests_on: [Segregation, Independent-assortment]
+
+  # R9: the segregation residual in terms of the transmission indicator (identity), and the
+  # sentence before it: uncorrelated with the parental genotype but not independent of it.
+  - label: 'eq:allele-transmit-T'
+    latex: 'x^{\perp(u)}_{ik} \;=\; \big(T^{(u)}_{ik} - \tfrac12\big)\big(x^{(m)}_{u(i),k} - x^{(p)}_{u(i),k}\big)'
+    for: {u: origins, i: individuals, k: sites}
+    scenarios: [rm]
+    methods: [self]
+    rests_on: [Segregation, Independent-assortment]
+
+  - id: R9/uncorrelated
+    quote: 'while the residual is uncorrelated with the parental genotype, it is not independent of it'
+    lhs: {expr: 'corr(x_perp_m, x[mother]; by=site)'}
+    rhs: {expr: '0'}
+    aggregate: mean
+    scenarios: [rm, am_from_rm]
+    methods: [simulation]
+    rests_on: [Segregation, Independent-assortment]
+    note: >-
+      Prose claim (escape hatch), shown for the maternal side (u = m; the paternal side is the
+      same with x_perp_p and father).
+
+  - id: R9/not-independent
+    quote: 'while the residual is uncorrelated with the parental genotype, it is not independent of it'
+    relation: '!='
+    lhs: {expr: 'corr(x_perp_m**2, (x_m[mother] - x_p[mother])**2; by=site)'}
+    rhs: {expr: '0'}
+    aggregate: mean
+    scenarios: [rm]
+    methods: [simulation]
+    rests_on: [Segregation, Independent-assortment]
+    note: >-
+      Operational reading of "not independent": the residual's square depends on whether the
+      parent is heterozygous (it is 0 given a homozygous parent), so their correlation is not 0.
+
+  # R10: genotype transmission (identity) and its conditional expectation.
+  - label: 'eq:genotype-transmit'
+    lhs: 'x_{ik}'
+    rhs: '\tfrac12 x_{m(i),k} + \tfrac12 x_{p(i),k} + x^{\perp}_{ik}'
+    for: {i: individuals, k: sites}
+    scenarios: [rm]
+    methods: [self]
+    rests_on: [Segregation, Independent-assortment]
+
+  - id: R10
+    quote: '\E\big[x_{ik} \mid x_{m(i),k},\, x_{p(i),k}\big] \;=\; \tfrac12 x_{m(i),k} + \tfrac12 x_{p(i),k}'
+    lhs: '\E\big[x_{ik} \mid x_{m(i),k},\, x_{p(i),k}\big]'
+    rhs: '\tfrac12 x_{m(i),k} + \tfrac12 x_{p(i),k}'
+    for: {i: individuals, k: sites}
+    also: ['x[mother]']
+    scenarios: [rm, am_from_rm]
+    methods: [simulation]
+    rests_on: [Segregation, Independent-assortment]
+    note: >-
+      The regressor is the right side as a whole (one factor); `also: x[mother]` tests that the
+      two parents' slopes are equal, so together they test both slopes are 1/2 (inventory R10).
+
+  # R11: genetic-value transmission (identity) and its conditional expectation.
+  - label: 'eq:g-transmit'
+    lhs: 'g_i'
+    rhs: '\tfrac12 g_{m(i)} + \tfrac12 g_{p(i)} + g^{\perp}_i'
+    for: {i: individuals}
+    scenarios: [rm]
+    methods: [self, symbolic]
+    rests_on: [Additivity, Linearity, Segregation, Independent-assortment]
+    note: >-
+      Additive reading: the derivation sums beta_k x_ik, so g is the additive genetic value
+      (psgs g_add under D-0038); with dominance in g the identity fails by construction.
+
+  - id: R11
+    quote: '\E\big[g_i \mid g_{m(i)},\, g_{p(i)}\big] \;=\; \tfrac12 g_{m(i)} + \tfrac12 g_{p(i)}'
+    lhs: '\E\big[g_i \mid g_{m(i)},\, g_{p(i)}\big]'
+    rhs: '\tfrac12 g_{m(i)} + \tfrac12 g_{p(i)}'
+    for: {i: individuals}
+    also: ['g[mother]']
+    scenarios: [rm, am_from_rm]
+    methods: [simulation, symbolic]
+    rests_on: [Additivity, Linearity, Segregation, Independent-assortment]
+    note: 'Additive reading of g (see eq:g-transmit).'
+
+  # ==========================================================================================
+  # Section 1.5, Identity-by-state
+  # ==========================================================================================
+
+  # R12: IBS as a squared difference (second line of eq:ibs), and the allele form of A_ij.
+  - label: 'eq:ibs'
+    lhs: '\IBS\big(G^{(u)}_{ik}, G^{(v)}_{jk}\big)'
+    rhs: '1 - \big(G^{(u)}_{ik} - G^{(v)}_{jk}\big)^2'
+    for: {u: origins, v: origins, '(i, j)': full_siblings, k: sites}
+    scenarios: [rm]
+    methods: [self]
+    rests_on: [Biallelic]
+    note: 'The first line is a definition (listed under definitions).'
+
+  - label: 'eq:grm-alleles'
+    lhs: 'A_{ij}'
+    rhs: '\frac{1}{M} \sum_{k=1}^{M} \big(\tilde{x}^{(m)}_{ik} + \tilde{x}^{(p)}_{ik}\big)\big(\tilde{x}^{(m)}_{jk} + \tilde{x}^{(p)}_{jk}\big)'
+    for: {'(i, j)': close_family}
+    scenarios: [rm]
+    methods: [self]
+    rests_on: [Biallelic]
+    note: >-
+      The first line of the display. The second line's `\sum_{u,v \in \{m,p\}}` is set notation,
+      outside the LaTeX subset; it is the same sum expanded.
+
+  # ==========================================================================================
+  # Section 1.6, Identity-by-descent
+  # ==========================================================================================
+
+  # R13: IBD implies IBS.
+  - id: R13
+    quote: 'Non-IBS allele pairs are guaranteed to be non-IBD, and, equivalently, IBD pairs are necessarily IBS.'
+    status: todo
+    reason: >-
+      Prose with no equation. Its operational form, the IBS indicator is 1 on every allele pair
+      whose IBD state is 1, needs the per-site IBD state Theta_uv and the allele-pair IBS
+      indicator, both to_do in symbols.yaml. True by construction in psgs (method self).
+    methods: [self]
+    rests_on: [No-recent-mutation]
+
+  # R14: the inbreeding coefficient as a genome average (identities over individuals).
+  - label: 'eq:inbreeding'
+    lhs: 'f_i'
+    rhs: '\frac{1}{M} \sum_{k=1}^{M} \Theta^{(mp)}_{iik}'
+    for: {i: individuals}
+    scenarios: [rm]
+    methods: [self]
+    rests_on: []
+    note: 'The first line (f_i := 2 Theta_ii - 1) is a definition (listed under definitions).'
+
+  - id: R14/site-average
+    quote: '$f_i = \frac{1}{M} \sum_{k=1}^{M} f_{ik}$'
+    lhs: 'f_i'
+    rhs: '\frac{1}{M} \sum_{k=1}^{M} f_{ik}'
+    for: {i: individuals}
+    scenarios: [rm]
+    methods: [self]
+    rests_on: []
+
+  # (new since the inventory) The structural equation of founder alleles.
+  - label: 'eq:founder-transmit'
+    lhs: '\mathring{x}^{(u)}_{ik}'
+    rhs: 'T^{(u)}_{ik}\, \mathring{x}^{(m)}_{u(i),k} \;+\; \big(1 - T^{(u)}_{ik}\big)\, \mathring{x}^{(p)}_{u(i),k}'
+    for: {u: origins, i: individuals, k: sites}
+    scenarios: [rm]
+    methods: [self]
+    rests_on: [Segregation, Outbred-founders]
+    note: >-
+      Not in the inventory (the display was added after it). The first line is Segregation for
+      founder alleles; the second line defines the founder residual.
+
+  # R15: IBD state as the founder-allele covariance given transmissions.
+  - label: 'eq:ibd-founder'
+    lhs: '\Theta^{(uv)}_{ijk}'
+    rhs: '\frac{\Cov\big[\mathring{x}_{ik}^{(u)}, \mathring{x}_{jk}^{(v)} \;\big|\; \Tinfo\big]}{p_k q_k}'
+    for: {u: origins, v: origins, '(i, j)': close_family, k: sites}
+    replicate_level: founders
+    scenarios: [rm]
+    methods: [simulation]
+    rests_on: [No-recent-mutation, Outbred-founders, I3]
+    note: >-
+      The covariance given transmission information is over redraws of the founder alleles with
+      the transmissions held fixed (inventory gap G11), hence replicate_level founders.
+
+  # R16: expected IBD state given the pedigree (definition, read as a claim about psgs's pedigree
+  # coefficients against realized IBD).
+  - label: 'eq:allele-kinship'
+    lhs: '\E\big[\Theta^{(uv)}_{ijk} \;\big|\; \Pinfo\big]'
+    rhs: '\widehat\Theta^{(uv)}_{ij}'
+    for: {u: origins, v: origins, '(i, j)': close_family, k: sites}
+    scenarios: [rm]
+    methods: [simulation, symbolic]
+    rests_on: [Independent-assortment, Outbred-founders, I3, I13]
+    note: >-
+      The display's first line is a definition (:=); the check is that the realized IBD state
+      averages, given the pedigree, to psgs's pedigree value (a conditional claim, regressing
+      realized on expected).
+
+  # R17: kinship from the four allele-pair coefficients; realized kinship given the pedigree.
+  - label: 'eq:kinship-hat'
+    latex: '\widehat\Theta_{ij} \;=\; \E[\Theta_{ij} \mid \Pinfo] \;=\; \frac14 \sum_{u,v} \widehat\Theta^{(uv)}_{ij}'
+    sides: [0, 2]
+    for: {'(i, j)': close_family}
+    scenarios: [rm, relatives_rm_uk]
+    methods: [self]
+    rests_on: [Independent-assortment, Outbred-founders]
+
+  - id: 'eq:kinship-hat/realized'
+    label: 'eq:kinship-hat'
+    latex: '\widehat\Theta_{ij} \;=\; \E[\Theta_{ij} \mid \Pinfo] \;=\; \frac14 \sum_{u,v} \widehat\Theta^{(uv)}_{ij}'
+    sides: [1, 0]
+    for: {'(i, j)': close_family}
+    scenarios: [rm, relatives_rm_uk]
+    methods: [simulation]
+    rests_on: [Independent-assortment, Outbred-founders, I13]
+
+  # R18: expected inbreeding from the parents' kinship; realized inbreeding given the pedigree.
+  - label: 'eq:inbreeding-hat'
+    latex: '\widehat{f}_i \;=\; \E[f_i \mid \Pinfo] \;=\; \widehat\Theta^{(mp)}_{ii} \;=\; \widehat\Theta_{m(i)p(i)}'
+    sides: [0, 3]
+    for: {i: individuals}
+    scenarios: [rm]
+    methods: [self]
+    rests_on: [Independent-assortment, Outbred-founders]
+
+  - id: 'eq:inbreeding-hat/realized'
+    label: 'eq:inbreeding-hat'
+    latex: '\widehat{f}_i \;=\; \E[f_i \mid \Pinfo] \;=\; \widehat\Theta^{(mp)}_{ii} \;=\; \widehat\Theta_{m(i)p(i)}'
+    sides: [1, 0]
+    for: {i: individuals}
+    scenarios: [rm]
+    methods: [simulation]
+    rests_on: [Independent-assortment, Outbred-founders, I13]
+    note: >-
+      Under random mating in rm, expected inbreeding is nearly constant (mostly 0), so the slope
+      is poorly determined; a small or inbred population (designed pedigrees, gap G15) is the
+      informative scenario.
+
+  # R19: segregation variance of founder alleles given the pedigree.
+  - label: 'eq:founder-resid-var'
+    lhs: '\Var\big[\mathring{x}^{\perp(u)}_{ik} \;\big|\; \Pinfo\big]'
+    rhs: '\tfrac12 p_k q_k \big(1 - \widehat{f}_{u(i)}\big)'
+    for: {u: origins, i: individuals, k: sites}
+    aggregate: regression
+    scenarios: [rm]
+    methods: [simulation, symbolic]
+    rests_on: [Independent-assortment, Outbred-founders, I3]
+    note: 'Informative only with inbred parents (designed pedigrees or small populations, gap G15).'
+
+  # R20: tab:ibd-one-gen, General column (identities over full-sibling pairs and their parents).
+  - id: 'tab:ibd-one-gen'
+    label: 'tab:ibd-one-gen'
+    lhs: '\widehat\Theta_{ij}'
+    rhs: '\tfrac14 + \tfrac18(\widehat{f}_m+\widehat{f}_p) + \tfrac12\widehat\Theta_{mp}'
+    for: {'(i, j)': full_siblings}
+    scenarios: [rm]
+    methods: [self, symbolic]
+    rests_on: [Independent-assortment, Outbred-founders]
+    note: >-
+      Row "random alleles of the two siblings". Here m and p are the siblings' mother and father
+      (m = m(i) = m(j)), not a mate pair of the claim's own; the engine must read f_m, f_p and
+      Theta_mp as values of the pair's parents. The outbred columns are special cases.
+
+  - id: 'tab:ibd-one-gen/maternal'
+    label: 'tab:ibd-one-gen'
+    lhs: '\widehat\Theta^{(mm)}_{ij}'
+    rhs: '\tfrac12(1+\widehat{f}_m)'
+    for: {'(i, j)': full_siblings}
+    scenarios: [rm]
+    methods: [self, symbolic]
+    rests_on: [Independent-assortment, Outbred-founders]
+    note: >-
+      Row "siblings' maternal alleles"; m is the siblings' mother (see tab:ibd-one-gen). The
+      rows on the mother's own alleles and the child's two alleles restate eq:inbreeding-hat;
+      the row on a random maternal allele has no symbol of its own.
+
+  # R21: probability that a possible transmission chain is realized.
+  - id: R21
+    quote: 'so the probability of a possible transmission chain being realized is $2^{-(t_i - t)}$'
+    status: todo
+    reason: >-
+      Prose about realized transmission chains, which have no symbol or psgs variable. The
+      operational form (the frequency with which a given ancestral allele reaches a descendant
+      at a site, per lineal distance) needs per-site origin tracing (gap G7).
+    methods: [simulation]
+    rests_on: [Discrete-generations, Independent-assortment]
+
+  # R22: expected IBD as a sum over possible coalescence paths.
+  - label: 'eq:ibd-cpaths'
+    status: todo
+    reason: >-
+      A sum over a set of coalescence paths (`\sum_{\Cpath \in \Cset(...)}`) is outside the LaTeX
+      subset, and psgs has no coalescence-path enumeration (gap G8). Method pedigree on inbred
+      figure pedigrees.
+    methods: [pedigree, symbolic]
+    rests_on: [Discrete-generations, Independent-assortment, Outbred-founders]
+
+  - label: 'eq:kinship-cpaths'
+    status: todo
+    reason: 'As eq:ibd-cpaths (a sum over coalescence paths; gap G8).'
+    methods: [pedigree, symbolic]
+    rests_on: [Discrete-generations, Independent-assortment, Outbred-founders]
+
+  # R23: the constraints on possible coalescence paths in a well-behaved pedigree.
+  - label: 'eq:well-behaved-cpaths'
+    status: todo
+    reason: >-
+      Set-builder notation over transmission-state vectors, outside the LaTeX subset; needs
+      coalescence-path enumeration and the MRCA machinery (gaps G3, G8). Method pedigree.
+    methods: [pedigree, symbolic]
+    rests_on: [Outbred-founders, Unrelated-mates, Max-MRCAs]
+
+  # R24: kinship in a well-behaved pedigree from the number and length of coalescence paths.
+  - label: 'eq:kinship-well-behaved'
+    lhs: '\widehat\Theta_{ij}'
+    rhs: '\frac14 \, |\Cset(i,j)| \; 2^{- |\Cpath(i,j)|}'
+    for: {'(i, j)': degree_classes}
+    scenarios: [relatives_rm_uk]
+    methods: [self, symbolic]
+    rests_on: [Outbred-founders, Unrelated-mates, Max-MRCAs]
+    note: >-
+      Exact on the simulated pedigree (an identity over the pairs of each class). Also the text
+      before it: |Cset(i,j)| is 0, 2 or 4 (the classes give 2 for half and lineal relatives, 4
+      for full relatives).
+
+  # R25: kinship and genetic degree.
+  - label: 'eq:kinship-degree'
+    lhs: '\widehat\Theta_{ij}'
+    rhs: '\tfrac12\, 2^{-\ddeg_{ij}}'
+    for: {'(i, j)': degree_classes}
+    scenarios: [relatives_rm_uk]
+    methods: [self, symbolic]
+    rests_on: [Outbred-founders, Unrelated-mates, Max-MRCAs]
+    note: >-
+      psgs computes d_deg as -log2(pi_hat) (Appendix A's general definition, inventory C6), so
+      this identity holds in psgs by construction; the content of the claim is that the
+      path-length definition eq:genetic-degree gives the same value, which needs the MRCA
+      machinery (gap G3). The textbook degrees per class (self 0, parent-offspring 1, ...,
+      second cousins 5) are the same statement class by class.
+
+  - label: 'eq:degree-kinship'
+    latex: '\ddeg_{ij} \;=\; -\log_2\!\big(\widehat\Theta_{ij}\big) - 1 \;=\; -\log_2 (\widehat\pi_{ij})'
+    sides: [0, 1]
+    for: {'(i, j)': degree_classes}
+    scenarios: [relatives_rm_uk]
+    methods: [self]
+    rests_on: [Outbred-founders, Unrelated-mates, Max-MRCAs]
+
+  # R26: fig:ibd-cousins and the text before it.
+  - id: R26
+    quote: 'Four such possible coalescence paths exist, each of length 4.'
+    lhs: {expr: 'mean(n_cpaths; pairs=first_cousins)'}
+    rhs: {expr: '4'}
+    scenarios: [rm]
+    methods: [self, pedigree, symbolic]
+    rests_on: [Outbred-founders, Unrelated-mates, Max-MRCAs]
+    note: 'Prose (escape hatch). Also wants the pedigree scenario fig_ibd_cousins (missing).'
+
+  - id: R26/length
+    quote: 'Four such possible coalescence paths exist, each of length 4.'
+    lhs: {expr: 'mean(cpath_length; pairs=first_cousins)'}
+    rhs: {expr: '4'}
+    scenarios: [rm]
+    methods: [self, pedigree]
+    rests_on: [Outbred-founders, Unrelated-mates, Max-MRCAs]
+
+  - id: 'fig:ibd-cousins'
+    label: 'fig:ibd-cousins'
+    lhs: {expr: 'mean(n_mrca; pairs=first_cousins)'}
+    rhs: {expr: '2'}
+    scenarios: [rm]
+    methods: [self, pedigree]
+    rests_on: [Outbred-founders, Unrelated-mates, Max-MRCAs]
+    note: >-
+      Caption (escape hatch): full first cousins have two MRCAs, their shared grandparents.
+      Wants the pedigree scenario fig_ibd_cousins (missing).
+
+  # ==========================================================================================
+  # Appendix C, Badly-behaved pedigrees (R27, R28; the document's own figures)
+  # ==========================================================================================
+
+  # R27: fig:fractional-degree.
+  - id: 'fig:fractional-degree'
+    label: 'fig:fractional-degree'
+    latex: '\widehat\Theta_{ij} = \tfrac18 + \tfrac{1}{16} = \tfrac{3}{16}'
+    sides: [0, 2]
+    for: {'(i, j)': maternal_half_siblings}
+    methods: [pedigree]
+    rests_on: [Outbred-founders, Unrelated-mates]
+    note: >-
+      Needs the pedigree scenario fig_fractional_degree (missing): on it, i and j are the only
+      maternal half-siblings. Max-MRCAs fails on this pedigree on purpose.
+
+  - id: 'fig:fractional-degree/degree'
+    label: 'fig:fractional-degree'
+    latex: '\ddeg_{ij} = -\log_2 \tfrac38 \approx 1.42'
+    sides: [0, 1]
+    for: {'(i, j)': maternal_half_siblings}
+    methods: [pedigree]
+    rests_on: [Outbred-founders, Unrelated-mates]
+    note: 'Needs the pedigree scenario fig_fractional_degree (missing).'
+
+  # R28: fig:double-half-cousins.
+  - id: 'fig:double-half-cousins'
+    label: 'fig:double-half-cousins'
+    lhs: {expr: 'mean(n_mrca; pairs=half_first_cousins)'}
+    rhs: {expr: '2'}
+    methods: [pedigree]
+    rests_on: [Outbred-founders, Unrelated-mates]
+    note: >-
+      Caption (escape hatch): i and j share only two common ancestors (both MRCAs), yet are not
+      full relatives; the second clause of Max-MRCAs fails, which is that box's own check.
+      Needs the pedigree scenario fig_double_half_cousins (missing), on which i and j are the
+      only half first cousins.
+
+  # ==========================================================================================
+  # Section 2, Additive genetics under random mating
+  # ==========================================================================================
+
+  # R32: the pairing probability under monogamous random mating (in the Random-mating box).
+  - id: R32
+    quote: 'Under monogamy, this probability is $(|\mathcal{M}| - 1)^{-1}$.'
+    lhs: {expr: 'fraction(d_mu == 1; pairs=random)'}
+    rhs: '(|\mathcal{M}| - 1)^{-1}'
+    options: {on: {generation: 1}}
+    scenarios: [rm]
+    methods: [simulation]
+    rests_on: [Random-mating]
+    note: >-
+      The left side, Pr[d_mu = 1 | i, j mate], is outside the LaTeX subset (\Pr), so it is the
+      fraction of random pairs of a mating generation that are mates. psgs pairs females with
+      males (D-0035), so the realized rate is 1 / (number of the opposite sex), about twice the
+      box's value: expected violated, the known difference of design V4.
+
+  # R29: Cov of an individual's two alleles from expected inbreeding.
+  - id: R29
+    quote: '\Cov[x^{(m)}_{ik},x^{(p)}_{ik}] = p_k q_k \; \E[ f_{ik}]'
+    lhs: '\Cov[x^{(m)}_{ik},x^{(p)}_{ik}]'
+    rhs: 'p_k q_k \; \E[ f_{ik}]'
+    for: {i: individuals, k: sites}
+    aggregate: regression
+    scenarios: [rm]
+    methods: [simulation]
+    rests_on: [No-recent-mutation, Outbred-founders, I3, I4]
+    note: 'Both sides are near 0 under random mating in rm; informative in small populations (Large-Ne sweep).'
+
+  - id: R29/ibd
+    quote: '\Cov[x^{(m)}_{ik},x^{(p)}_{ik}] = p_k q_k \; \E[ \IBD(x^{(m)}_{ik},x^{(p)}_{ik}) ]'
+    lhs: '\Cov[x^{(m)}_{ik},x^{(p)}_{ik}]'
+    rhs: 'p_k q_k \; \E[ \IBD(x^{(m)}_{ik},x^{(p)}_{ik}) ]'
+    for: {i: individuals, k: sites}
+    aggregate: regression
+    scenarios: [rm]
+    methods: [simulation]
+    rests_on: [No-recent-mutation, Outbred-founders, I3, I4]
+
+  # R30: expected inbreeding of the offspring of random mates (in the Random-mates-unrelated box;
+  # the box's own "approximately 0" is that approximation's derived check).
+  - id: R30
+    quote: '\Cov[x^{(m)}_{ik}, x^{(p)}_{ik}] \;=\; p_k q_k \E[ f_{ik}] \;=\; \frac{p_k q_k}{2 N_e} \;\approx\; 0'
+    latex: '\Cov[x^{(m)}_{ik}, x^{(p)}_{ik}] \;=\; p_k q_k \E[ f_{ik}] \;=\; \frac{p_k q_k}{2 N_e} \;\approx\; 0'
+    sides: [1, 2]
+    for: {i: individuals, k: sites}
+    aggregate: mean
+    scenarios: [rm]
+    methods: [simulation]
+    rests_on: [Random-mating, Large-Ne]
+    note: >-
+      Equivalent to E[f_ik] = 1/(2 N_e) with N_e measured in the parents' generation (the N_e
+      function's default baseline is the previous generation). A natural target of the Large-Ne
+      sweep.
+
+  # R31: genotype variance under random mating.
+  - label: 'eq:var-x'
+    relation: '≈'
+    lhs: '\Var[x_{ik}]'
+    rhs: '2 p_k q_k'
+    for: {i: individuals, k: sites}
+    aggregate: regression
+    scenarios: [rm]
+    methods: [simulation]
+    rests_on: [Random-mating, Large-Ne, Random-mates-unrelated, Constant-freq]
+    note: 'The last line, the approximation the Large-Ne sweep targets.'
+
+  - id: 'eq:var-x/exact'
+    label: 'eq:var-x'
+    lhs: '\Var[x_{ik}]'
+    rhs: '2 p_k q_k \Big(1 + \frac{1}{2 N_e}\Big)'
+    for: {i: individuals, k: sites}
+    aggregate: regression
+    scenarios: [rm]
+    methods: [simulation]
+    rests_on: [Random-mating, Large-Ne, Constant-freq]
+
+  - id: 'eq:var-x/inbreeding'
+    label: 'eq:var-x'
+    lhs: '\Var[x_{ik}]'
+    rhs: '2 p_k q_k + 2 p_k q_k\, \E[f_{ik}]'
+    for: {i: individuals, k: sites}
+    aggregate: regression
+    scenarios: [rm]
+    methods: [simulation]
+    rests_on: [Constant-freq, No-recent-mutation, Outbred-founders, I3, I4]
+
+  - id: R31/standardized
+    quote: 'standardized genotypes (Equation~\eqref{eq:standardized}) have approximately unit variance, $\Var[\tilde{x}_{ik}] \approx 1$'
+    relation: '≈'
+    lhs: '\Var[\tilde{x}_{ik}]'
+    rhs: '1'
+    for: {i: individuals, k: sites}
+    aggregate: mean
+    scenarios: [rm]
+    methods: [simulation]
+    rests_on: [Random-mating, Large-Ne, Random-mates-unrelated, Constant-freq]
+
+  # R33: cross-products and covariances; phenotypic and genetic cross-products of relatives.
+  - id: R33/covariance
+    quote: '\E\big[y_i y_j \mid \Iinfo_{ij}\big] \;=\; \Cov\big[y_i, y_j \mid \Iinfo_{ij}\big]'
+    lhs: {expr: 'mean(y[i] * y[j]; pairs=close_family)'}
+    rhs: {expr: 'cov(y[i], y[j]; pairs=close_family)'}
+    scenarios: [relatives_rm]
+    methods: [simulation]
+    rests_on: [I1]
+    note: >-
+      \Iinfo_{ij} is "any information about a pair"; it is read as the pair's relation (escape
+      hatch), one comparison per relation of close_family. The equality also needs
+      E[y_i | I_ij] = 0, which the text does not state (inventory Q1).
+
+  - id: R33
+    quote: '\E[y_i y_j] \;=\; \E\big[(g_i + e_i)(g_j + e_j)\big] \;=\; \E[g_i g_j] \qquad (i \neq j)'
+    latex: '\E[y_i y_j] \;=\; \E\big[(g_i + e_i)(g_j + e_j)\big] \;=\; \E[g_i g_j] \qquad (i \neq j)'
+    sides: [0, 2]
+    for: {'(i, j)': close_family}
+    scenarios: [relatives_rm]
+    methods: [simulation]
+    rests_on: [Additive-phenotype, GE-indep-within, GE-indep-across, Env-indep, Random-mating]
+    note: '"Due to gene--environment independence and random mating" (the sentence before it).'
+
+  - id: R33/self
+    quote: 'When $i = j$, $\E[y_i^2] = \Var[y_i] = V_Y$.'
+    latex: '\E[y_i^2] = \Var[y_i] = V_Y'
+    sides: [0, 1]
+    for: {i: individuals}
+    scenarios: [rm]
+    methods: [simulation]
+    rests_on: [Additive-phenotype]
+    note: 'Holds when the phenotype is centered (E[y] = 0, stated at its definition).'
+
+  # R34: expected phenotypic cross-product given genotypes and effects (conditional claim).
+  - label: 'eq:cov-geno-effects'
+    lhs: '\E\big[y_i y_j \mid \bX, \bbeta\big]'
+    rhs: '\sum_{k=1}^{M} \sum_{k''=1}^{M} \beta_k \beta_{k''}\, x_{ik}\, x_{jk''}'
+    for: {'(i, j)': close_family}
+    scenarios: [relatives_rm]
+    methods: [simulation]
+    rests_on: [GE-joint-indep-within, GE-joint-indep-across, Env-indep, Additive-phenotype, Additivity, Linearity]
+    note: >-
+      The double sum separates into g_i g_j (design 5.8), so the check regresses y_i y_j on the
+      product of the additive genetic values (slope 1). Additive reading of g. The first step
+      needs e_i independent of the whole genotype matrix and e_i, e_j independent given it,
+      stronger than the pairwise boxes (inventory Q2).
+
+  # R35, R36: expectation over effect sizes given genotypes.
+  - label: 'eq:cov-geno-sum'
+    lhs: '\E\big[g_i g_j \mid \bX\big]'
+    rhs: '\sum_{k=1}^{M} \sum_{k''=1}^{M} \E\big[\beta_k \beta_{k''} \mid p_k, p_{k''}\big]\, x_{ik}\, x_{jk''}'
+    for: {'(i, j)': close_family}
+    replicate_level: traits
+    scenarios: [rm]
+    methods: [simulation]
+    rests_on: [Effects-genotype-independence, Effects-second-moment-covar, Effects-second-moment-var-constant]
+    note: >-
+      An expectation over effect sizes with genotypes fixed: effect redraws on one simulated
+      history (replicate_level traits; the rm scenario with a traits level, design 9). The double
+      sum does not separate, so design 5.8 refuses it until the term is bound to a quantity.
+
+  - label: 'eq:cov-geno-diag'
+    latex: '\E\big[g_i g_j \mid \bX\big] \;=\; \sum_{k=1}^{M} \E\big[\beta_k^2 \mid p_k\big]\, x_{ik}\, x_{jk} \;=\; \sigma_\beta^2 \sum_{k=1}^{M} \big[2p_k q_k\big]^{\alpha}\, x_{ik}\, x_{jk}'
+    sides: [0, 2]
+    for: {'(i, j)': close_family}
+    replicate_level: traits
+    scenarios: [rm]
+    methods: [simulation]
+    rests_on: [Effects-genotype-independence, Effects-second-moment-covar, Effects-second-moment-var-constant]
+    note: 'Effect redraws on fixed genotypes, as eq:cov-geno-sum.'
+
+  # R37: the law of squared effect sizes (Effects-alpha-minus-one box; the same statement is the
+  # derived check of the boxes Effects-second-moment-var-constant and Effects-alpha-minus-one).
+  - id: R37
+    quote: '\E\big[\beta_k^2 \mid p_k\big] \;=\; \sigma_\beta^2 \, \big[2p_k q_k\big]^{-1}'
+    lhs: '\E\big[\beta_k^2 \mid p_k\big]'
+    rhs: '\sigma_\beta^2 \, \big[2p_k q_k\big]^{-1}'
+    for: {k: sites}
+    scenarios: [rm]
+    methods: [simulation]
+    rests_on: [Effects-second-moment-var-constant, Effects-alpha-minus-one]
+    note: 'A conditional claim over sites (regress beta_k^2 on 1/(2 p_k q_k)).'
+
+  # R38: expected additive variance.
+  - label: 'eq:additive-variance-effects'
+    relation: '≈'
+    lhs: '\Var[g_i]'
+    rhs: '\E\big[g_i^2\big]'
+    for: {i: individuals}
+    scenarios: [rm]
+    methods: [simulation]
+    rests_on: [I9, Large-Ne]
+    note: >-
+      The third line's approximation: Var[E[g | X, beta]] is about 0, i.e. the population's mean
+      genetic value is about 0 (implicit I9), justified by Large-Ne; a target of its sweep.
+      Additive reading of g.
+
+  - id: 'eq:additive-variance-effects/M-sigma2'
+    label: 'eq:additive-variance-effects'
+    relation: '≈'
+    lhs: '\E[V_A]'
+    rhs: 'M \sigma_\beta^2'
+    replicate_level: traits
+    scenarios: [rm]
+    methods: [simulation]
+    rests_on: [Constant-freq, Large-Ne, Random-mates-unrelated, Effects-second-moment-var-constant,
+               Effects-second-moment-covar, Effects-alpha-minus-one, I9]
+    note: >-
+      The first and last lines: the expectation of V_A over effect sizes and genotypes. V_A is
+      the additive variance (psgs var(g_add) under D-0038).
+
+  # R39: realized V_A is not M sigma_beta^2.
+  - id: R39
+    quote: 'Note that the realized $V_A$ is not itself equal to $M\sigma_\beta^2$'
+    relation: '!='
+    lhs: 'V_A'
+    rhs: 'M\sigma_\beta^2'
+    scenarios: [rm]
+    methods: [simulation]
+    rests_on: [Effects-second-moment-var-constant, Effects-alpha-minus-one, Random-mating]
+    note: >-
+      "because covariance between genotypes prevents the off-diagonal terms from being dropped".
+      The measurable analog is realized var(g) against the genic V_A0 (their difference is the
+      off-diagonal LD term). Additive reading of V_A.
+
+  # R40: Many-variants box: V_A close to its expectation, and its coefficient of variation.
+  - id: R40
+    quote: 'V_A \;\approx\; \E[V_A] \;\approx\; M\sigma_\beta^2'
+    latex: 'V_A \;\approx\; \E[V_A] \;\approx\; M\sigma_\beta^2'
+    sides: [0, 1]
+    replicate_level: traits
+    scenarios: [rm]
+    methods: [simulation]
+    rests_on: [Many-variants, Effects-second-moment-var-constant, Effects-alpha-minus-one, Random-mating]
+    note: 'Over effect redraws on fixed genotypes. Additive reading of V_A.'
+
+  - id: R40/cv
+    quote: '\frac{\Var\big[V_A \mid \bX\big]}{\E\big[V_A \mid \bX\big]^2} \;\approx\; \frac{\kappa - 3 + 2\bar{\ell}}{M}'
+    lhs: '\frac{\Var\big[V_A \mid \bX\big]}{\E\big[V_A \mid \bX\big]^2}'
+    rhs: '\frac{\kappa - 3 + 2\bar{\ell}}{M}'
+    relation: '≈'
+    replicate_level: traits
+    scenarios: [rm]
+    methods: [simulation]
+    rests_on: [Many-variants, Effects-second-moment-var-constant, Effects-alpha-minus-one, Random-mating]
+    note: >-
+      Variance and mean of V_A over effect redraws given the genotypes (replicate_level traits);
+      kappa is to_do. Additive reading of V_A.
+
+  # R41: expected allele cross-product given IBD.
+  - label: 'eq:allele-cross-ibd'
+    lhs: '\E\big[x^{(u)}_{ik}\, x^{(v)}_{jk} \;\big|\; \Theta^{(uv)}_{ijk}\big]'
+    rhs: 'p_k q_k\, \Theta^{(uv)}_{ijk}'
+    for: {u: origins, v: origins, '(i, j)': close_family, k: sites}
+    scenarios: [relatives_rm]
+    methods: [simulation]
+    rests_on: [No-recent-mutation, Random-mating, Outbred-founders, I4]
+
+  # R42: expected genotypic similarity given kinship.
+  - label: 'eq:grm-kinship'
+    lhs: '\E\big[A_{ij} \mid \Theta_{ij}\big]'
+    rhs: '\pi_{ij}'
+    for: {'(i, j)': close_family}
+    scenarios: [relatives_rm]
+    methods: [simulation]
+    rests_on: [No-recent-mutation, Random-mating, Outbred-founders, I4]
+
+  # R43: expected phenotypic cross-product given genotypes, and given genotypic similarity.
+  - label: 'eq:cov-geno-va'
+    relation: '≈'
+    lhs: '\E\big[y_i y_j \mid \bX\big]'
+    rhs: 'V_A \cdot \frac{1}{M}\sum_{k=1}^{M} \frac{x_{ik}\, x_{jk}}{2p_k q_k}'
+    for: {'(i, j)': close_family}
+    scenarios: [relatives_rm]
+    methods: [simulation]
+    rests_on: [GE-joint-indep-within, GE-joint-indep-across, Env-indep, Effects-second-moment-var-constant,
+               Effects-second-moment-covar, Effects-genotype-independence, Effects-alpha-minus-one,
+               Many-variants]
+    note: 'Additive reading of V_A.'
+
+  - id: 'eq:cov-geno-va/sigma2'
+    label: 'eq:cov-geno-va'
+    lhs: '\E\big[y_i y_j \mid \bX\big]'
+    rhs: '\sigma_\beta^2 \sum_{k=1}^{M} \frac{x_{ik}\, x_{jk}}{2p_k q_k}'
+    for: {'(i, j)': close_family}
+    scenarios: [relatives_rm]
+    methods: [simulation]
+    rests_on: [GE-joint-indep-within, GE-joint-indep-across, Env-indep, Effects-second-moment-var-constant,
+               Effects-second-moment-covar, Effects-genotype-independence, Effects-alpha-minus-one]
+    note: 'The exact line before the approximation (sigma_beta^2 is to_do).'
+
+  - label: 'eq:cov-grm'
+    relation: '≈'
+    lhs: '\E\big[y_i y_j \mid A_{ij}\big]'
+    rhs: 'V_A\, A_{ij}'
+    for: {'(i, j)': close_family}
+    scenarios: [relatives_rm]
+    methods: [simulation]
+    rests_on: [GE-joint-indep-within, GE-joint-indep-across, Env-indep, Effects-second-moment-var-constant,
+               Effects-second-moment-covar, Effects-genotype-independence, Effects-alpha-minus-one,
+               Many-variants]
+    note: 'A Haseman-Elston-type regression of y_i y_j on A_ij, slope V_A. Additive reading of V_A.'
+
+  # R44: expected phenotypic cross-product given kinship.
+  - label: 'eq:cov-kinship'
+    relation: '≈'
+    lhs: '\E\big[y_i y_j \mid \Theta_{ij}\big]'
+    rhs: 'V_A\, \pi_{ij}'
+    for: {'(i, j)': close_family}
+    scenarios: [relatives_rm, relatives_rm_uk]
+    methods: [simulation]
+    rests_on: [Kinship-screened, No-recent-mutation, Random-mating, I4, Many-variants]
+    note: 'Additive reading of V_A.'
+
+  # R45: expected phenotypic cross-product given genetic degree.
+  - label: 'eq:cov-degree'
+    relation: '≈'
+    lhs: '\E\big[y_i y_j \mid \ddeg_{ij}\big]'
+    rhs: 'V_A\, 2^{-\ddeg_{ij}}'
+    for: {'(i, j)': close_family}
+    scenarios: [relatives_rm, relatives_rm_uk]
+    methods: [simulation]
+    rests_on: [Degree-screened, Kinship-screened, Unrelated-mates, Max-MRCAs, Random-mating, Many-variants]
+    note: >-
+      A relation set, not one relation: within one relation the degree is constant and the
+      slope is undefined (design 5.8). close_family excludes self (the text has i != j).
+      Additive reading of V_A.
+
+  # R46: the two screening statements (the boxes Kinship-screened and Degree-screened).
+  - id: R46/kinship
+    quote: '\E\big[y_i y_j \mid A_{ij}, \Theta_{ij}\big] \;=\; \E\big[y_i y_j \mid A_{ij}\big]'
+    status: skip
+    reason: >-
+      This is the statement of the box Kinship-screened; its test (a conditional regression on
+      A_ij with `also: Theta_ij`, design 4.3) is that box's derived check in assumptions.yaml.
+    rests_on: [Kinship-screened]
+
+  - id: R46/degree
+    quote: '\E\big[y_i y_j \mid \Theta_{ij}, \ddeg_{ij}\big] \;=\; \E\big[y_i y_j \mid \Theta_{ij}\big]'
+    status: skip
+    reason: 'The statement of the box Degree-screened; tested by that box''s derived check (`also: d_deg`).'
+    rests_on: [Degree-screened]
+
+  # R47: the hierarchy of information.
+  - id: R47
+    quote: 'Namely, there is a clear ``hierarchy'''' of information with regards to the granularity in phenotypic cross-products it provides:'
+    kind: qualitative
+    scenarios: [relatives_rm]
+    methods: [simulation]
+    rests_on: [Kinship-screened, Degree-screened, Many-variants]
+    note: >-
+      Qualitative (design V15). One operational reading, to be confirmed by the user: the
+      variance of y_i y_j explained by the conditional expectation given degree, kinship,
+      genotypic similarity and effect sizes increases down the list.
+
+  # ==========================================================================================
+  # Section 3, Additive genetics under assortative mating
+  # ==========================================================================================
+
+  # R48: the Primary-AM statement.
+  - id: R48
+    quote: '\Corr[\,y_m, y_p\,] = \rho_y'
+    lhs: '\Corr[\,y_m, y_p\,]'
+    rhs: '\rho_y'
+    for: {t: generations}
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [Primary-AM, I7]
+    note: >-
+      Under the convention rho_y: measured (D-0009) both sides are the same measurement, so this
+      holds by construction; its content is the nominal value beside it (the spec's r) and I7
+      (constant across generations), which is that implicit assumption's own check.
+
+  # R49: tab:am-pair-within (table cells, escape hatch), generalized from two variants to M.
+  - id: 'tab:am-pair-within'
+    label: 'tab:am-pair-within'
+    lhs: {expr: 'var(x; by=site)'}
+    rhs: {expr: '2*p*q'}
+    aggregate: regression
+    options: {on: {generation: 0}}
+    scenarios: [am_from_rm]
+    methods: [simulation, symbolic]
+    rests_on: [I2, Independent-assortment, Constant-fitness]
+    note: >-
+      Cell Var[x_ik] = 2 p_k q_k at t = 0 (the text cites Random-mating for the mates' parents,
+      written here as I2). The zero covariance between variants is I2's own check.
+
+  - id: 'tab:am-pair-within/x-g'
+    label: 'tab:am-pair-within'
+    lhs: {expr: 'cov(x, g; by=site)'}
+    rhs: {expr: '2*p*q*beta'}
+    aggregate: regression
+    options: {on: {generation: 0}}
+    scenarios: [am_from_rm]
+    methods: [simulation, symbolic]
+    rests_on: [I2, Independent-assortment, Constant-fitness, Additivity, Linearity]
+    note: 'Cell Cov[x_ik, g_i] = 2 p_k q_k beta_k (additive reading of g).'
+
+  - id: 'tab:am-pair-within/g'
+    label: 'tab:am-pair-within'
+    lhs: {expr: 'var(g)'}
+    rhs: {expr: 'V_A0'}
+    options: {on: {generation: 0}}
+    scenarios: [am_from_rm]
+    methods: [simulation, symbolic]
+    rests_on: [I2, Independent-assortment, Constant-fitness]
+    note: >-
+      Cell Var[g_i] = V_A^(0): realized variance against the genic V_A0 (convention V_A0:
+      genic); they agree only under I2. Additive reading of g and V_A0.
+
+  - id: 'tab:am-pair-within/g-e'
+    label: 'tab:am-pair-within'
+    lhs: {expr: 'cov(g, e)'}
+    rhs: {expr: '0'}
+    tolerance: {of: 'var(y)'}
+    options: {on: {generation: 0}}
+    scenarios: [am_from_rm]
+    methods: [simulation, symbolic]
+    rests_on: [GE-indep-within]
+    note: 'Cell Cov[g_i, e_i] = 0.'
+
+  - id: 'tab:am-pair-within/g-y'
+    label: 'tab:am-pair-within'
+    lhs: {expr: 'cov(g, y)'}
+    rhs: {expr: 'V_A0'}
+    options: {on: {generation: 0}}
+    scenarios: [am_from_rm]
+    methods: [simulation, symbolic]
+    rests_on: [I2, GE-indep-within, Additive-phenotype]
+    note: 'Cell Cov[g_i, y_i] = V_A^(0) (genic). Additive reading of V_A0.'
+
+  - id: 'tab:am-pair-within/e-y'
+    label: 'tab:am-pair-within'
+    lhs: {expr: 'cov(e, y)'}
+    rhs: {expr: 'V_E'}
+    options: {on: {generation: 0}}
+    scenarios: [am_from_rm]
+    methods: [simulation, symbolic]
+    rests_on: [GE-indep-within, Additive-phenotype]
+    note: 'Cell Cov[e_i, y_i] = V_E.'
+
+  # R50: the leg rule, for one instance of its metavariables (w = g of the mother, z = e of the
+  # father); the full rank-one statement is implicit I5's check.
+  - id: 'eq:leg-rule'
+    label: 'eq:leg-rule'
+    lhs: {expr: 'cov(g[i], e[j]; pairs=mates)'}
+    rhs: {expr: 'cov(g, y) * corr(y[i], y[j]; pairs=mates) / var(y) * cov(y, e)'}
+    options: {on: {generation: 0}}
+    scenarios: [am_from_rm]
+    methods: [simulation, symbolic]
+    rests_on: [Primary-AM, I5]
+    note: >-
+      w_m and z_p are metavariables (any variable of either mate), so the display cannot be
+      quoted as a claim; this instance is written with the escape hatch, at t = 0, with
+      rho_y / V_Y^(0) as the measured mates' correlation over the measured var(y).
+
+  # R51: tab:am-pair-between, cells not covered by R52-R54 (escape hatch, t = 0).
+  - id: 'tab:am-pair-between'
+    label: 'tab:am-pair-between'
+    lhs: {expr: 'cov(x[i], g[j]; pairs=mates, by=site)'}
+    rhs: {expr: '2*p*q*beta*V_A0*corr(y[i], y[j]; pairs=mates) / V_Y0'}
+    aggregate: regression
+    options: {on: {generation: 0}}
+    scenarios: [am_from_rm]
+    methods: [simulation, symbolic]
+    rests_on: [Primary-AM, I5, I2]
+    note: 'Cell (x_mk, g_p) = 2 p_k q_k beta_k V_A0 x rho_y / V_Y0. Additive reading of g and V_A0.'
+
+  - id: 'tab:am-pair-between/g-e'
+    label: 'tab:am-pair-between'
+    lhs: {expr: 'cov(g[i], e[j]; pairs=mates)'}
+    rhs: {expr: 'V_A0 * V_E * corr(y[i], y[j]; pairs=mates) / V_Y0'}
+    options: {on: {generation: 0}}
+    scenarios: [am_from_rm]
+    methods: [simulation, symbolic]
+    rests_on: [Primary-AM, I5, I2]
+    note: 'Cell (g_m, e_p) = V_A0 V_E x rho_y / V_Y0 (the transposed cell is R53).'
+
+  - id: 'tab:am-pair-between/e-y'
+    label: 'tab:am-pair-between'
+    lhs: {expr: 'cov(e[i], y[j]; pairs=mates)'}
+    rhs: {expr: 'V_E * corr(y[i], y[j]; pairs=mates)'}
+    options: {on: {generation: 0}}
+    scenarios: [am_from_rm]
+    methods: [simulation, symbolic]
+    rests_on: [Primary-AM, I5]
+    note: 'Cell (e_m, y_p) = V_E V_Y0 x rho_y / V_Y0.'
+
+  - id: 'tab:am-pair-between/y-y'
+    label: 'tab:am-pair-between'
+    lhs: {expr: 'cov(y[i], y[j]; pairs=mates)'}
+    rhs: {expr: 'V_Y0 * corr(y[i], y[j]; pairs=mates)'}
+    options: {on: {generation: 0}}
+    scenarios: [am_from_rm]
+    methods: [simulation, symbolic]
+    rests_on: [Primary-AM, I6]
+    note: >-
+      Cell (y_m, y_p) = (V_Y0)^2 x rho_y / V_Y0. True when both mates have variance V_Y0, which
+      psgs's asymmetric mechanism need not give (implicit I6).
+
+  # R52: Result 1, cross-mate covariance of genotypes at two variants.
+  - id: R52
+    quote: '$\Cov[\,x_{mk},\, x_{pl}\,] = 4p_k q_k\,p_l q_l\,\beta_k\beta_l\,\rho_y/\VYo \neq 0$'
+    latex: '\Cov[\,x_{mk},\, x_{pl}\,] = 4p_k q_k\,p_l q_l\,\beta_k\beta_l\,\rho_y/\VYo \neq 0'
+    sides: [0, 1]
+    for: {t: generations, k: sites, l: sites}
+    aggregate: regression
+    options: {on: {generation: 0}, generations: [0]}
+    scenarios: [am_from_rm]
+    methods: [simulation, symbolic]
+    rests_on: [Primary-AM, I5, I2]
+    note: >-
+      Over site pairs (k, l), regressed on 4 p_k q_k p_l q_l beta_k beta_l (slope rho_y / V_Y0,
+      inventory R52); site pairs grow as M^2, so a sample of sites is needed at full size. The
+      "!= 0" follows when rho_y != 0. t = 0 only.
+
+  # R53: Result 2.
+  - id: R53
+    quote: '$\Cov[\,e_m,\, g_p\,] = \VAo V_E \,\rho_y/\VYo \neq 0$'
+    latex: '\Cov[\,e_m,\, g_p\,] = \VAo V_E \,\rho_y/\VYo \neq 0'
+    sides: [0, 1]
+    for: {t: generations}
+    options: {on: {generation: 0}, generations: [0]}
+    scenarios: [am_from_rm]
+    methods: [simulation, symbolic]
+    rests_on: [Primary-AM, I5, I2]
+    note: 'Additive reading of V_A0 (and of g through e = y - g).'
+
+  - id: R53/environments
+    quote: '$\Cov[\,e_m,\, e_p\,] = V_E^2\,\rho_y/\VYo$'
+    lhs: '\Cov[\,e_m,\, e_p\,]'
+    rhs: 'V_E^2\,\rho_y/\VYo'
+    for: {t: generations}
+    options: {on: {generation: 0}, generations: [0]}
+    scenarios: [am_from_rm]
+    methods: [simulation, symbolic]
+    rests_on: [Primary-AM, I5]
+
+  # R54: Result 3, mates' genetic correlation at t = 0, and the sum over variant pairs.
+  - id: R54
+    quote: '$\rhogo \,=\, \Corr[\,g_m,\, g_p\,] \,=\, \frac{(\VAo)^2 \rho_y/\VYo}{\VAo} \,=\, \rho_y\,\frac{\VAo}{\VYo} \,=\, \rho_y\,\hsqo . $'
+    latex: '\rhogo \,=\, \Corr[\,g_m,\, g_p\,] \,=\, \frac{(\VAo)^2 \rho_y/\VYo}{\VAo} \,=\, \rho_y\,\frac{\VAo}{\VYo} \,=\, \rho_y\,\hsqo'
+    sides: [1, 3]
+    for: {t: generations}
+    options: {on: {generation: 0}, generations: [0]}
+    scenarios: [am_from_rm]
+    methods: [simulation, symbolic]
+    rests_on: [Primary-AM, I5, I2, GE-indep-within]
+    note: >-
+      Additive reading of g and V_A0. The last equality (rho_y h^2_0) restates the definition
+      of h^2 (to_do).
+
+  - id: R54/variant-sum
+    quote: '$\sum_{k}\sum_{l}\beta_k\beta_l \cdot 4p_k q_k\,p_l q_l\,\beta_k\beta_l\,\rho_y/\VYo = \big(\sum_k 2p_k q_k\,\beta_k^2\big)^2\rho_y/\VYo = (\VAo)^2\rho_y/\VYo$'
+    latex: '\sum_{k}\sum_{l}\beta_k\beta_l \cdot 4p_k q_k\,p_l q_l\,\beta_k\beta_l\,\rho_y/\VYo = \big(\sum_k 2p_k q_k\,\beta_k^2\big)^2\rho_y/\VYo = (\VAo)^2\rho_y/\VYo'
+    sides: [0, 2]
+    for: {t: generations}
+    options: {on: {generation: 0}, generations: [0]}
+    scenarios: [am_from_rm]
+    methods: [self, symbolic]
+    rests_on: []
+    note: 'An algebraic identity given the genic V_A0 (true by construction).'
+
+  # R55: genotype covariance from the disequilibrium coefficients.
+  - label: 'eq:x-from-D'
+    lhs: '\Cov[\,x_{ik},\, x_{il}\,]'
+    rhs: '2\big(D^{(t)}_{kl} + D^{(t)}_{k/l}\big)'
+    for: {t: generations, i: individuals, k: sites, l: sites}
+    aggregate: regression
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [I6]
+    note: >-
+      Over site pairs (a sample of sites at full size). With k = l it is
+      Var[x_ik] = 2 (p_k q_k + D_k/k). Holds by the definitions when the two cross-gamete
+      covariances agree (I6).
+
+  # R56: gametic disequilibrium of a variant with itself (W1's fixture).
+  - label: 'eq:D-gametic'
+    latex: 'D^{(t)}_{kk} \;=\; p_k q_k \qquad \text{for all } t'
+    for: {t: generations, k: sites}
+    aggregate: regression
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [Constant-freq]
+    note: 'The first line is a definition (listed under definitions).'
+
+  # R57: the allelic marginal effect from the disequilibrium coefficients.
+  - label: 'eq:gamma-from-D'
+    lhs: '\gamma^{(t)}_k'
+    rhs: '\beta_k + \frac{1}{p_k q_k}\Big(\sum_{l \neq k} \beta_l\, D^{(t)}_{kl} + \sum_{l=1}^{M} \beta_l\, D^{(t)}_{k/l}\Big)'
+    for: {t: generations, k: sites}
+    aggregate: regression
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [GE-joint-indep-within, I6, Additivity, Linearity]
+
+  # R58: additive variance from the marginal effects.
+  - label: 'eq:VA-from-gamma'
+    lhs: '\VAt'
+    rhs: '\sum_{k} 2 p_k q_k\, \beta_k\, \gamma^{(t)}_k'
+    for: {t: generations}
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [GE-joint-indep-within, Additivity, Linearity]
+    note: 'Additive reading of V_A^(t) (var(g_add) under D-0038).'
+
+  # R59: phenotypic variance and heritability over generations.
+  - id: R59
+    quote: '$\VYt = \VAt + V_E$'
+    lhs: '\VYt'
+    rhs: '\VAt + V_E'
+    for: {t: generations}
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [GE-indep-within, Additive-phenotype, I8]
+    note: >-
+      V_E has no generation in the document (I8), so it is measured where the symbol says;
+      the per-generation V_E is I8's own check. Additive reading of V_A^(t).
+
+  - label: 'eq:hsq-t'
+    lhs: '\frac{\VAt}{\VAt + V_E}'
+    rhs: '\frac{\sum_k 2 p_k q_k\, \beta_k\, \gamma^{(t)}_k}{\sum_k 2 p_k q_k\, \beta_k\, \gamma^{(t)}_k + V_E}'
+    for: {t: generations}
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [GE-indep-within, GE-joint-indep-within, I8]
+    note: 'The first equality (h^2_t := V_A^(t) / V_Y^(t)) is a definition (listed under definitions). Additive reading.'
+
+  - id: 'eq:hsq-t/VY'
+    label: 'eq:hsq-t'
+    lhs: '\frac{\VAt}{\VYt}'
+    rhs: '\frac{\VAt}{\VAt + V_E}'
+    for: {t: generations}
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [GE-indep-within, I8]
+
+  # R60: mates' genetic correlation in every generation (W1's fixture).
+  - label: 'eq:rhog-t'
+    lhs: '\rhogt'
+    rhs: '\rho_y\,\frac{\VAt}{\VYt}'
+    for: {t: generations}
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [GE-indep-within, Constant-fitness, Primary-AM, I5]
+    note: 'A test, not an identity: rho_g and the heritability are measured separately. Additive reading of g.'
+
+  # R61, R62: segregation variance of alleles and genotypes in the next generation.
+  - label: 'eq:seg-var-allele'
+    lhs: '\Var\big[x^{\perp(u)\;(t+1)}_{ik}\big]'
+    rhs: '\tfrac12\big(p_k q_k - D^{(t)}_{k/k}\big)'
+    for: {t: generations, u: origins, i: individuals, k: sites}
+    aggregate: regression
+    scenarios: [am_from_rm]
+    methods: [simulation, symbolic]
+    rests_on: [Segregation, Independent-assortment]
+
+  - label: 'eq:seg-var-x'
+    lhs: '\Var\big[x^{\perp\;(t+1)}_{ik}\big]'
+    rhs: 'p_k q_k - D^{(t)}_{k/k}'
+    for: {t: generations, i: individuals, k: sites}
+    aggregate: regression
+    scenarios: [am_from_rm]
+    methods: [simulation, symbolic]
+    rests_on: [Segregation, Independent-assortment]
+
+  - id: 'eq:seg-var-x/independent'
+    label: 'eq:seg-var-x'
+    lhs: '\Cov\big[x^{\perp(m)}_{ik},\, x^{\perp(p)}_{ik}\big]'
+    rhs: '0'
+    for: {i: individuals, k: sites}
+    aggregate: mean
+    tolerance: {of: 'p*q'}
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [Independent-assortment]
+    note: 'The zero covariance between the two segregation residuals (the "+ 0" of the second line).'
+
+  # ==========================================================================================
+  # Appendix B, Path analysis
+  # ==========================================================================================
+
+  # R63: fig:path-diagram-example caption, parent-offspring covariance in the first generation of
+  # assortative mating.
+  - id: 'fig:path-diagram-example'
+    label: 'fig:path-diagram-example'
+    lhs: '\Cov[g_o, g_m]'
+    rhs: '\tfrac12 V_A + \tfrac12 \rho_y V_A^2 / V_Y'
+    for: {'(m, o)': mother_offspring, t: generations}
+    options: {on: {generation: 1}, generations: [0]}
+    scenarios: [am_from_rm]
+    methods: [simulation, symbolic]
+    rests_on: [Primary-AM, I5, I2, Segregation, Independent-assortment]
+    note: >-
+      m is the mother and o the offspring (the pair's letters; the father's side is the same).
+      The pair is measured on the offspring generation (t = 1), but V_A, V_Y and rho_y in the
+      caption are the parents' values (t = 0): one `on` per claim cannot say both, so the engine
+      needs per-symbol generations here. Additive reading of g and V_A.
+
+  # R64: the RAM identity and its tracing form.
+  - label: 'eq:ram'
+    status: skip
+    reason: 'pathMgr''s own identity (enumerated chains against the matrix form); matrices are outside the LaTeX subset and there is nothing for psgs to measure.'
+    methods: [symbolic]
+
+  - label: 'eq:ram-trace'
+    status: skip
+    reason: 'As eq:ram (pathMgr''s tracing form of the same identity).'
+    methods: [symbolic]
+
+  # ==========================================================================================
+  # Labeled displays that hold nothing to check
+  # ==========================================================================================
+  - label: 'eq:allele-transmit'
+    status: skip
+    reason: 'subequations block: eq:allele-transmit-resid is a definition and eq:allele-transmit-T a claim.'
+
+  - label: 'eq:pedigree-coefs'
+    status: skip
+    reason: 'subequations block: its lines are the claims eq:kinship-hat and eq:inbreeding-hat.'
+
+  - label: 'fig:ibd-one-gen'
+    status: skip
+    reason: >-
+      A path diagram; its consequences are checked through tab:ibd-one-gen and
+      eq:founder-resid-var (and symbolically by pathMgr's figure script).
+
+  - label: 'tab:info-categories'
+    status: skip
+    reason: 'A descriptive table of the information categories; nothing to check.'
+
+  - label: 'tab:info-flow'
+    status: skip
+    reason: 'A descriptive table of how information categories affect each other; nothing to check.'
+
+  - label: 'fig:am-pair'
+    status: skip
+    reason: >-
+      A path diagram (the traced chain is drawn in the figure file, not the .tex); its content is
+      tab:am-pair-within and tab:am-pair-between.
+
+# The 41 definition labels of the inventory (Part 3.1), counting the subequations parents
+# eq:additive-pheno and eq:centered. eq:lineal-dist, eq:ibs, eq:inbreeding, eq:D-gametic and
+# eq:hsq-t also carry a claim (their later lines); here they stand for their defining line.
+# eq:kinship-all is the subequations parent of two definitions.
+definitions:
+  - eq:pheno-function
+  - eq:additive-pheno
+  - eq:additive-pheno-y
+  - eq:additive-pheno-g
+  - eq:additive-pheno-e
+  - eq:additivity
+  - eq:genotype
+  - eq:linearity
+  - eq:allele-freq
+  - eq:centered
+  - eq:centered-allele
+  - eq:centered-genotype
+  - eq:standardized
+  - eq:standardized-effect
+  - eq:effect-size-function
+  - eq:additive-variance
+  - eq:environmental-variance
+  - eq:phenotypic-variance
+  - eq:heritability
+  - eq:mating-dist
+  - {label: eq:lineal-dist, reason: 'first equality; the second is a claim'}
+  - eq:segregation
+  - eq:allele-transmit-resid
+  - {label: eq:ibs, reason: 'first line; the second is a claim'}
+  - eq:ibs-proportion
+  - eq:grm
+  - eq:grm-hat
+  - eq:kinship-all
+  - eq:allele-kinship-def
+  - eq:kinship
+  - eq:relatedness
+  - {label: eq:inbreeding, reason: 'first line; the later lines are a claim'}
+  - eq:possible-tchains
+  - eq:possible-cpaths
+  - eq:possible-cpaths-ind
+  - eq:cpath-length
+  - eq:genetic-degree
+  - eq:D-nongametic
+  - {label: eq:D-gametic, reason: 'first line; the second is a claim'}
+  - eq:gamma-def
+  - {label: eq:hsq-t, reason: 'first equality; the rest is a claim'}
+  - eq:copath-mu
