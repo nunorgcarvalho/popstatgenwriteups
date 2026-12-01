@@ -15,7 +15,7 @@ slurm:
   python_executable: /n/groups/price/nuno/.venv_py13/bin/python
   setup: module load gcc/14.2.0 && export OMP_NUM_THREADS=1 PYTHONPATH=/n/scratch/users/n/nur479/w121001/psgs/src:/n/scratch/users/n/nur479/w121001/pathMgr/src
 resources:
-  max_job_time_minutes: 720
+  max_job_time_minutes: 540
   min_time_minutes: 5
   default_time_minutes: 10
   default_ram_gb: 2
