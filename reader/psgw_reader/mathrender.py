@@ -33,8 +33,9 @@ FIXED_MACROS = {
     "\\bm": "\\boldsymbol{#1}",
 }
 
-# Hook for the glossary layer (task T5): a function (tex, node) -> tex that wraps symbols in
-# \htmlData groups before typesetting. None leaves formulas as written.
+# Hook for the glossary layer (task T5, glossary.SymbolMatcher.wrap): a function
+# (tex, node) -> tex that wraps symbols in \htmlData groups before typesetting. None leaves
+# formulas as written. build.py sets it for one run and resets it.
 SYMBOL_WRAPPER: Callable[[str, Node], str] | None = None
 
 
@@ -226,15 +227,7 @@ def typeset(displays: list[Node], inline: list[Node], macros: dict[str, str],
     for n in inline:
         items.append({"id": str(n.nid), "tex": inline_tex(n, link_types), "display": False})
         by_id[str(n.nid)] = n
-    with tempfile.TemporaryDirectory(dir=workdir) as td:
-        inp = Path(td) / "in.json"
-        out = Path(td) / "out.json"
-        inp.write_text(json.dumps({"macros": macros, "items": items}))
-        r = subprocess.run([node_bin, str(RENDER_JS), str(inp), str(out)], capture_output=True,
-                           text=True, cwd=READER_DIR)
-        if r.returncode != 0:
-            raise MathToolError(f"node {RENDER_JS.name} failed: {r.stderr.strip()[-2000:]}")
-        data = json.loads(out.read_text())
+    data = render_items(items, macros, node_bin=node_bin, workdir=workdir)
     res = MathResult(katex_version=data.get("katex"), count=len(items))
     tex_by_id = {it["id"]: it["tex"] for it in items}
     for r in data["results"]:
@@ -245,6 +238,23 @@ def typeset(displays: list[Node], inline: list[Node], macros: dict[str, str],
             continue
         res.html[n.nid] = postprocess(r["html"], n, link_types)
     return res
+
+
+def render_items(items: list[dict[str, Any]], macros: dict[str, str], node_bin: str = "node",
+                 workdir: Path | None = None) -> dict[str, Any]:
+    """One KaTeX run: ``items`` are ``{"id", "tex", "display"}``; the result is
+    ``{"katex": version, "results": [{"id", "html"} | {"id", "error"}]}``."""
+    with tempfile.TemporaryDirectory(dir=workdir) as td:
+        inp = Path(td) / "in.json"
+        out = Path(td) / "out.json"
+        inp.write_text(json.dumps({"macros": macros,
+                                   "items": [{k: it[k] for k in ("id", "tex", "display")}
+                                             for it in items]}))
+        r = subprocess.run([node_bin, str(RENDER_JS), str(inp), str(out)], capture_output=True,
+                           text=True, cwd=READER_DIR)
+        if r.returncode != 0:
+            raise MathToolError(f"node {RENDER_JS.name} failed: {r.stderr.strip()[-2000:]}")
+        return json.loads(out.read_text())
 
 
 _A_RE = re.compile(r'<a href="(#[^"]*)">')

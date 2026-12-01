@@ -12,7 +12,7 @@ with PyYAML and Jinja2 (`source ~/alkes_nuno/.venv_py13/bin/activate`).
 
 ```
 make doctor     # which tools are present and which stages can run
-make check      # strict conversion and fidelity checks F1-F5; writes no site
+make check      # strict conversion and fidelity checks F1-F5 and F7; writes no site
 make build      # the site, into $(OUT)
 make serve      # python -m http.server on $(OUT), for VS Code's port forwarding
 make test       # the unit tests (synthetic fixtures; real-document tests skip if it is absent)
@@ -24,11 +24,13 @@ below); `python -m psgw_reader` takes it as `--bundle PATH`.
 To view the site, open `$(OUT)/index.html` from disk, or run `make serve` and forward the
 port. `DOC` selects the `.tex`. The default is `relative_covariance.tex`. `OUT` defaults to
 `/n/scratch/users/<u>/<user>/psgw_reader/<name>/`. Each target calls
-`python -m psgw_reader {doctor,build,check} [--doc PATH] [--out DIR] [--fresh]`, where
-`--fresh` reruns LaTeX even when its cached run is current. Exit codes:
+`python -m psgw_reader {doctor,build,check} [--doc PATH] [--out DIR] [--fresh] [--glossary YAML]`,
+where `--fresh` reruns LaTeX even when its cached run is current and `--glossary` names the
+glossary (default: the `glossary.yaml` beside the `.tex`, if there is one). Exit codes:
 
 - `0` when all checks pass and, for `build`, the site is written.
-- `1` when a fidelity check fails. No site is written in that case.
+- `1` when a fidelity check fails. A build writes no site when F1 to F5 fail; when only F7
+  fails, it writes the site and warns, and `check` exits 1.
 - `2` when a tool is missing or fails.
 
 The output folder contains:
@@ -37,6 +39,7 @@ The output folder contains:
 - `assets/`: KaTeX's CSS and fonts, plus the interface's CSS and scripts. Without
   `static/reader.css`, it uses the converter's minimal stylesheet.
 - `figures/*.svg`.
+- `data/glossary.js`: the glossary cards' data (see "The glossary layer").
 - `document.json`: the tree described below.
 - `build.json`: input digests, check results, warnings, counts, and the source ranges not shown.
 - `.cache/`: LaTeX runs and figures, cached by the digest of their inputs.
@@ -69,7 +72,9 @@ The output folder contains:
 | F5 | Every formula typesets in KaTeX, with errors thrown and strict mode on. The only exception is KaTeX's HTML extension, which the build uses for tags and links. |
 | F6 | With a bundle whose document digest equals this document's: every item is placed by its own anchor, its place is in the page, the section it is found in has the number the plan recorded (the title, for a `\paragraph`), and positions never decrease along the plan's `order`. With a bundle of another version, F6 is "not run" and what cannot be placed is listed as warnings. |
 
-F7 and F8 belong to later tasks: the glossary layer and the contact sheets.
+| F7 | Wrapping the glossary's symbols leaves each formula's layout unchanged: every formula with a wrapped symbol is typeset again without the wrappers, and the width of each of KaTeX's top-level boxes must agree within half a pixel, measured in headless Chromium (`js/measure_widths.mjs`). It runs when a glossary is loaded and Playwright is installed; otherwise it is reported as not run. |
+
+F8 belongs to a later task: the contact sheets.
 
 ## What the converter handles
 
@@ -89,8 +94,9 @@ the build with a line number. To support a new construct, add it to the tables a
 - **Equation numbers.** The converter writes them as explicit `\tag*` on each row. KaTeX's
   counters are never used. A multi-row `align` is typeset as `align*` with one tag per numbered
   row, and KaTeX sets each tag level with its row.
-- **The generated glossary.** `\input{glossary.tex}` becomes a `glossary` node, a hook for the
-  glossary layer. The converter does not parse generated LaTeX.
+- **The generated glossary.** `\input{glossary.tex}` becomes a `glossary` node. The converter
+  does not parse generated LaTeX: the glossary layer renders the appendix tables from
+  `glossary.yaml` itself.
 
 ## The tree (`document.json`)
 
@@ -113,8 +119,8 @@ attributes hold node lists, for example `title`, `caption`, `name`, `related` an
 | `float` | `kind` (`figure` or `table`), `sideways`, `placement`, `floatcard`, `number`, `label`, `caption` | blocks: `figure_body`, `table`, `paragraph` |
 | `figure_body` | `source` (`file` or `inline`), `path` or `tikz`, `resize` | none |
 | `table` | `env`, `pos`, `spec`, `columns` (`align`, `width`, `rule_left`, `rule_right`, `pre`), `head_rows`, `size`, `arraystretch`, `tabcolsep_pt` | `row` nodes (`rule_above`, `rule_below`, `spacing`) of `cell` nodes |
-| `text` | `text` (ligatures applied: dashes, quotes, ties) | none |
-| `emph`, `strong`, `code`, `sup`, `size` (`size`), `adds` | none | inline nodes |
+| `text` | `text` (ligatures applied: dashes, quotes, ties); `terms`, added by the glossary layer: `[start, end, entry id]` for each term marked in the text | none |
+| `emph`, `strong`, `code`, `sup`, `size` (`size`), `adds` | `gloss_home` on the `emph` or `strong` that introduces a glossary term (added by the glossary layer) | inline nodes |
 | `ref` | `cmd`, `target`, and after resolution `href`, `ref_type` (`section`, `equation`, `figure`, `table`, `box`), `text` | none |
 | `cite` | `cmd`, `options`, `keys`, `entries` | none |
 | `note` | `kind` (`todo`, `question` or `toself`; `\unsure` maps to `question` and `\comment` to `toself`), `cmd` | inline nodes |
@@ -125,6 +131,60 @@ attributes hold node lists, for example `title`, `caption`, `name`, `related` an
 In LaTeX, a paragraph can contain a display, and the sentence after the display continues the
 paragraph. The emitter therefore writes a paragraph as alternating `<p>` blocks and display
 blocks. Text that follows a display is written as `<p class="cont">`.
+
+## The glossary layer
+
+`psgw_reader/glossary.py` (design section 6). The glossary is the `glossary.yaml` beside the
+document; its schema is documented in the file's header and checked by
+`scripts/make_glossary.py`, whose validation the reader runs too.
+
+- **Symbols in formulas.** Every formula is read as atoms: a base (a letter, a Greek letter, a
+  font or accent group such as `\mathbf{e}` or `\widehat{f}`, or a document macro that stands
+  for one) with its scripts, and an argument list where some entry is written in function
+  notation (`m(i)`, `\Mu(i,j)`). Macros are expanded before comparing, so `\VAt` and
+  `V_A^{(t)}` are one symbol. Each atom is compared whole with every entry's `symbol` and
+  `forms`. The index letters of the YAML's `placeholders` table stand for any index of their
+  type: a placeholder letter or a `literals` letter of that type, with primes (`k'`); for an
+  individual also a parent (`m(i)`, `u(j)`); for a generation also `t+1`, `t_i`,
+  `\hat{t}_{ij}` or a number. A template with an argument list needs the document to have one;
+  a template without one matches either way. A symbol with a numeric power (`\beta_k^2`) or a
+  transpose that matches no template is tried without it. The most specific template wins
+  (literal parts count twice a placeholder; a repeated placeholder and an argument list each
+  add one). When two entries match equally, the symbol is left alone and reported. Bare index
+  letters inside scripts (`\sum_k`) are not wrapped.
+- **Wrapping.** A matched symbol, scripts included (for a function only its head), becomes
+  `{\mathord{\htmlData{gloss=<id>}{...}}}` before KaTeX runs. Its HTML is a span with
+  `data-gloss`, the trigger of the interface's glossary previews and cards. The `\mathord`
+  keeps the space KaTeX puts after the symbol outside that span. F7 checks that layout does not
+  change.
+- **Terms in prose.** An entry whose `introduced_as` is `bold` (`emphasis`) has its home at
+  the first bold (italic) span whose text is its term or an alias: `<span class="term home"
+  data-gloss>` around the author's own markup. Other occurrences in running text, not in
+  headings, box names, formulas or the author's notes, are matched by term and aliases (the
+  longest first), ignoring case, allowing a plural ending and treating hyphens and spaces
+  alike, and become `<span class="term" data-gloss>`. The interface underlines the first in
+  each section.
+- **Notation conventions.** Entries of the `convention` kind give a notation rule by example
+  (a hat, a bold face). Their examples are other entries' symbols, so they are not matched in
+  formulas nor their terms in prose; they have cards and appendix rows like any entry, and
+  `build.json` lists them as excluded.
+- **The data file.** `data/glossary.js` registers `psgw.reader_glossary/1`: `order`, `kinds`
+  and, per entry, `term`, `symbol`, `kind`, `definition`, `domain`, `forms`, `related`, `draft`,
+  `home` and `aliases`. Math is typeset at build time. Symbols in definitions are wrapped too,
+  so they are live in cards. `home` is the entry's `label` when there is no term home. The page
+  includes the file in `<head>` after `state.js`.
+- **The appendix.** The `glossary` node is rendered from the YAML as the generated
+  `glossary.tex` is: the intro, the draft note, and one table per kind with Term, Notation,
+  Meaning and Where. Each row has the id `gloss:<id>`, as the PDF's link target does.
+- **The report.** `build.json` → `glossary`: `symbols` (counts; `ambiguous`,
+  `resolved_by_specificity`, `matched_without_power`, `unmatched`, `templates_without_match`,
+  `entries_without_match`, `not_templates`, `excluded`) and `terms` (homes, `home_missing`,
+  occurrences, the most marked entries, words shared by two entries). These are the work list
+  for whoever curates the glossary.
+
+`node shots/glossary.mjs SITE [OUT] [--entries id,...]` screenshots, for each entry, the preview
+and the pinned card opened from the first symbol or term in the article, and the appendix, in
+both themes.
 
 ## Tests
 
@@ -224,7 +284,7 @@ verification layer computes no state. Every phrase it shows is in `strings.js` u
 keys.
 
 ```
-make test-verify      # the synthetic document tests/fixtures/verify.tex built with the three
+make test-verify      # the synthetic document tests/fixtures/verify/verify.tex built with the three
                       # synthetic bundles of tests/verify_bundles.py (full, toy, plan only), and
                       # the scripted acceptance run tests/interface/verify.mjs; exit 1 on a failure
 ```

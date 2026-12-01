@@ -458,6 +458,18 @@ div.rev { border-left: 2px solid; padding-left: 0.6em; margin: 0.5em 0; }
   border: 1px solid var(--rule-2); color: var(--accent); cursor: pointer; font-size: 0.95em;
 }
 .g-rel:hover { background: var(--accent-soft); }
+.g-nobr { white-space: nowrap; }
+
+/* The glossary appendix, rendered from glossary.yaml as the PDF's generated tables are. */
+.glossary-table { border-collapse: collapse; width: 100%; font-size: 0.84em; line-height: 1.4; margin: 0.3em 0 1em; }
+.glossary-table th { text-align: left; border-bottom: 1px solid var(--rule-2); padding: 0.2em 0.45em; }
+.glossary-table td { vertical-align: top; padding: 0.3em 0.45em; }
+.glossary-table .g-cell-term { width: 18%; }
+.glossary-table .g-cell-notation { width: 21%; }
+.glossary-table .g-cell-where { width: 15%; }
+.glossary-appendix .g-entry { cursor: pointer; }
+.glossary-appendix .g-entry:hover { color: var(--accent); }
+.g-dagger { font-size: 0.75em; }
 
 /* Previews. */
 .preview {

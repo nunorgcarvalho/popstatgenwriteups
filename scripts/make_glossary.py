@@ -7,7 +7,7 @@
     python scripts/make_glossary.py writeups/.../glossary.yaml --symbols path/to/symbols.yaml
 
 The schema is documented at the top of each glossary.yaml. Validation always runs: required keys,
-unique ids, known kinds, related ids that exist, labels that exist in the document, and text
+unique ids, the index-letter tables (placeholders, literals), known kinds, related ids that exist, labels that exist in the document, and text
 fields restricted to the LaTeX subset a web page can render with KaTeX alone. With --symbols, the
 `symbols_yaml` ids are checked against that symbol table too.
 
@@ -33,6 +33,7 @@ ENTRY_KEYS = {
 REQUIRED_ENTRY_KEYS = {"id", "kind", "definition"}
 INTRODUCED_AS = {"bold", "emphasis"}
 ID_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+LETTER_RE = re.compile(r"^[A-Za-z]$")
 BOX_RE = re.compile(r"^(assumption|approximation)\.([A-Za-z0-9-]+)$")
 
 # Text-mode commands allowed outside $...$ in text fields (see the schema).
@@ -106,6 +107,38 @@ def symbol_ids(symbols_path: Path) -> set[str]:
     return {entry["id"] for entry in data.get("symbols", []) if "id" in entry}
 
 
+def check_index_letters(data: dict, errors: list[str]) -> None:
+    """The optional `placeholders` and `literals` tables: single letters, and literal types that
+    placeholders define."""
+    placeholders = data.get("placeholders")
+    literals = data.get("literals")
+    types: set[str] = set()
+    if placeholders is not None:
+        if not isinstance(placeholders, dict):
+            errors.append("placeholders: must be a map from a letter to a type")
+        else:
+            for letter, kind in placeholders.items():
+                if not (isinstance(letter, str) and LETTER_RE.match(letter)):
+                    errors.append(f"placeholders: {letter!r} is not a single letter")
+                if not (isinstance(kind, str) and kind):
+                    errors.append(f"placeholders.{letter}: the type must be a word")
+                else:
+                    types.add(kind)
+    if literals is not None:
+        if not isinstance(literals, dict):
+            errors.append("literals: must be a map from a type to a list of letters")
+            return
+        for kind, letters in literals.items():
+            if kind not in types:
+                errors.append(f"literals.{kind}: not a type in placeholders")
+            if not isinstance(letters, list):
+                errors.append(f"literals.{kind}: must be a list of letters")
+                continue
+            for letter in letters:
+                if not (isinstance(letter, str) and LETTER_RE.match(letter)):
+                    errors.append(f"literals.{kind}: {letter!r} is not a single letter")
+
+
 def validate(data: dict, glossary_path: Path, symbols_path: Path | None) -> list[str]:
     errors: list[str] = []
     if data.get("schema_version") != SCHEMA_VERSION:
@@ -116,6 +149,8 @@ def validate(data: dict, glossary_path: Path, symbols_path: Path | None) -> list
             errors.append(f"document.{key} is required")
     if "intro" in document:
         check_text(document["intro"], "document.intro", errors)
+
+    check_index_letters(data, errors)
 
     kinds = data.get("kinds") or []
     kind_ids = [kind.get("id") for kind in kinds]

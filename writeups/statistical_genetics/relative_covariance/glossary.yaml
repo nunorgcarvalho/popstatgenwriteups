@@ -16,6 +16,16 @@
 #     source        the .tex file, relative to this file.
 #     macros        the macros file the LaTeX in this glossary uses, relative to this file.
 #     intro         one or two sentences printed above the tables in the appendix (text field).
+#   placeholders    optional map from each index letter of the notation to the type of object it
+#                   ranges over (individual, variant, origin, generation, ...). In symbol and forms,
+#                   these letters stand for any index of their type, so a tool matching symbols in
+#                   formulas reads x^{(u)}_{ik} as also covering x^{(m)}_{pl}. The `index` kind
+#                   describes the same letters in prose.
+#   literals        optional map from a type of placeholders to the letters that name fixed
+#                   objects of that type and are matched by its placeholders: individual: [m, p, o]
+#                   (two mates, the mother and the father, and their offspring), origin: [m, p]
+#                   (maternal, paternal). Every type here must be a type in placeholders.
+#                   Mirrors `literals` in the translation's symbols.yaml.
 #   kinds           ordered list of the kinds of entry; the appendix prints one table per kind,
 #                   in this order, and a web page can group or style by kind. Each kind has:
 #     id            the value used by entries' `kind`.
@@ -82,6 +92,19 @@ document:
     where each is defined or first used.
     As in the main text, a term in bold is used with largely the same name and definition
     throughout the literature, while a term in italics may only appear in this document.
+
+placeholders:
+  i: individual
+  j: individual
+  k: variant
+  l: variant
+  u: origin
+  v: origin
+  t: generation
+
+literals:
+  individual: [m, p, o]
+  origin: [m, p]
 
 kinds:
   - id: information

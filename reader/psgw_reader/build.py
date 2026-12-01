@@ -45,7 +45,11 @@ CHECK_NAMES = {
     "F5": "math: every formula typesets in KaTeX with errors thrown",
     "F6": "verification: every item of the bundle is placed, in the section and order the plan "
           "recorded (with a bundle of this document)",
+    "F7": "glossary: wrapping symbols leaves the width of every formula unchanged (headless "
+          "browser, within half a pixel)",
 }
+# The checks a build must pass to write a site (design 4.9); `check` also fails on the others.
+BUILD_CHECKS = ("F1", "F2", "F3", "F4", "F5")
 
 
 def default_out(doc: Path) -> Path:
@@ -68,8 +72,12 @@ class Result:
 
     @property
     def ok(self) -> bool:
-        # "not run" is F6 without a bundle of this very document; the others never return so.
+        """No check failed (a check that could not run, F7 without a browser, is a warning)."""
         return all(c["status"] != "fail" for k, c in self.checks.items() if k in CHECK_NAMES)
+
+    @property
+    def ok_for_build(self) -> bool:
+        return all(self.checks.get(k, {}).get("status") == "pass" for k in BUILD_CHECKS)
 
 
 @dataclass
@@ -119,9 +127,13 @@ def default_bundle(doc: Path) -> Path | None:
 
 
 def run(doc: Path, out: Path, write_site: bool, fresh: bool = False,
-        node_bin: str = "node", bundle: Path | None = None) -> tuple[int, Result]:
-    """Run the pipeline. Exit code 0 when F1 to F5 pass (and, for a build, the site is
-    written), 1 when a check fails, 2 when a tool is missing or fails."""
+        node_bin: str = "node", glossary_path: Path | None = None,
+        bundle: Path | None = None) -> tuple[int, Result]:
+    """Run the pipeline. Exit code 0 when the checks pass (and, for a build, the site is
+    written), 1 when a check fails, 2 when a tool is missing or fails. A build writes the site
+    when F1 to F5 pass and F6 does not fail; ``check`` also fails on F7. The glossary is
+    ``glossary_path``, else the glossary.yaml beside the document, if there is one; the
+    verification bundle is ``bundle``, else verification/report/reader.json beside it."""
     res = Result()
     doc = doc.resolve()
     src = doc.read_text()
@@ -178,9 +190,13 @@ def run(doc: Path, out: Path, write_site: bool, fresh: bool = False,
         sum(len(n.get("refs", [])) for n in conv.root.walk() if n.type in ("math", "display"))
     res.set("F4", not resolver.failures, resolver.failures or f"{n_refs} references resolve")
 
-    # F5 (stage 6).
+    # F5 (stage 6), with the glossary's symbols wrapped (design 6.2).
     sty = sorted(inputs.tex_dir.glob("*.sty")) if inputs.tex_dir else []
     macros = mathrender.collect_macros(sty, src)
+    gl, matcher = load_glossary(doc, glossary_path, macros, res)
+    if matcher is not None:
+        mathrender.SYMBOL_WRAPPER = lambda tex, node: matcher.wrap(
+            tex, where=f"line {node.get('_line') or node.get('line')}", fid=node.nid)
     try:
         math = mathrender.typeset(st.displays, st.inline_math, macros, node_bin=node_bin,
                                   workdir=cache)
@@ -188,10 +204,16 @@ def run(doc: Path, out: Path, write_site: bool, fresh: bool = False,
         res.set("F5", None, f"KaTeX could not run: {e}")
         res.warnings.append(str(e))
         return 2, res
+    finally:
+        mathrender.SYMBOL_WRAPPER = None
     res.set("F5", not math.errors, math.errors or
             f"{math.count} formulas typeset ({len(st.displays)} displays, "
             f"{len(st.inline_math)} inline) by KaTeX {math.katex_version}")
     res.report["katex"] = math.katex_version
+
+    # F7: the wrappers leave every formula's width unchanged.
+    if matcher is not None:
+        check_f7(st, macros, matcher, math, cache, node_bin, res)
 
     # Counts and the two align blocks with a number per row (design 4.5).
     res.report["counts"] = dict(collections.Counter(n.type for n in conv.root.walk()))
@@ -214,21 +236,41 @@ def run(doc: Path, out: Path, write_site: bool, fresh: bool = False,
 
     if not write_site:
         return (0 if res.ok else 1), res
-    if not res.ok:
+    if not res.ok_for_build or res.checks.get("F6", {}).get("status") == "fail":
+        # F6 fails only with a bundle of this very document whose items the reader cannot
+        # place where the plan did: the two readers of the .tex disagree (design 4.9).
         res.warnings.append("site not written: a fidelity check failed")
         return 1, res
+    if not res.ok:
+        res.warnings.append("a check after F5 failed (see checks); the site is written anyway")
 
     # Stage 3 (figures) and the reference list: the figure and citation stage (task T2).
     figs, entries = stage_figures_and_bib(doc, src, conv, run1, out, cache, res)
 
-    # Stage 7: emit.
-    from .emit import Emitter
-    em = Emitter(math.html, aux["cites"], figs, entries)
-    if vstage is not None:
-        em.marks = vstage.marks
-    article = em.blocks(conv.root.children)
+    # Stage 7: emit, with the glossary's terms, appendix and data file (design 6.3, 6.4), and
+    # the ends of the quoted stretches verification items sit at (design 7.1).
+    from . import emit
+    gpage = None
+    if gl is not None:
+        gpage = glossary_page(gl, matcher, conv, st, macros, cache, node_bin, res)
+        emit.GLOSSARY_RENDERER = lambda n, em: gpage.appendix_html()
+    try:
+        em = emit.Emitter(math.html, aux["cites"], figs, entries)
+        if vstage is not None:
+            em.marks = vstage.marks
+        article = em.blocks(conv.root.children)
+    finally:
+        emit.GLOSSARY_RENDERER = None
     res.warnings.extend(em.warnings)
     data_scripts = []
+    gfile = out / "data" / "glossary.js"
+    if gpage is not None:
+        gfile.parent.mkdir(parents=True, exist_ok=True)
+        gfile.write_text(gpage.data_js(set(res.report["glossary"]["terms"]["homes_found"]),
+                                       em.ids))
+        data_scripts.append("glossary.js")
+    elif gfile.exists():
+        gfile.unlink()
     if vstage is not None:
         from . import verification
         res.report["verification"] = verification.write_data(out, vstage)
@@ -239,7 +281,8 @@ def run(doc: Path, out: Path, write_site: bool, fresh: bool = False,
     write_site_files(out, conv, article, st.title or doc.stem, data_scripts)
     res.report["inputs"] = {str(p.relative_to(REPO_DIR)) if p.is_relative_to(REPO_DIR) else str(p):
                             latex.file_digest(p) for p in inputs.all_files}
-    res.report["glossary"] = "not loaded: the glossary layer (task T5) is not part of this build"
+    if gl is None:
+        res.report["glossary"] = "not loaded: no glossary.yaml beside the document"
     if vstage is None:
         res.report["verification"] = "not loaded: no bundle (--bundle, or " \
                                      "verification/report/reader.json beside the document)"
@@ -275,8 +318,77 @@ def stage_figures_and_bib(doc: Path, src: str, conv: Conversion, run1: latex.Lat
     return figs, entries
 
 
+def load_glossary(doc: Path, path: Path | None, macros: dict[str, str], res: Result):
+    """The glossary and its symbol matcher, or (None, None) when there is none or it cannot be
+    read (a warning then)."""
+    from . import glossary
+    path = path or glossary.find_glossary(doc)
+    if path is None:
+        return None, None
+    try:
+        gl = glossary.load(path)
+        matcher = glossary.SymbolMatcher(gl, macros)
+    except (glossary.GlossaryError, OSError, ValueError) as e:
+        res.warnings.append(f"glossary not loaded: {e}")
+        return None, None
+    res.warnings.extend(f"glossary: {e}" for e in gl.errors)
+    res.report["glossary"] = {"file": str(path), "entries": len(gl.entries)}
+    return gl, matcher
+
+
+def check_f7(st: Any, macros: dict[str, str], matcher: Any, math: Any, cache: Path,
+             node_bin: str, res: Result) -> None:
+    """F7: each formula with a wrapped symbol, typeset again without the wrappers, must have
+    the same width (design 4.9)."""
+    from . import glossary
+    res.report["glossary"]["symbols"] = matcher.report()
+    ids = matcher.formulas_wrapped
+    displays = [n for n in st.displays if n.nid in ids]
+    inline = [n for n in st.inline_math if n.nid in ids]
+    try:
+        plain = mathrender.typeset(displays, inline, macros, node_bin=node_bin, workdir=cache)
+        pairs = [(str(n.nid), f"line {n.get('_line') or n.get('line')}", plain.html[n.nid],
+                  math.html[n.nid]) for n in displays + inline
+                 if n.nid in plain.html and n.nid in math.html]
+        f7 = glossary.check_f7(pairs, cache / "f7", KATEX_DIST / "katex.min.css",
+                               node_bin=node_bin)
+    except (glossary.F7Unavailable, mathrender.MathToolError, OSError) as e:
+        res.set("F7", None, f"not run: {e}")
+        res.warnings.append(f"F7 not run: {e}")
+        return
+    res.set("F7", not f7["over"],
+            f"{f7['formulas']} formulas with glossary symbols; largest width change "
+            f"{f7['max_width_diff_px']} px" if not f7["over"] else f7["over"][:20], **{
+                k: f7[k] for k in ("formulas", "max_width_diff_px", "max_height_diff_px",
+                                   "tolerance_px")})
+
+
+def glossary_page(gl: Any, matcher: Any, conv: Conversion, st: Any, macros: dict[str, str],
+                  cache: Path, node_bin: str, res: Result):
+    """Terms marked in the tree, and the glossary's own math typeset, for the emitter."""
+    from . import glossary
+    terms = glossary.TermMatcher(gl).run(conv.root)
+    boxes = {f"{n['kind']}.{n['id']}" for n in conv.root.walk() if n.type == "box"}
+    page = glossary.GlossaryPage(gl, matcher, st.labels, boxes)
+    page.collect()
+    rendered: dict[str, str] = {}
+    try:
+        data = mathrender.render_items(list(page.math_items.values()), macros,
+                                       node_bin=node_bin, workdir=cache)
+        for r in data["results"]:
+            rendered[r["id"]] = r["html"] if "html" in r else "!" + r["error"]
+    except (mathrender.MathToolError, OSError) as e:
+        res.warnings.append(f"glossary math not typeset: {e}")
+    page.fill(rendered)
+    res.warnings.extend(f"glossary math: {e['error'][:200]} in {e['tex']!r}" for e in page.errors)
+    rep = terms.to_json()
+    rep["homes_found"] = sorted(terms.homes)
+    res.report["glossary"]["terms"] = rep
+    return page
+
+
 def write_site_files(out: Path, conv: Conversion, article: str, title: str,
-                     data_scripts: list[str] | None = None) -> None:
+                     data_scripts: list[str] = ()) -> None:
     import jinja2
 
     assets = out / "assets"
@@ -304,7 +416,7 @@ def write_site_files(out: Path, conv: Conversion, article: str, title: str,
                              autoescape=False, keep_trailing_newline=True)
     page = env.get_template("page.html.j2").render(title=title, article=article,
                                                    scripts=scripts, head_scripts=head_scripts,
-                                                   data_scripts=data_scripts or [])
+                                                   data_scripts=list(data_scripts))
     (out / "index.html").write_text(page)
     (out / "document.json").write_text(json.dumps(conv.root.to_json()))
 

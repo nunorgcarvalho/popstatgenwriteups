@@ -1,0 +1,143 @@
+# A synthetic glossary for the glossary layer's tests (schema version 1 with the G1 tables).
+# Every entry is invented for the tests; the symbols reuse the shapes the matcher must tell
+# apart (a function against an index, bold against plain, a parent against an origin).
+schema_version: 1
+
+document:
+  id: synthetic
+  title: Synthetic Glossary
+  source: synthetic.tex
+  intro: Every term and symbol of the synthetic document; see \assumptionid{Toy}.
+
+placeholders: {i: individual, j: individual, k: variant, l: variant, u: origin, v: origin, t: generation}
+literals: {individual: [m, p, o], origin: [m, p]}
+
+kinds:
+  - {id: quantity, title: Variables}
+  - {id: function, title: Functions}
+  - {id: index, title: Indices}
+  - {id: term, title: Other terms}
+  - {id: convention, title: Notation conventions}
+
+entries:
+  - id: genotype
+    term: genotype
+    symbol: 'G_{ik}'
+    kind: quantity
+    introduced_as: bold
+    definition: The allele count of individual $i$ at variant $k$.
+    label: eq:one
+    related: [centered-allele, missing-id]
+  - id: centered-allele
+    term: centered allele
+    symbol: 'x^{(u)}_{ik}'
+    kind: quantity
+    introduced_as: emphasis
+    draft: true
+    definition: An allele minus its mean, $x^{(u)}_{ik}$.
+  - id: centered-genotype
+    symbol: 'x_{ik}'
+    kind: quantity
+    definition: The sum of the two centered alleles.
+  - id: inbreeding
+    term: coefficient of inbreeding
+    symbol: 'f_i'
+    kind: quantity
+    aliases: [inbreeding coefficient]
+    domain: '[0,1]'
+    definition: A measure of inbreeding.
+  - id: genetic-function
+    symbol: 'f_g'
+    kind: function
+    definition: The map from genotypes to a genetic value.
+  - id: environmental-value
+    term: environmental value
+    symbol: 'e_i'
+    forms: ['e']
+    kind: quantity
+    definition: The environmental part of the phenotype.
+  - id: environment
+    symbol: '\mathbf{e}'
+    kind: quantity
+    definition: The environment, in bold.
+  - id: allele-frequency
+    term: allele frequency
+    symbol: 'p_k'
+    kind: quantity
+    definition: The frequency of the reference allele.
+  - id: parents
+    symbol: 'm(i), p(i)'
+    forms: ['u(i)']
+    kind: index
+    definition: The mother and the father of $i$.
+  - id: origin-indices
+    symbol: 'u, v'
+    kind: index
+    definition: Parent of origin.
+  - id: variant-indices
+    symbol: 'k, l'
+    kind: index
+    definition: Indices of variants.
+  - id: copath
+    symbol: '\mu'
+    forms: ['\mut']
+    kind: quantity
+    definition: A co-path coefficient.
+  - id: mating-chain
+    term: mating chain
+    symbol: '\Mu(i,j)'
+    forms: ['\Mu', '|\Mu(i,j)|']
+    kind: quantity
+    introduced_as: emphasis
+    definition: A run of matings.
+  - id: nongametic
+    symbol: 'D^{(t)}_{k/l}'
+    kind: quantity
+    definition: Non-gametic disequilibrium.
+  - id: hwd
+    symbol: 'D^{(t)}_{k/k}'
+    kind: quantity
+    definition: Hardy--Weinberg disequilibrium.
+  - id: effect-size
+    term: effect size
+    symbol: '\beta_k'
+    kind: quantity
+    definition: The effect of variant $k$.
+  - id: twin-a
+    symbol: 'Q_i'
+    kind: quantity
+    definition: One meaning of Q.
+  - id: twin-b
+    symbol: 'Q_j'
+    kind: quantity
+    definition: Another meaning of Q.
+  - id: additive-variance
+    term: additive genetic variance
+    symbol: 'V_A'
+    forms: ['\VAt']
+    kind: quantity
+    definition: The variance of the genetic value.
+  - id: state-vector
+    symbol: 'u_t'
+    kind: quantity
+    definition: The origin of the meiosis in generation $t$.
+  - id: mate
+    term: mate
+    kind: term
+    introduced_as: bold
+    aliases: [mating]
+    definition: One of a pair that has offspring.
+  - id: random-mating
+    term: random mating
+    kind: term
+    definition: Mating independent of everything.
+  - id: edge
+    term: directed edge
+    symbol: 'a \rightarrow b'
+    kind: quantity
+    definition: An arrow.
+  - id: hat
+    term: hat
+    symbol: '\widehat{x}_{ik}'
+    kind: convention
+    definition: An expectation.
