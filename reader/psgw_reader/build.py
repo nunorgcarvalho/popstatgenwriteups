@@ -31,8 +31,11 @@ KATEX_DIST = READER_DIR / "node_modules" / "katex" / "dist"
 # The order in which the interface's classic scripts are included (task T3 owns the list; the
 # scripts share one namespace object, so order matters). Scripts present in static/ but not
 # listed here are added after these, alphabetically.
-SCRIPT_ORDER = ["strings.js", "state.js", "reader.js", "outline.js", "popover.js", "cards.js",
-                "glossary.js", "verify.js"]
+# strings.js and state.js go in <head>, so the remembered theme applies before the first paint;
+# the others go at the end of <body>. reader.js starts the interface on DOMContentLoaded, so a
+# script missing from the list still loads in time.
+HEAD_SCRIPTS = ["strings.js", "state.js"]
+SCRIPT_ORDER = ["popover.js", "cards.js", "outline.js", "glossary.js", "verify.js", "reader.js"]
 
 CHECK_NAMES = {
     "F1": "coverage: every source character in one node, or a comment, \\toagent or preamble",
@@ -252,13 +255,15 @@ def write_site_files(out: Path, conv: Conversion, article: str, title: str) -> N
     shutil.copy(KATEX_DIST / "katex.min.css", assets / "katex.min.css")
     shutil.copytree(KATEX_DIST / "fonts", assets / "fonts")
     scripts: list[str] = []
+    head_scripts: list[str] = []
     if (STATIC / "reader.css").exists():
         for p in STATIC.iterdir():
             if p.is_file():
                 shutil.copy(p, assets / p.name)
         present = {p.name for p in STATIC.glob("*.js")}
+        head_scripts = [s for s in HEAD_SCRIPTS if s in present]
         scripts = [s for s in SCRIPT_ORDER if s in present] + \
-            sorted(present - set(SCRIPT_ORDER))
+            sorted(present - set(SCRIPT_ORDER) - set(HEAD_SCRIPTS))
     else:
         from .tables import TABLE_CSS
         css = (TEMPLATES / "minimal.css").read_text() + "\n" + TABLE_CSS
@@ -266,7 +271,7 @@ def write_site_files(out: Path, conv: Conversion, article: str, title: str) -> N
     env = jinja2.Environment(loader=jinja2.FileSystemLoader(str(TEMPLATES)),
                              autoescape=False, keep_trailing_newline=True)
     page = env.get_template("page.html.j2").render(title=title, article=article,
-                                                   scripts=scripts)
+                                                   scripts=scripts, head_scripts=head_scripts)
     (out / "index.html").write_text(page)
     (out / "document.json").write_text(json.dumps(conv.root.to_json()))
 

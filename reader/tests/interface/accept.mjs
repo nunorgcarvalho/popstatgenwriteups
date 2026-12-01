@@ -185,7 +185,7 @@ try {
   await check('5.3 the number beside a display does not preview itself; clicking it copies a link', async () => {
     await clearCards(page);
     await rest(page);
-    const tag = page.locator('#eq\\:allele-freq .katex-tag');
+    const tag = page.locator('#eq\\:allele-freq').locator('.katex-tag, .tag');
     await tag.evaluate((n) => n.scrollIntoView({ block: 'center' }));
     await tag.hover();
     await page.waitForTimeout(700);
@@ -346,11 +346,11 @@ try {
       const bad = [];
       document.querySelectorAll(sc + ' .display').forEach((d) => {
         const html = d.querySelector('.katex-display > .katex > .katex-html');
-        const tag = html && html.querySelector(':scope > .katex-tag');
+        const tag = html && html.querySelector(':scope > .katex-tag, :scope > .tag');
         if (!tag) return;
         const t = tag.getBoundingClientRect();
         let right = -Infinity;
-        html.querySelectorAll(':scope > .katex-base').forEach((b) => { right = Math.max(right, b.getBoundingClientRect().right); });
+        html.querySelectorAll(':scope > .katex-base, :scope > .base').forEach((b) => { right = Math.max(right, b.getBoundingClientRect().right); });
         if (right > t.left + 0.5 && !d.classList.contains('fit-scroll')) bad.push((d.id || d.querySelector('[id]')?.id) + ` (${Math.round(right - t.left)} px)`);
       });
       return bad;
@@ -360,19 +360,19 @@ try {
     const st = await page.evaluate(() => Object.fromEntries(['eq:wide-gutter', 'eq:wide-scale', 'eq:wide-scroll'].map((id) => {
       const d = document.getElementById(id);
       const k = d.querySelector('.katex-display > .katex');
-      return [id, { cls: d.className, size: k.style.fontSize, gutter: d.getBoundingClientRect().right - document.getElementById('doc').getBoundingClientRect().right }];
+      return [id, { cls: d.className, size: k.style.fontSize, gutter: d.getBoundingClientRect().right - document.getElementById('article').getBoundingClientRect().right }];
     })));
     assert(!/fit-scroll/.test(st['eq:wide-gutter'].cls), 'first does not scroll');
     assert(/fit-extend/.test(st['eq:wide-scale'].cls), 'second extends into the gutter');
     assert(/fit-scroll/.test(st['eq:wide-scroll'].cls) && parseFloat(st['eq:wide-scroll'].size) === 80, 'third scrolls at 80 %: ' + JSON.stringify(st['eq:wide-scroll']));
-    const bad = await overlaps(page, '#doc');
+    const bad = await overlaps(page, '#article');
     assert(bad.length === 0, 'formula runs into its number: ' + bad.join(', '));
   });
 
   await check('display fitting in cards: no formula runs into its number, floor 70 %', async () => {
     await clearCards(page);
     for (const id of ['eq:wide-scale', 'eq:app-cov', 'eq:wide-gutter']) {
-      await page.click(`a[data-ref="${id}"], #doc [data-ref="${id}"]`).catch(async () => {
+      await page.click(`a[data-ref="${id}"], #article [data-ref="${id}"]`).catch(async () => {
         await page.evaluate((i) => window.reader.cards.pin(window.reader.objectOf(document.getElementById(i))), id);
       });
       if (!(await cardKeys(page)).includes(id)) {
@@ -389,17 +389,17 @@ try {
   await check('view menu: author notes and tracked changes switch, and the choice is remembered', async () => {
     await page.click('.tb-view');
     await page.click('.seg[data-pref="notes"] [data-value="hidden"]');
-    assert(await page.locator('#doc .note.todo').evaluate((n) => getComputedStyle(n).display) === 'none', 'notes hidden');
+    assert(await page.locator('#article .note.todo').evaluate((n) => getComputedStyle(n).display) === 'none', 'notes hidden');
     await page.click('.seg[data-pref="changes"] [data-value="accepted"]');
-    assert(await page.locator('#doc del.rev').evaluate((n) => getComputedStyle(n).display) === 'none', 'removal gone');
-    assert(await page.locator('#doc .rev.removed').evaluate((n) => getComputedStyle(n).display) === 'none', 'removed block gone');
+    assert(await page.locator('#article del.rev').evaluate((n) => getComputedStyle(n).display) === 'none', 'removal gone');
+    assert(await page.locator('#article div.rev-del').evaluate((n) => getComputedStyle(n).display) === 'none', 'removed block gone');
     await page.reload();
     await page.waitForSelector('html.reader-ready');
     assert(await page.evaluate(() => document.documentElement.dataset.notes) === 'hidden', 'remembered');
     await page.click('.tb-view');
     await page.click('.seg[data-pref="notes"] [data-value="shown"]');
     await page.click('.seg[data-pref="changes"] [data-value="marked"]');
-    assert(await page.locator('#doc del.rev').evaluate((n) => getComputedStyle(n).display) !== 'none', 'removal back');
+    assert(await page.locator('#article del.rev').evaluate((n) => getComputedStyle(n).display) !== 'none', 'removal back');
     await page.keyboard.press('Escape');
     assert(await page.locator('.view-menu').isHidden(), 'menu closes on Esc');
   });
@@ -491,7 +491,7 @@ try {
     await p.click('#sec\\:values a[data-ref="assumption.HWE"]');
     await p.click('#sec\\:values .math [data-gloss="effect"]');
     await p.click('.card[data-key="eq:allele-freq"] .card-title');
-    await p.locator('#eq\\:allele-freq .katex-tag').click();
+    await p.locator('#eq\\:allele-freq').locator('.katex-tag, .tag').click();
     await p.click('.tb-view');
     const bad = await p.evaluate(() => {
       const S = window.PSGW_STRINGS;

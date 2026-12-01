@@ -14,13 +14,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Covariance of Additive Values in a Toy Pedigree</title>
-<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/katex.min.css">
 <link rel="stylesheet" href="assets/reader.css">
 <script src="assets/strings.js"></script>
 <script src="assets/state.js"></script>
 </head>
 <body>
-<article id="doc" class="doc">
+<main class="article" id="article">
 
 <header class="doc-head">
   <h1 class="doc-title">Covariance of Additive Values in a Toy Pedigree</h1>
@@ -162,7 +162,7 @@ lists the <span class="term" data-gloss="kinship">kinship coefficient</span> of 
 Repeated mentions of the <span class="term" data-gloss="kinship">kinship coefficient</span>
 within one section are marked once.</p>
 
-<figure id="fig:pedigree" data-type="figure" data-number="1">
+<figure class="float figure floatcard" id="fig:pedigree" data-type="figure" data-number="1">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 150" width="320" height="150" role="img" aria-label="pedigree">
     <g fill="none" stroke="#222" stroke-width="1.4">
       <rect x="70" y="20" width="34" height="34"/>
@@ -180,7 +180,7 @@ within one section are marked once.</p>
       <text x="210" y="148" text-anchor="middle">j</text>
     </g>
   </svg>
-  <figcaption><strong>Figure 1:</strong> Two full siblings, <span class="math" data-fixture-tex="i"></span>
+  <figcaption><span class="caption-label">Figure 1:</span> Two full siblings, <span class="math" data-fixture-tex="i"></span>
   and <span class="math" data-fixture-tex="j"></span>, and their parents. Squares are males and
   circles females; the horizontal line joins mates.</figcaption>
 </figure>
@@ -196,8 +196,8 @@ and <a class="ref" href="#assumption.Unlinked" data-ref="assumption.Unlinked" da
 and with <a class="ref" href="#approximation.Many-variants" data-ref="approximation.Many-variants" data-ref-type="box">[Many-variants]</a>
 the pair of genetic values is approximately bivariate normal.</p>
 
-<figure id="tab:kinship" data-type="table" data-number="1">
-  <figcaption><strong>Table 1:</strong> Kinship coefficients and genetic correlations of common
+<figure class="float table floatcard" id="tab:kinship" data-type="table" data-number="1">
+  <figcaption><span class="caption-label">Table 1:</span> Kinship coefficients and genetic correlations of common
   pairs of relatives in an outbred population.</figcaption>
   <table>
     <thead><tr><th class="l">relationship</th><th class="c"><span class="math" data-fixture-tex="\gl{kinship}{\phi_{ij}}"></span></th><th class="c">correlation <span class="math" data-fixture-tex="2\gl{kinship}{\phi_{ij}}"></span></th></tr></thead>
@@ -231,12 +231,12 @@ unrelated individuals, as it should.</p>
 is <ins class="rev">proportional to their kinship</ins> <del class="rev">equal to their
 relatedness</del>, and the constant of proportionality is
 <span class="math" data-fixture-tex="2\gl{genetic-variance}{\sigma^2_g}"></span>.</p>
-<div class="rev added">
+<div class="rev rev-ins">
 <p>An added paragraph is marked by a rule in the margin. It may hold a display:</p>
 <div class="display" id="eq:added" data-type="equation" data-number="2.5"
   data-fixture-tex="\operatorname{Corr}(\gl{genetic-value}{g_i}, \gl{genetic-value}{g_j}) = 2\gl{kinship}{\phi_{ij}}. \tag{2.5}"></div>
 </div>
-<div class="rev removed">
+<div class="rev rev-del">
 <p>A removed paragraph is marked the same way in another color.</p>
 </div>
 <ol>
@@ -248,12 +248,15 @@ relatedness</del>, and the constant of proportionality is
 
 <section id="sec:remarks" data-type="section" data-number="3">
 <h2><span class="secnum">3</span> Remarks</h2>
+<section id="par-1" data-type="section" class="level-4">
+<h5><span class="sectitle">Dominance</span></h5>
 <p>The additive model ignores dominance and epistasis, so the covariance in
 <a class="ref" href="#eq:cov-rel" data-ref="eq:cov-rel" data-ref-type="equation">(2.1)</a> is only
 the first of several terms in the full decomposition
 <a class="ref" href="#cite:falconer1996" data-ref="cite:falconer1996" data-ref-type="cite">[3]</a>.
 For full siblings a dominance term adds a quarter of the dominance variance; for parent and
 offspring it adds nothing.</p>
+</section>
 <p>Inbreeding changes the picture in two ways. It raises the kinship of an individual with
 itself above one half, and it breaks the Hardy&ndash;Weinberg proportions on which
 <a class="ref" href="#eq:hwe" data-ref="eq:hwe" data-ref-type="equation">(1.2)</a> relies, so that
@@ -272,7 +275,7 @@ then depends on the generation at which it is taken.</p>
 </section>
 
 <section id="sec:derivation" data-type="section" data-number="A">
-<h2><span class="secnum">Appendix A:</span> A short derivation</h2>
+<h2><span class="secnum" data-prefix="Appendix">A</span> <span class="sectitle">A short derivation</span></h2>
 <p>We derive <a class="ref" href="#eq:cov-rel" data-ref="eq:cov-rel" data-ref-type="equation">(2.1)</a>.
 By bilinearity of the covariance and
 <a class="ref" href="#assumption.Unlinked" data-ref="assumption.Unlinked" data-ref-type="box">[Unlinked]</a>,
@@ -291,8 +294,8 @@ gives half the additive genetic variance, the textbook value.</p>
 </section>
 </section>
 
-<section id="sec:references" data-type="section" class="references">
-<h2>References</h2>
+<section id="sec:references" data-type="section" class="references level-1">
+<h2><span class="sectitle">References</span></h2>
 <ol class="bibliography">
   <li id="cite:fisher1918" data-number="1">R. A. Fisher. The correlation between relatives on the
   supposition of Mendelian inheritance. <em>Transactions of the Royal Society of Edinburgh</em>,
@@ -304,7 +307,7 @@ gives half the additive genetic variance, the textbook value.</p>
 </ol>
 </section>
 
-</article>
+</main>
 <script src="data/glossary.js"></script>
 <script src="assets/popover.js"></script>
 <script src="assets/cards.js"></script>

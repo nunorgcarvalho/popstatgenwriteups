@@ -126,33 +126,37 @@ body {
 .katex { font-size: 1em; text-rendering: auto; }
 
 /* ---- the article --------------------------------------------------------------------------- */
-#doc {
+#article {
   max-width: var(--measure);
   margin: 0 auto;
   padding: calc(var(--topbar-h) + 2.25rem) var(--gutter) 75vh 1.75rem;
   overflow-wrap: break-word;
 }
-#doc [id] { scroll-margin-top: calc(var(--topbar-h) + 0.75rem); }
+#article [id] { scroll-margin-top: calc(var(--topbar-h) + 0.75rem); }
 
 .doc-head { text-align: center; margin: 0.5em 0 2.25em; }
 .doc-title { font-size: 1.62em; font-weight: normal; line-height: 1.25; margin: 0 0 0.35em; letter-spacing: 0.002em; }
 .doc-date { color: var(--ink-2); margin: 0; }
 
-#doc h2, #doc h3, #doc h4, #doc h5 { font-weight: bold; line-height: 1.3; margin: 0; }
-#doc h2 { font-size: 1.36em; margin: 1.9em 0 0.6em; }
-#doc h3 { font-size: 1.15em; margin: 1.55em 0 0.5em; }
-#doc h4 { font-size: 1em; margin: 1.3em 0 0.4em; }
-#doc h5 { font-size: 1em; margin: 1.1em 0 0.3em; }
-#doc .secnum { margin-right: 0.75em; }
-#doc section:first-of-type > h2 { margin-top: 0.75em; }
+#article h2, #article h3, #article h4, #article h5 { font-weight: bold; line-height: 1.3; margin: 0; }
+#article h2 { font-size: 1.36em; margin: 1.9em 0 0.6em; }
+#article h3 { font-size: 1.15em; margin: 1.55em 0 0.5em; }
+#article h4 { font-size: 1em; margin: 1.3em 0 0.4em; }
+#article h5 { font-size: 1em; margin: 1.1em 0 0.3em; }
+#article .secnum { margin-right: 0.75em; }
+/* Appendices read "Appendix A:" as in the PDF; the number itself stays "A" for the outline. */
+.secnum[data-prefix]::before { content: attr(data-prefix) "\00a0"; }
+.secnum[data-prefix]::after { content: ":"; }
+.o-num[data-prefix]::before, .o-num[data-prefix]::after { content: none; }
+#article section:first-of-type > h2 { margin-top: 0.75em; }
 
-#doc p { margin: 0 0 0.75em; }
-#doc p:has(+ .display) { margin-bottom: 0; }
-#doc .display + p.cont { margin-top: 0; }
-#doc ul, #doc ol { margin: 0 0 0.75em; padding-left: 1.6em; }
-#doc li { margin: 0.1em 0; }
-#doc li > p { margin: 0; }
-#doc strong { font-weight: bold; }
+#article p { margin: 0 0 0.75em; }
+#article p:has(+ .display) { margin-bottom: 0; }
+#article .display + p.cont { margin-top: 0; }
+#article ul, #article ol { margin: 0 0 0.75em; padding-left: 1.6em; }
+#article li { margin: 0.1em 0; }
+#article li > p { margin: 0; }
+#article strong { font-weight: bold; }
 
 /* Displays: one formula each, aligned as authored. */
 .display { position: relative; margin: 0.55em 0; }
@@ -226,6 +230,8 @@ figure[data-type] > svg, figure[data-type] > img { max-width: 100%; height: auto
   :root:not([data-theme="light"]) figure[data-type] > img { background: var(--figure-panel); border-radius: 3px; padding: 0.4em; }
 }
 /* A caption that fits on one line is centered, a longer one is set as a paragraph (as in the PDF). */
+.caption-label { font-weight: bold; }
+figure.sideways { margin-right: calc(-1 * var(--gutter)); }
 figcaption { display: table; margin: 0.45em auto 0; text-align: left; font-size: 0.9em; line-height: 1.4; }
 figure[data-type="table"] > figcaption { margin: 0 auto 0.5em; }
 figure table { border-collapse: collapse; margin: 0 auto; font-size: 0.95em; display: inline-table; text-align: left; }
@@ -242,14 +248,13 @@ figure table .l { text-align: left; } figure table .c { text-align: center; } fi
 
 ins.rev { color: var(--add); text-decoration: none; }
 del.rev { color: var(--remove); text-decoration: line-through; text-decoration-thickness: 1px; }
-.rev.added, .rev.removed { border-left: 2px solid; padding-left: 0.6em; margin: 0.5em 0; }
-.rev.added { color: var(--add); border-color: var(--add); }
-.rev.removed { color: var(--remove); border-color: var(--remove); }
-.rev-ins { color: var(--add); }
-.rev-del { color: var(--remove); }
-[data-changes="accepted"] del.rev, [data-changes="accepted"] .rev.removed, [data-changes="accepted"] .rev-del { display: none; }
+/* Block forms (the `added` and `removed` environments): a rule in the margin, text colored. */
+div.rev { border-left: 2px solid; padding-left: 0.6em; margin: 0.5em 0; }
+.rev-ins { color: var(--add); border-color: var(--add); }
+.rev-del { color: var(--remove); border-color: var(--remove); }
+[data-changes="accepted"] del.rev, [data-changes="accepted"] .rev-del { display: none; }
 [data-changes="accepted"] ins.rev, [data-changes="accepted"] .rev-ins { color: inherit; }
-[data-changes="accepted"] .rev.added { color: inherit; border-left: 0; padding-left: 0; }
+[data-changes="accepted"] div.rev-ins { border-left: 0; padding-left: 0; }
 
 .bibliography { padding-left: 2.2em; font-size: 0.95em; }
 .bibliography li { margin: 0 0 0.4em; }
@@ -446,7 +451,7 @@ del.rev { color: var(--remove); text-decoration: line-through; text-decoration-t
 }
 @media (max-width: 799.98px) {
   body { padding-left: 0; font-size: 17px; }
-  #doc { padding-left: 1rem; padding-right: 1rem; }
+  #article { padding-left: 1rem; padding-right: 1rem; }
   .floaters { left: 0; }
   .tb-outline { display: inline-block; }
   .outline {
@@ -455,7 +460,7 @@ del.rev { color: var(--remove); text-decoration: line-through; text-decoration-t
     transform: translateX(-105%); transition: transform 0.22s ease, visibility 0s 0.22s; visibility: hidden;
   }
   .outline-open .outline { transform: none; visibility: visible; transition: transform 0.22s ease; }
-  .display.fit-extend { margin-right: 0; }
+  .display.fit-extend, figure.sideways { margin-right: 0; }
 }
 @media (hover: none) {
   .katex .sym:hover { background: none; }

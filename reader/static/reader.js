@@ -8,7 +8,7 @@
   const el = reader.el;
   const root = document.documentElement;
 
-  reader.article = document.getElementById('doc');
+  reader.article = document.getElementById('article');
   if (!reader.article) return;
 
   const NARROW_CARDS = '(max-width: 1199.98px)';
@@ -422,5 +422,7 @@
     });
   }
 
-  init();
+  // Every script at the end of <body> has run by DOMContentLoaded, whatever their order.
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
 })();

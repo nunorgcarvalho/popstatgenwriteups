@@ -51,13 +51,13 @@ for (const theme of THEMES) {
     // The reading state: scrolled to a section, three cards pinned, one preview open.
     const sectionId = await page.evaluate((want) => {
       if (want && document.getElementById(want)) return want;
-      const tops = [...document.querySelectorAll('#doc > section[data-type="section"]')];
+      const tops = [...document.querySelectorAll('#article > section[data-type="section"]')];
       return (tops[2] || tops[1] || tops[0]).id;
     }, sectionArg);
     await page.evaluate(({ id }) => {
       const r = window.reader;
       const sec = document.getElementById(id);
-      const pick = (sel) => sec.querySelector(sel) || document.querySelector('#doc ' + sel);
+      const pick = (sel) => sec.querySelector(sel) || document.querySelector('#article ' + sel);
       const pins = [pick('[data-ref-type="equation"]'), pick('[data-ref-type="box"]'), pick('.katex .sym')].filter(Boolean);
       pins.reverse().forEach((t) => { const o = r.resolve(t); if (o) r.cards.pin(o); });
       r.setDrawer(false);
@@ -66,7 +66,7 @@ for (const theme of THEMES) {
     await page.waitForTimeout(1300); // let the pinned cards finish flashing
     const hover = await page.evaluate(() => {
       const bar = document.getElementById('topbar').getBoundingClientRect().bottom;
-      const cands = [...document.querySelectorAll('#doc a.ref[data-ref-type="equation"], #doc a.ref[data-ref-type="box"]')];
+      const cands = [...document.querySelectorAll('#article a.ref[data-ref-type="equation"], #article a.ref[data-ref-type="box"]')];
       const t = cands.find((n) => { const b = n.getBoundingClientRect(); return b.top > bar + 80 && b.bottom < innerHeight * 0.55 && b.width > 0; });
       if (!t) return null;
       const b = t.getBoundingClientRect();

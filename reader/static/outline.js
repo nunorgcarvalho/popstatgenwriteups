@@ -21,6 +21,8 @@
       const heading = section.querySelector(':scope > h2, :scope > h3, :scope > h4, :scope > h5, :scope > h6');
       if (!heading) return;
       const level = levelOf(heading);
+      // Unnumbered headings below the top level (\paragraph) stay out, as in a table of contents.
+      if (level > 2 && !section.hasAttribute('data-number')) return;
       while (lists.length > 1 && lists[lists.length - 1].level >= level) lists.pop();
       const parent = lists[lists.length - 1];
       const copy = reader.copy(heading);

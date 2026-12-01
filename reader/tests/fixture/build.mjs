@@ -123,7 +123,7 @@ const glossaryJs = 'reader.register("glossary", ' + JSON.stringify({
 
 // Write the site.
 fs.rmSync(out, { recursive: true, force: true });
-fs.mkdirSync(path.join(out, 'assets', 'katex'), { recursive: true });
+fs.mkdirSync(path.join(out, 'assets'), { recursive: true });
 fs.mkdirSync(path.join(out, 'data'), { recursive: true });
 fs.writeFileSync(path.join(out, 'index.html'), page);
 fs.writeFileSync(path.join(out, 'data', 'glossary.js'), glossaryJs);
@@ -132,7 +132,7 @@ for (const f of fs.readdirSync(staticDir)) {
   fs.copyFileSync(path.join(staticDir, f), path.join(out, 'assets', f));
 }
 const katexDist = path.join(path.dirname(require.resolve('katex/package.json')), 'dist');
-fs.copyFileSync(path.join(katexDist, 'katex.min.css'), path.join(out, 'assets', 'katex', 'katex.min.css'));
-fs.cpSync(path.join(katexDist, 'fonts'), path.join(out, 'assets', 'katex', 'fonts'), { recursive: true });
+fs.copyFileSync(path.join(katexDist, 'katex.min.css'), path.join(out, 'assets', 'katex.min.css'));
+fs.cpSync(path.join(katexDist, 'fonts'), path.join(out, 'assets', 'fonts'), { recursive: true });
 
 console.log(`fixture: ${count} formulas typeset, ${gl.entries.length} glossary entries -> ${out}`);
