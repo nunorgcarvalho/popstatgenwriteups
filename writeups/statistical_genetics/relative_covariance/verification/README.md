@@ -15,7 +15,7 @@ The `.tex` is input only. Nothing here edits it; anything found wrong in it is r
 | `symbols.yaml` | every symbol of the document, in its own LaTeX, bound to what psgs and pathMgr compute |
 | `assumptions.yaml` | one entry per assumption or approximation box (34), plus the 13 assumptions the text relies on without a box (`I1` to `I13`): scope, what each justifies, and its checks |
 | `claims.yaml` | one entry per checkable result, and the labeled displays that are definitions |
-| `scenarios.yaml` | the simulations (each with a `toy` and a `full` profile; `rm` also has 100 effect redraws per population), the figure pedigrees and designed inbred pedigrees, and the path models for pathMgr |
+| `scenarios.yaml` | the simulations (each with a `toy` and a `full` profile; `rm` also has 100 effect redraws and 5 founder-allele redraws per population), the figure pedigrees and designed inbred pedigrees, and the path models for pathMgr |
 | `Makefile` | the commands below |
 | `report/` | the generated report (`index.html`, `results.json`), committed with its provenance (D-0037) |
 

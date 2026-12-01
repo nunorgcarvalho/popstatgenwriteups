@@ -10,7 +10,8 @@
 # `replicates` applies to both profiles; the judge's standard error is the spread across
 # replicates (D-0015). A map gives a count per replicate level (design 5.8): `population` is the
 # ordinary replicates, `traits` the effect redraws on each population's fixed genomes
-# (`draws.traits`), used only by claims with `replicate_level: traits`.
+# (`draws.traits`) and `founders` the founder-allele redraws with transmissions held fixed
+# (`draws.founders`), each used only by claims with that `replicate_level`.
 #
 # Common to every simulation scenario (the document's base model):
 # - an unlinked genome (Independent-assortment) and founders drawn independently per site
@@ -43,8 +44,12 @@ rm:
     Serves sections 1 and 2 (design section 9: R1-R5, R8-R18, R21, R29-R47). The `traits` level
     is 100 effect redraws on each population's genomes, for the expectations and variances over
     effect sizes with the genotypes held fixed (R35, R36, R38 M sigma^2, R40 and its coefficient
-    of variation); every other claim uses the six populations only.
-  replicates: {population: 6, traits: 100}
+    of variation). The `founders` level is 5 redraws of the founder alleles with the pedigree and
+    transmissions held fixed (mating here does not depend on any trait), for the covariance given
+    the transmissions of eq:ibd-founder; each redraw simulates the population again, so the count
+    is kept small (that claim is a regression within each draw, averaged over the draws). Every
+    other claim uses the six populations only.
+  replicates: {population: 6, traits: 100, founders: 5}
   profiles:
     toy:
       schema: psgs.study/1
@@ -719,7 +724,8 @@ pm_g_transmit:
 # k_uv (u of the mother, v of the father; Theta_mp is their mean) are free, so the General
 # column of tab:ibd-one-gen and eq:founder-resid-var are checked in general and the other
 # columns as special cases. This is make_figures.py's ibd_one_generation() with its nodes named
-# xr_<origin>_<individual>, the form pathMgr resolves for a node of a text model.
+# xr_<origin>_<individual>, the form pathMgr resolves for a node of a text model. It has no
+# co-path (`mating: {copath: null}`): the parents' relatedness is the free k_uv, not a matching.
 pm_one_gen_alleles:
   kind: path_model
   description: >-
@@ -730,6 +736,7 @@ pm_one_gen_alleles:
     schema: pathmgr.path_model/1
     family: text
     individuals: {m: mom, p: dad, i: sib1, j: sib2}
+    mating: {copath: null}
     basis: [f_m, f_p, k_mm, k_mp, k_pm, k_pp]
     parameters: null
     text: |
