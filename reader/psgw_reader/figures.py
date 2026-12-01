@@ -227,37 +227,49 @@ def find_figures(tex_text: str, base_dir: Path | str) -> list[FigureSpec]:
 def specs_from_tree(tree: dict, base_dir: Path | str) -> list[FigureSpec]:
     """Figure specs from the converter's tree (``document.json``, design section 4.3).
 
-    Expected shape (each node has ``type`` and ``src: [start, end]``): a ``float`` node with
-    ``kind == "figure"``, ``label`` (or None), ``sideways`` (bool, optional), and ``body``, a list
-    of ``figure_body`` nodes. A ``figure_body`` carries either ``tikz`` (the picture's source) or
-    ``input`` (the ``\\input`` path, read relative to ``base_dir``), and optionally ``fit_width``.
-    Nodes are searched at any depth, in document order.
+    Expected shape, as the converter's ``Node.to_json()`` writes it: a ``float`` node with
+    ``kind == "figure"``, ``label`` (or None) and ``sideways`` (bool); anywhere below it (a
+    ``floatcard`` wrapper is transparent) ``figure_body`` nodes, each with ``source`` (``"inline"``
+    or ``"file"``), ``tikz`` (the picture's source, inline) or ``path`` (the ``\\input`` path, read
+    relative to ``base_dir``), and ``resize`` (True when wrapped in ``\\resizebox``). Every node
+    has ``src: [start, end]``. Floats are found at any depth, in document order.
     """
     base_dir = Path(base_dir)
     out: list[FigureSpec] = []
     unlabeled = 0
 
+    def bodies_of(node) -> list[dict]:
+        found: list[dict] = []
+        stack = list(reversed(node.get("children", [])))
+        while stack:
+            n = stack.pop()
+            if not isinstance(n, dict):
+                continue
+            if n.get("type") == "figure_body":
+                found.append(n)
+            elif n.get("type") != "float":
+                stack.extend(reversed(n.get("children", [])))
+        return found
+
     def walk(node):
         nonlocal unlabeled
         if isinstance(node, dict):
             if node.get("type") == "float" and node.get("kind") == "figure":
-                bodies = [b for b in node.get("body", []) if isinstance(b, dict) and b.get("type") == "figure_body"]
+                bodies = bodies_of(node)
                 key = node.get("label")
                 if key is None and bodies:
                     unlabeled += 1
                     key = f"fig:unlabeled-{unlabeled}"
                 for i, b in enumerate(bodies):
-                    if "tikz" in b:
-                        tikz, origin = b["tikz"], "inline"
-                    else:
-                        origin = b["input"]
+                    if b.get("source") == "file" or ("tikz" not in b and "path" in b):
+                        origin = b["path"]
                         tikz = _read_tikz_file(base_dir, origin)
+                    else:
+                        origin, tikz = "inline", b["tikz"]
                     src = tuple(b["src"]) if b.get("src") else None
-                    out.append(
-                        FigureSpec(key, i, len(bodies), tikz, origin, src, bool(b.get("fit_width")), bool(node.get("sideways")))
-                    )
+                    out.append(FigureSpec(key, i, len(bodies), tikz, origin, src, bool(b.get("resize")), bool(node.get("sideways"))))
                 return
-            for v in node.values():
+            for v in node.get("children", []):
                 walk(v)
         elif isinstance(node, list):
             for v in node:

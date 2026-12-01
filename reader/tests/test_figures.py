@@ -67,13 +67,16 @@ def test_prefix_ids_and_size():
 
 def test_specs_from_tree(writeup):
     tree = {
-        "type": "document",
+        "type": "document", "src": [0, 9],
         "children": [
-            {"type": "float", "kind": "figure", "label": "fig:one", "src": [0, 1], "body": [
-                {"type": "figure_body", "input": "figures/a.tikz", "src": [3, 9]}]},
-            {"type": "float", "kind": "table", "label": "tab:x", "body": []},
-            {"type": "float", "kind": "figure", "label": None, "sideways": True, "body": [
-                {"type": "figure_body", "tikz": "\\begin{tikzpicture}\\end{tikzpicture}", "fit_width": True}]},
+            {"type": "section", "children": [
+                {"type": "float", "kind": "figure", "label": "fig:one", "sideways": False, "src": [0, 1], "children": [
+                    {"type": "figure_body", "source": "file", "path": "figures/a.tikz", "src": [3, 9]}]},
+                {"type": "float", "kind": "table", "label": "tab:x", "children": []},
+                {"type": "float", "kind": "figure", "label": None, "sideways": True, "children": [
+                    {"type": "figure_body", "source": "inline", "resize": True,
+                     "tikz": "\\begin{tikzpicture}\\end{tikzpicture}"}]},
+            ]},
         ],
     }
     specs = F.specs_from_tree(tree, writeup.parent)
@@ -81,7 +84,7 @@ def test_specs_from_tree(writeup):
         ("fig:one", "figures/a.tikz", False, False),
         ("fig:unlabeled-1", "inline", True, True),
     ]
-    assert specs[0].src == (3, 9)
+    assert specs[0].src == (3, 9) and "synthblue" in specs[0].tikz
 
 
 needs_latex = pytest.mark.skipif(not have_latex, reason="pdflatex and pdftocairo are required")
