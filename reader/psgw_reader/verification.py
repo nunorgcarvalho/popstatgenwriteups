@@ -29,8 +29,8 @@ from __future__ import annotations
 import bisect
 import hashlib
 import json
-import os
 import re
+import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -729,10 +729,17 @@ def write_data(out: Path, st: Stage) -> dict[str, Any]:
         for f in items_dir.glob("*.js"):
             f.unlink()
     items_dir.mkdir(parents=True, exist_ok=True)
+    # The full report beside the bundle (one self-contained page) is copied into the site, so
+    # that its links work when the folder is served, moved or packed.
     report = st.path.parent / "index.html"
     report_href = None
+    copied = out / "report" / "index.html"
     if report.exists():
-        report_href = Path(os.path.relpath(report.resolve(), out.resolve())).as_posix()
+        copied.parent.mkdir(exist_ok=True)
+        shutil.copyfile(report, copied)
+        report_href = "report/index.html"
+    elif copied.exists():
+        copied.unlink()
     index = index_data(st, report_href)
     (data / "verification.js").write_text(_js("verification", index))
     seen: set[str] = set()
