@@ -13,9 +13,10 @@ The `.tex` is input only. Nothing here edits it; anything found wrong in it is r
 |---|---|
 | `document.yaml` | the `.tex` and the macros file it reads; the conventions (the user's rulings on how to read the document, as data); the tolerance policy; relation sets; notes the report prints |
 | `symbols.yaml` | every symbol of the document, in its own LaTeX, bound to what psgs and pathMgr compute |
-| `assumptions.yaml` | one entry per assumption or approximation box (34), plus the 13 assumptions the text relies on without a box (`I1` to `I13`): scope, what each justifies, and its checks |
+| `assumptions.yaml` | one entry per assumption or approximation box (40; a 41st sits in tracked-deleted text and has none), plus the assumptions the text relies on without a box (`I1`, `I3` to `I11`, `I13` to `I15`): scope, what each justifies, and its checks |
 | `claims.yaml` | one entry per checkable result, and the labeled displays that are definitions |
 | `scenarios.yaml` | the simulations (each with a `toy` and a `full` profile; `rm` also has 100 effect redraws and 5 founder-allele redraws per population), the figure pedigrees and designed inbred pedigrees, and the path models for pathMgr |
+| `sync.lock` | the `.tex` as the translation last accepted it (a digest per anchor and their order), written only by `check sync --accept`; `make sync` compares against it to report changed statements and reordered anchors |
 | `Makefile` | the commands below |
 | `report/` | the generated report (`index.html`, `results.json`), committed with its provenance (D-0037) |
 
@@ -42,21 +43,25 @@ to the translation. For report sizes, `check plan` writes the studies as a requi
 simmgr can run on Slurm, and `check judge` reads the exported records back (design section 4.1).
 
 `make sync` failing means the translation is stale. Its warnings are coverage: labeled displays
-that are not yet claims or definitions, and boxes with no entry.
+that are not yet claims or definitions, and boxes with no entry, and statements that changed since
+the lock. Once the translation is brought up to date with a new `.tex`, accept it with
+`python -m popstatgensim check sync . --tex ../relative_covariance.tex --accept` and commit
+`sync.lock` with the translation.
 
 ## Reading the results
 
 An assumption's status in a scenario combines a **structural** predicate (read from the
 simulation's specification: does the simulation guarantee it?) with **derived** checks (a
-measured statistic inside a tolerance band) and, for `Large-Ne`, a **sensitivity** sweep over the
-founder count. A claim is judged in each scenario and then given a diagnosis: `confirmed`,
+measured statistic inside a tolerance band) and, for `Large-Ne`, `Large-Me` and `Moderate-AM`, a
+**sensitivity** sweep (over the founder count, the number of sites, the assortment strength). A claim is judged in each scenario and then given a diagnosis: `confirmed`,
 `holds_despite` (it held although an assumption it rests on did not), `explained` (it failed
 where an assumption failed), or `discrepancy` (it failed although every assumption held: the
 one outcome that says something is wrong).
 
 Some violations are intended and declared with `expect`: the linked-genome scenario `rm_linked`
-breaks `Independent-assortment`, and assortative mating breaks `Random-mating` and, for mates,
-`GE-indep-across`, `GE-joint-indep-across` and `Env-indep`.
+breaks `Independent-assortment`, and assortative mating breaks `Random-mating` and, for mates
+(and for parent-offspring pairs, the first two), `GE-indep-across`, `GE-joint-indep-across` and
+`Env-indep`.
 
 One scenario exists for a test rather than for the document's setting: `screening_rm_uk`, a genome
 of only 50 unlinked sites, on which realized kinship and genotypic similarity spread around their
@@ -74,8 +79,19 @@ mating" are revoked with `Random-mating`, provisionally (D-0034); random pairing
 males is random mating (D-0035); `g` is the value of the own genotype, dominance and gene-by-gene
 interaction included, and `e = y - g` (D-0038).
 
+The readings of the 4bfcd8a revision that the user has not ruled on yet (inventory V16 to V23) are
+written in as the inventory's defaults and marked `provisional` (assumption entries) or
+"Provisional" in the notes (claims): the document's `t = 0` is psgs's founder generation (V16);
+"this section" is all of Section 3 (V17); the revocations of the GE-independence boxes are
+anchored at the sentences that state the covariances (V18); Compounding and Equilibrium are
+unrevised (V19); `=` after an approximation is judged as `≈` (V20); `M_e >> 1` and moderate
+assortment are sweeps (V21); equilibrium from `t = 12` (V22); and the first column of
+`tab:am-recursion` (V23).
+
 ## What is not checked yet
 
-Entries marked `status: todo` (with a `reason`) need a quantity psgs does not have yet; their
-anchors still count for coverage and scope. Active entries whose checks cover only part of the
+Entries marked `status: todo` (with a `reason`) need a quantity psgs does not have yet (most
+often the equilibrium window, for `sec:am-equilibrium`) or are statements about pairs of sites,
+which are checked through their effect-weighted sums instead; their anchors still count for
+coverage and scope. Active entries whose checks cover only part of the
 statement say what is missing in their `note`. `make compile` prints the coverage counts.
