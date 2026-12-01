@@ -177,6 +177,7 @@ symbols:
     id: p
     indices: {k: site}
     psgs: p
+    pathmgr: {symbol: p_k}
     kind: 'site parameter'
     ref: [S18]
     note: >-
@@ -191,6 +192,7 @@ symbols:
     id: q
     indices: {k: site}
     psgs: q
+    pathmgr: {symbol: q_k}
     kind: 'site parameter'
     ref: [S19]
 
@@ -445,6 +447,7 @@ symbols:
     id: x_perp_allele
     indices: {u: origin, i: individual, k: site}
     psgs: 'x_perp_{u}'
+    pathmgr: {node: x_perp_allele}
     kind: 'allele value'
     ref: [S55]
 
@@ -452,6 +455,7 @@ symbols:
     id: x_perp_allele
     indices: {u: origin, t: generation, i: individual, k: site}
     psgs: 'x_perp_{u}'
+    pathmgr: {node: x_perp_allele}
     kind: 'allele value, generation-labeled'
     ref: [S115]
     note: >-
@@ -463,6 +467,7 @@ symbols:
     id: x_perp
     indices: {i: individual, k: site}
     psgs: x_perp
+    pathmgr: {node: x_perp}
     kind: 'genotype value'
     ref: [S56]
 
@@ -470,6 +475,7 @@ symbols:
     id: x_perp
     indices: {t: generation, i: individual, k: site}
     psgs: x_perp
+    pathmgr: {node: x_perp}
     kind: 'genotype value, generation-labeled'
     ref: [S115]
     note: 'As x^{\perp(u)\,(t)}_{ik}: the (t+1) label is the generation of the offspring.'
@@ -1073,6 +1079,7 @@ symbols:
     id: D_nongametic_diag
     indices: {t: generation, k: site}
     psgs: D_nongametic
+    pathmgr: {symbol: D_nongametic_k_k, generation: t}
     kind: 'site generation parameter (Hardy-Weinberg disequilibrium)'
     ref: [S110, S112]
     note: 'The diagonal Cov[x^(m)_k, x^(p)_k]; matched before D^{(t)}_{k/l} when both indices are k.'
@@ -1081,6 +1088,7 @@ symbols:
     id: D_nongametic
     indices: {t: generation, k: site, l: site}
     psgs: 'D_matrix(; kind=nongametic)'
+    pathmgr: {symbol: D_nongametic_k_l, generation: t}
     kind: 'site-pair generation parameter'
     ref: [S110]
     note: >-
@@ -1101,6 +1109,7 @@ symbols:
     id: D_gametic
     indices: {t: generation, k: site, l: site}
     psgs: 'D_matrix(; kind=gametic)'
+    pathmgr: {symbol: D_gametic_k_l, generation: t}
     kind: 'site-pair generation parameter'
     ref: [S111]
     note: 'As D_nongametic; the reduced sum sum_l beta_l D_kl is D_gametic_beta.'

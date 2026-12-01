@@ -1039,8 +1039,8 @@ claims:
     note: >-
       At 4bfcd8a Result 1 is at the allele level; the old genotype form is the sum over u, v (4
       times this). "Non-zero for every pair of variants" follows when rho_y != 0. The symbolic
-      method is not listed while the entry is todo: pm_mates_t0_alleles is pathMgr's standardized
-      allele motif, on which an allele claim is not_applicable (design 7, scale of alleles).
+      method is not listed while the entry is todo (pm_mates_t0_alleles, now on the document's
+      allele scale, would carry it once the entry is active).
 
   # R52/leg (R52's first statement): the mates' allele-phenotype covariance at t = 0.
   - id: R52/leg
@@ -1050,8 +1050,8 @@ claims:
     for: {'(m, p)': mates, u: origins, k: sites}
     aggregate: regression
     on: {generation: 0}
-    scenarios: [am_from_rm]
-    methods: [simulation]
+    scenarios: [am_from_rm, pm_mates_t0_alleles]
+    methods: [simulation, symbolic]
     rests_on: [Founder-equilibrium, GE-joint-indep-within, I15]
     note: >-
       Over sites, regressed on p_k q_k beta_k (slope 1), among the mothers of the t = 0 mate pairs

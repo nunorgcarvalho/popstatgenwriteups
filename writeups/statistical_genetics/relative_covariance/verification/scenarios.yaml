@@ -669,7 +669,7 @@ pm_mates_t0_alleles:
   description: >-
     The same mates at the level of alleles (fig:am-pair), two variants: the x cells of
     tab:am-pair-within and tab:am-pair-between, Result 1 (R52) and the sum over variant pairs
-    (R54). pathMgr's motif has standardized alleles (variance 1/2), so 2 p_k q_k is 1 in it.
+    (R54). The motif is on the document's scale (centered alleles of variance p_k q_k).
   spec:
     schema: pathmgr.path_model/1
     family: allele_motif
@@ -751,6 +751,10 @@ pm_one_gen_alleles:
     basis: [f_m, f_p, k_mm, k_mp, k_pm, k_pp]
     parameters: null
     index_sets: {origin: [m, p], site: [1]}
+    # Founder alleles have variance 1 here, so a variance of alleles is not the document's p_k q_k:
+    # declared standardized, a claim taking such a variance is not_applicable, and correlations
+    # (every claim on this model: tab:ibd-one-gen, eq:allele-kinship) are read as usual.
+    alleles: standardized
     nodes: {x_allele: 'xr_{origin}_{individual}'}
     text: |
       latent: xr_m_mom, xr_p_mom, xr_m_dad, xr_p_dad, xr_m_sib1, xr_p_sib1, xr_m_sib2, xr_p_sib2
