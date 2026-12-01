@@ -1,0 +1,8 @@
+{
+  "name": "psgw-reader",
+  "private": true,
+  "description": "Build-time dependencies of the psgw web reader",
+  "dependencies": {
+    "katex": "0.16.25"
+  }
+}

@@ -1,0 +1,66 @@
+/* The converter's minimal stylesheet: used only when reader/static/reader.css (the interface,
+   task T3) is absent, so that a converter-only build is readable. Colors follow config.sty. */
+:root {
+  --ink: #1d1d1f; --paper: #ffffff; --muted: #666;
+  --rule: #c4c4ce;
+  --assumption-frame: rgb(40, 90, 150); --assumption-back: rgb(238, 243, 249);
+  --approximation-frame: rgb(160, 95, 20); --approximation-back: rgb(252, 246, 235);
+  --todo: blue; --question: orange; --toself: rgb(110, 85, 145);
+  --add: rgb(20, 110, 75); --remove: rgb(176, 58, 46); --adds: rgb(20, 110, 75);
+  --link: #1a4fb3;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #e6e6e6; --paper: #17181a; --muted: #aaa; --rule: #555;
+    --assumption-back: #1d2733; --approximation-back: #2e261a;
+    --assumption-frame: #7fa8d8; --approximation-frame: #d9a35c;
+    --todo: #7fa0ff; --question: #f0a040; --toself: #b9a2dc;
+    --add: #5cc19a; --remove: #e0786d; --adds: #5cc19a; --link: #8fb3ff;
+  }
+}
+body { margin: 0; background: var(--paper); color: var(--ink);
+       font-family: "Latin Modern Roman", KaTeX_Main, "Times New Roman", serif;
+       font-size: 18px; line-height: 1.45; }
+.article { max-width: 42em; margin: 0 auto; padding: 2em 1em 6em; }
+.article p { margin: 0.75em 0 0; }
+.article p.cont { margin-top: 0; }
+a.ref { color: var(--link); text-decoration: none; }
+.doc-head { text-align: center; margin: 1em 0 2em; }
+.doc-title { font-weight: normal; font-size: 1.8em; margin: 0; }
+section h2, section h3, section h4 { font-weight: bold; margin: 1.6em 0 0.4em; }
+section h2 { font-size: 1.35em; } section h3 { font-size: 1.15em; } section h4 { font-size: 1em; }
+section h5 { display: inline; font-size: 1em; margin: 0 0.6em 0 0; }
+section h5 + p { display: inline; }
+.secnum { margin-right: 0.6em; }
+.secnum[data-prefix]::before { content: attr(data-prefix) " "; }
+.appendix > h2 .secnum::after { content: ":"; }
+.display { position: relative; margin: 0.6em 0; overflow-x: auto; overflow-y: hidden; }
+.subequations { margin: 0; }
+.box { margin: 0.9em 0; padding: 0.5em 0.9em; border-left: 3px solid; }
+.box.assumption { background: var(--assumption-back); border-color: var(--assumption-frame); }
+.box.approximation { background: var(--approximation-back); border-color: var(--approximation-frame); }
+.box-id { font-weight: bold; }
+.box.assumption .box-id { color: var(--assumption-frame); }
+.box.approximation .box-id { color: var(--approximation-frame); }
+.box-name { font-weight: bold; }
+.box-related, .box-justification, .box-bundles { font-size: 0.9em; margin-top: 0.4em; }
+.box-related > p:first-of-type, .box-justification > p:first-of-type,
+.box-bundles > p:first-of-type { display: inline; }
+.box-note-label { font-style: italic; }
+.box.approximation .box-justification .box-note-label { color: var(--approximation-frame); }
+figure.float { margin: 1.2em 0; text-align: center; }
+figure.floatcard { border: 1px solid var(--rule); padding: 9px; }
+figcaption { font-size: 0.9em; text-align: left; margin-top: 0.5em; }
+.makebox.pos-l { text-align: left; } .makebox.pos-r { text-align: right; }
+.caption-label { font-weight: bold; }
+.figure-body.pending { min-height: 3em; border: 1px dashed var(--rule); }
+.note.todo { color: var(--todo); }
+.note.question { color: var(--question); }
+.note.toself { color: var(--toself); font-style: italic; }
+ins.rev, .rev-add { color: var(--add); text-decoration: none; }
+del.rev, .rev-del { color: var(--remove); text-decoration: line-through; }
+div.rev { border-left: 2px solid; padding-left: 8px; }
+div.rev.rev-add { border-color: var(--add); } div.rev.rev-del { border-color: var(--remove); }
+.adds { color: var(--adds); }
+.size-footnotesize { font-size: 0.83em; } .size-small { font-size: 0.9em; }
+ol.bibliography { font-size: 0.9em; }

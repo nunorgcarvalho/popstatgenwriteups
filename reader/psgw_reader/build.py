@@ -1,0 +1,346 @@
+"""The build pipeline (design section 3): LaTeX, conversion, fidelity checks F1 to F5, math,
+and emission of the site. ``check`` runs everything except writing the site.
+"""
+
+from __future__ import annotations
+
+import collections
+import datetime
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from . import latex, mathrender
+from .tex.ir import Node
+from .tex.parser import ConverterBug, Parser, State, TexError, coverage, finalize_sources
+from .tex.resolve import Resolver, resolve_tree
+
+READER_DIR = Path(__file__).resolve().parent.parent
+REPO_DIR = READER_DIR.parent
+DEFAULT_DOC = REPO_DIR / "writeups" / "statistical_genetics" / "relative_covariance" / \
+    "relative_covariance.tex"
+TEMPLATES = Path(__file__).resolve().parent / "templates"
+STATIC = READER_DIR / "static"
+KATEX_DIST = READER_DIR / "node_modules" / "katex" / "dist"
+
+# The order in which the interface's classic scripts are included (task T3 owns the list; the
+# scripts share one namespace object, so order matters). Scripts present in static/ but not
+# listed here are added after these, alphabetically.
+SCRIPT_ORDER = ["strings.js", "state.js", "reader.js", "outline.js", "popover.js", "cards.js",
+                "glossary.js", "verify.js"]
+
+CHECK_NAMES = {
+    "F1": "coverage: every source character in one node, or a comment, \\toagent or preamble",
+    "F2": "strictness: no unknown command or environment",
+    "F3": "numbering: every label's number equals the .aux",
+    "F4": "references: every \\ref, \\eqref, \\cite, \\assumptionid resolves",
+    "F5": "math: every formula typesets in KaTeX with errors thrown",
+}
+
+
+def default_out(doc: Path) -> Path:
+    user = latex.env_user()
+    scratch = Path("/n/scratch/users") / user[0] / user
+    base = scratch if scratch.is_dir() else READER_DIR / "_build"
+    return base / "psgw_reader" / doc.stem
+
+
+@dataclass
+class Result:
+    checks: dict[str, dict[str, Any]] = field(default_factory=dict)
+    warnings: list[str] = field(default_factory=list)
+    report: dict[str, Any] = field(default_factory=dict)
+
+    def set(self, cid: str, ok: bool | None, detail: Any = None, **extra: Any) -> None:
+        self.checks[cid] = {"check": CHECK_NAMES.get(cid, cid),
+                            "status": "pass" if ok else ("not run" if ok is None else "fail"),
+                            "detail": detail, **extra}
+
+    @property
+    def ok(self) -> bool:
+        return all(c["status"] == "pass" for k, c in self.checks.items() if k in CHECK_NAMES)
+
+
+@dataclass
+class Conversion:
+    src: str
+    parser: Parser
+    root: Node
+
+
+def convert(doc: Path) -> Conversion:
+    """Stage 2 alone: the tree with source ranges (raises TexError on an unknown construct)."""
+    src = doc.read_text()
+    ps = Parser(src, State(path=doc.name))
+    root = ps.parse_document()
+    finalize_sources(ps, root)
+    return Conversion(src, ps, root)
+
+
+def compare_numbers(labels: dict[str, dict[str, Any]], aux_labels: dict[str, str]) -> list[str]:
+    """F3: every label of the tree against the .aux, and every document label of the .aux
+    against the tree (hyperref's own bookkeeping labels are not the document's)."""
+    out = []
+    for name, lab in labels.items():
+        want = aux_labels.get(name)
+        if want is None:
+            out.append(f"{name}: not in the .aux")
+        elif (lab["number"] or "") != want:
+            out.append(f"{name}: converter {lab['number']!r}, LaTeX {want!r}")
+    for name in aux_labels:
+        if name not in labels and not name.endswith("@cref") and name not in ("LastPage",):
+            out.append(f"{name}: in the .aux but not found by the converter")
+    return out
+
+
+def code_digest() -> str:
+    h = hashlib.sha256()
+    for p in sorted((READER_DIR / "psgw_reader").rglob("*.py")) + [READER_DIR / "js" /
+                                                                    "render_math.mjs"]:
+        h.update(p.read_bytes())
+    return h.hexdigest()[:16]
+
+
+def run(doc: Path, out: Path, write_site: bool, fresh: bool = False,
+        node_bin: str = "node") -> tuple[int, Result]:
+    """Run the pipeline. Exit code 0 when F1 to F5 pass (and, for a build, the site is
+    written), 1 when a check fails, 2 when a tool is missing or fails."""
+    res = Result()
+    doc = doc.resolve()
+    src = doc.read_text()
+    inputs = latex.find_inputs(doc, src)
+    cache = out / ".cache"
+    cache.mkdir(parents=True, exist_ok=True)
+
+    # Stage 1: LaTeX.
+    try:
+        run1 = latex.run_latex(inputs, cache, fresh=fresh)
+    except (latex.LatexError, FileNotFoundError) as e:
+        res.warnings.append(f"stage 1 (LaTeX) failed: {e}")
+        return 2, res
+    aux = latex.read_aux(run1.aux)
+    res.report["latex"] = {"dir": str(run1.dir), "cached": run1.cached,
+                           "labels": len(aux["labels"]), "citations": len(aux["cites"])}
+
+    # Stage 2: conversion (F2 on the way).
+    try:
+        conv = convert(doc)
+    except TexError as e:
+        res.set("F2" if e.check == "F2" else e.check, False, str(e))
+        for cid in CHECK_NAMES:
+            res.checks.setdefault(cid, {"check": CHECK_NAMES[cid], "status": "not run",
+                                        "detail": "conversion stopped"})
+        return 1, res
+    except ConverterBug as e:
+        res.warnings.append(f"converter bug: {e}")
+        return 2, res
+    res.set("F2", True, "no unknown construct")
+    st = conv.parser.st
+
+    # F1.
+    cov = coverage(conv.parser, conv.root)
+    summary = {k: {"ranges": v["count"], "chars": v["chars"]}
+               for k, v in sorted(cov["not_rendered"].items())}
+    res.set("F1", cov["ok"],
+            {"unclaimed": cov["unclaimed"], "orphaned": cov["orphaned"]} if not cov["ok"]
+            else f"{cov['chars_total']} characters; not rendered, by category: "
+                 + ", ".join(f"{k} {v['ranges']} ranges / {v['chars']} chars"
+                             for k, v in summary.items()),
+            not_rendered=summary)
+    res.report["not_rendered"] = cov["not_rendered"]
+
+    # F3.
+    diffs = compare_numbers(st.labels, aux["labels"])
+    res.set("F3", not diffs, diffs or f"{len(st.labels)} labels agree with the .aux"
+            + (" (fresh LaTeX run)" if not run1.cached else " (cached LaTeX run)"))
+
+    # F4.
+    resolver = Resolver(st.labels, st.boxes, aux["cites"])
+    resolve_tree(conv.root, conv.src, resolver)
+    n_refs = sum(1 for n in conv.root.walk() if n.type in ("ref", "cite")) + \
+        sum(len(n.get("refs", [])) for n in conv.root.walk() if n.type in ("math", "display"))
+    res.set("F4", not resolver.failures, resolver.failures or f"{n_refs} references resolve")
+
+    # F5 (stage 6).
+    sty = sorted(inputs.tex_dir.glob("*.sty")) if inputs.tex_dir else []
+    macros = mathrender.collect_macros(sty, src)
+    try:
+        math = mathrender.typeset(st.displays, st.inline_math, macros, node_bin=node_bin,
+                                  workdir=cache)
+    except (mathrender.MathToolError, FileNotFoundError) as e:
+        res.set("F5", None, f"KaTeX could not run: {e}")
+        res.warnings.append(str(e))
+        return 2, res
+    res.set("F5", not math.errors, math.errors or
+            f"{math.count} formulas typeset ({len(st.displays)} displays, "
+            f"{len(st.inline_math)} inline) by KaTeX {math.katex_version}")
+    res.report["katex"] = math.katex_version
+
+    # Counts and the two align blocks with a number per row (design 4.5).
+    res.report["counts"] = dict(collections.Counter(n.type for n in conv.root.walk()))
+    res.report["multiline_displays"] = [
+        {"line": d.get("_line"), "env": d["env"],
+         "rows": [{"number": r["number"], "labels": r["labels"]} for r in d["rows"]
+                  if r["number"]]}
+        for d in st.displays if d.get("multiline")]
+
+    if not write_site:
+        return (0 if res.ok else 1), res
+    if not res.ok:
+        res.warnings.append("site not written: a fidelity check failed")
+        return 1, res
+
+    # Stage 3 (figures) and the reference list: the figure and citation stage (task T2).
+    figs, entries = stage_figures_and_bib(doc, src, conv, run1, out, cache, res)
+
+    # Stage 7: emit.
+    from .emit import Emitter
+    em = Emitter(math.html, aux["cites"], figs, entries)
+    article = em.blocks(conv.root.children)
+    res.warnings.extend(em.warnings)
+    write_site_files(out, conv, article, st.title or doc.stem)
+    res.report["inputs"] = {str(p.relative_to(REPO_DIR)) if p.is_relative_to(REPO_DIR) else str(p):
+                            latex.file_digest(p) for p in inputs.all_files}
+    res.report["glossary"] = "not loaded: the glossary layer (task T5) is not part of this build"
+    res.report["verification"] = "not loaded: the verification layer (task T6) is not part " \
+                                 "of this build"
+    write_build_json(out, doc, res)
+    return 0, res
+
+
+def stage_figures_and_bib(doc: Path, src: str, conv: Conversion, run1: latex.LatexRun,
+                          out: Path, cache: Path, res: Result):
+    """Every TikZ picture compiled to SVG (cached by content) and the .bbl's reference list.
+    A picture that fails is a warning and stays a placeholder in the page."""
+    from . import bib, figures
+    figs: dict[tuple[int, int], Any] = {}
+    try:
+        specs = figures.specs_from_tree(conv.root.to_json(), doc.parent)
+        stage = figures.FigureStage(figures.Preamble.from_document(doc, src), cache)
+        results = stage.render_all(specs, out)
+        for r in results:
+            if r.spec.src is not None:
+                figs[tuple(r.spec.src)] = r
+        res.report["figures"] = figures.stage_report(results)
+    except figures.FigureError as e:
+        res.warnings.append(f"figure stage: {e}")
+    entries = None
+    if run1.bbl is not None:
+        try:
+            entries = bib.read_bbl(run1.bbl)
+            problems = bib.check_against_aux(entries, run1.aux.read_text())
+            res.warnings.extend(f"bibliography: {p}" for p in problems)
+            res.report["bibliography"] = {"entries": len(entries)}
+        except bib.BibError as e:
+            res.warnings.append(f"bibliography: {e}")
+    return figs, entries
+
+
+def write_site_files(out: Path, conv: Conversion, article: str, title: str) -> None:
+    import jinja2
+
+    assets = out / "assets"
+    if assets.exists():
+        shutil.rmtree(assets)
+    # figures/ is written by the figure stage before this.
+    assets.mkdir(parents=True)
+    shutil.copy(KATEX_DIST / "katex.min.css", assets / "katex.min.css")
+    shutil.copytree(KATEX_DIST / "fonts", assets / "fonts")
+    scripts: list[str] = []
+    if (STATIC / "reader.css").exists():
+        for p in STATIC.iterdir():
+            if p.is_file():
+                shutil.copy(p, assets / p.name)
+        present = {p.name for p in STATIC.glob("*.js")}
+        scripts = [s for s in SCRIPT_ORDER if s in present] + \
+            sorted(present - set(SCRIPT_ORDER))
+    else:
+        from .tables import TABLE_CSS
+        css = (TEMPLATES / "minimal.css").read_text() + "\n" + TABLE_CSS
+        (assets / "reader.css").write_text(css)
+    env = jinja2.Environment(loader=jinja2.FileSystemLoader(str(TEMPLATES)),
+                             autoescape=False, keep_trailing_newline=True)
+    page = env.get_template("page.html.j2").render(title=title, article=article,
+                                                   scripts=scripts)
+    (out / "index.html").write_text(page)
+    (out / "document.json").write_text(json.dumps(conv.root.to_json()))
+
+
+def write_build_json(out: Path, doc: Path, res: Result) -> None:
+    data = {
+        "built": datetime.datetime.now().isoformat(timespec="seconds"),
+        "document": str(doc),
+        "reader_code": code_digest(),
+        "checks": res.checks,
+        "warnings": res.warnings,
+        **res.report,
+    }
+    (out / "build.json").write_text(json.dumps(data, indent=1))
+
+
+# -- doctor -----------------------------------------------------------------------------------
+
+def doctor() -> tuple[int, list[tuple[str, str, str]]]:
+    rows: list[tuple[str, str, str]] = []
+
+    def which(name: str) -> str:
+        return shutil.which(name) or ""
+
+    def version(cmd: list[str]) -> str:
+        try:
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
+            return (r.stdout or r.stderr).strip().splitlines()[0]
+        except (OSError, subprocess.SubprocessError, IndexError):
+            return ""
+
+    for tool in ("pdflatex", "bibtex", "pdftocairo", "gs", "node", "npm"):
+        p = which(tool)
+        rows.append((tool, "present" if p else "absent", p))
+    try:
+        r = subprocess.run(["kpsewhich", "standalone.cls"], capture_output=True, text=True,
+                           timeout=30)
+        sc = r.stdout.strip()
+    except OSError:
+        sc = ""
+    rows.append(("standalone.cls", "present" if sc else "absent", sc))
+    kpkg = READER_DIR / "node_modules" / "katex" / "package.json"
+    want = json.loads((READER_DIR / "package.json").read_text())["dependencies"]["katex"]
+    have = json.loads(kpkg.read_text())["version"] if kpkg.exists() else ""
+    rows.append(("katex (npm)", "present" if have == want else
+                 ("absent" if not have else f"version {have}, pinned {want}"),
+                 f"{have} (run `npm ci` in reader/ if absent)" if have else "run `npm ci` in reader/"))
+    if which("node") and have:
+        r = subprocess.run(["node", "-e", "import('katex').then(k=>console.log(k.default.version))"],
+                           capture_output=True, text=True, cwd=READER_DIR)
+        ok = r.returncode == 0 and r.stdout.strip() == have
+        rows.append(("node runs katex", "yes" if ok else "no", r.stdout.strip() or r.stderr[-200:]))
+    pw = Path.home() / ".cache" / "ms-playwright"
+    chromium = sorted(pw.glob("chromium-*")) if pw.is_dir() else []
+    rows.append(("chromium (playwright)", "present" if chromium else "absent",
+                 str(chromium[-1]) if chromium else ""))
+    for mod in ("yaml", "jinja2"):
+        try:
+            __import__(mod)
+            rows.append((f"python: {mod}", "present", ""))
+        except ImportError:
+            rows.append((f"python: {mod}", "absent", ""))
+    have_map = {r[0]: r[1] in ("present", "yes") for r in rows}
+    stages = [
+        ("1 latex", have_map["pdflatex"] and have_map["bibtex"]),
+        ("2 convert", True),
+        ("3 figures", have_map["pdflatex"] and have_map["pdftocairo"]
+         and have_map["standalone.cls"]),
+        ("6 math (build time)", have_map.get("node runs katex", False)),
+        ("7 emit", have_map["python: jinja2"]),
+        ("shots (playwright)", have_map["chromium (playwright)"] and have_map["node"]),
+    ]
+    for name, ok in stages:
+        rows.append((f"stage {name}", "can run" if ok else "cannot run", ""))
+    essential = have_map["pdflatex"] and have_map["bibtex"] and have_map.get("node runs katex",
+                                                                             False)
+    return (0 if essential else 1), rows
