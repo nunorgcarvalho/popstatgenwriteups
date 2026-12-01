@@ -468,18 +468,18 @@ claims:
   - id: 'tab:ibd-one-gen/maternal'
     label: 'tab:ibd-one-gen'
     lhs: '\widehat\Theta^{(mm)}_{ij}'
-    rhs: {expr: '(1 + f_hat[mother]) / 2'}
+    rhs: '\tfrac12(1+\widehat{f}_m)'
     for: {'(i, j)': full_siblings}
+    individuals: {m: 'm(i)'}
     scenarios: [rm, designed_inbred_sibs, pm_one_gen_alleles]
     methods: [self, pedigree, symbolic]
     rests_on: [Independent-assortment, Outbred-founders]
     note: >-
-      Row "siblings' maternal alleles". The right side, (1/2)(1 + f_m) with m the siblings'
-      mother, uses the escape hatch (a table cell): declaring m as the relative m(i) through
-      `individuals`, as tab:ibd-one-gen does, clashes with the left side's m, the origin of the
-      alleles, and the compiler refuses one letter in both roles. The
-      rows on the mother's own alleles and the child's two alleles restate eq:inbreeding-hat;
-      the row on a random maternal allele has no symbol of its own.
+      Row "siblings' maternal alleles", in the document's LaTeX: m in the origin slots is the
+      maternal origin and m in the individual slot of \widehat{f}_m is the siblings' mother,
+      declared through `individuals` (a letter's meaning is fixed by the slot it fills, design
+      5.8). The rows on the mother's own alleles and the child's two alleles restate
+      eq:inbreeding-hat; the row on a random maternal allele has no symbol of its own.
 
   # R21: probability that a possible transmission chain is realized.
   - id: R21
@@ -1636,8 +1636,9 @@ claims:
       rho_g^(0)/2) - rho_y p_k q_k beta_k^3 / (2 V_Y^(0)) instead of eq:gamma-gen1. From t = 1 on it
       is exact (inventory 6.3.5, verified on the exact recursion). j is a site here (clash 11):
       the right side is written in the plain-expression form over symbol ids (p[k=j], gamma[t=t-1])
-      because the compiler does not yet accept j in a site slot (slot-typed letters, popstatgensim
-      task 032925); the LaTeX form can replace it once that lands.
+      because the compiler does not accept j in a site slot: the sync reports p_j as an unknown
+      symbol, also after the slot-typed letters of popstatgensim task 032925 (which cover origin
+      and individual letters). The LaTeX form can replace it once the compiler accepts it.
 
   # R83: the qualitative description of the recursion.
   - id: R83

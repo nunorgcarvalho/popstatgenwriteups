@@ -676,27 +676,39 @@ symbols:
     id: Theta_uv_hat
     indices: {u: origin, v: origin, i: individual, j: individual}
     psgs: 'Theta_hat_{u}{v}'
+    pathmgr: {define: {expr: 'corr(x_founder[u=u, i=i, k=1], x_founder[u=v, i=j, k=1])'}}
     kind: 'pair, pedigree (per allele side)'
     ref: [S79]
-    note: 'Theta_hat_mm, _mp, _pm, _pp; \widehat\Theta^{(mp)}_{ii} and \widehat\Theta^{(mp)}_{u(i)u(i)} use pairs=self.'
+    note: >-
+      Theta_hat_mm, _mp, _pm, _pp; \widehat\Theta^{(mp)}_{ii} and \widehat\Theta^{(mp)}_{u(i)u(i)} use
+      pairs=self. pathMgr has no IBD object, so for it alone the expected IBD state is defined as
+      the correlation of the two founder alleles (eq:allele-kinship, last line: conditioning on the
+      pedigree is the path model itself); k = 1 is any site, the founder-allele model having one.
 
   - tex: '\widehat\Theta_{ij}'
     id: Theta_hat
     indices: {i: individual, j: individual}
     psgs: Theta_hat
+    pathmgr: {define: {expr: '(corr(x_founder[u=m, i=i, k=1], x_founder[u=m, i=j, k=1]) + corr(x_founder[u=m, i=i, k=1], x_founder[u=p, i=j, k=1]) + corr(x_founder[u=p, i=i, k=1], x_founder[u=m, i=j, k=1]) + corr(x_founder[u=p, i=i, k=1], x_founder[u=p, i=j, k=1])) / 4'}}
     kind: 'pair, pedigree'
     ref: [S80]
     note: >-
       Pedigree kinship relative to the founders (t_B = 0). Clash 9: here the hat means "expected
       given the pedigree" (also \widehat{f}, \widehat\pi). \widehat{\Theta} is the same template.
+      pathMgr: the average of the four expected IBD states (eq:kinship-hat), each the correlation
+      of two founder alleles as for Theta_uv_hat, written out rather than through that symbol.
 
   - tex: '\widehat{f}_{i}'
     id: f_hat
     indices: {i: individual}
     psgs: f_hat
+    pathmgr: {define: {expr: 'corr(x_founder[u=m, i=i, k=1], x_founder[u=p, i=i, k=1])'}}
     kind: 'individual, pedigree'
     ref: [S80]
-    note: '\widehat{f}_m, \widehat{f}_p (a pair''s mother and father) and \widehat{f}_{u(i)} are this symbol.'
+    note: >-
+      \widehat{f}_m, \widehat{f}_p (a pair's mother and father) and \widehat{f}_{u(i)} are this
+      symbol. pathMgr: the expected inbreeding coefficient as the kinship of the two alleles of one
+      person (eq:inbreeding-hat), the correlation of its two founder alleles.
 
   # S81 "random allele" and S82 "focal allele": terms.
 
