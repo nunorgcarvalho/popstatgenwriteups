@@ -74,6 +74,7 @@ class Cell:
     src: tuple[int, int]  # character range of ``tex`` in the source
     span: int = 1
     column: Column | None = None  # for a multicolumn: its own one-column spec; else the column's
+    node: object = None  # when built from the converter's tree: the cell node, handed to render_cell
 
 
 @dataclasses.dataclass(frozen=True)
@@ -517,16 +518,18 @@ def _cell_classes(col: Column, is_last_col: bool) -> list[str]:
     return cls
 
 
-def _default_render(tex: str, src: tuple[int, int]) -> str:
-    return html.escape(tex, quote=False)
+def _default_render(content: object, src: tuple[int, int]) -> str:
+    return html.escape(content if isinstance(content, str) else repr(content), quote=False)
 
 
-def table_html(table: Table, render_cell: Callable[[str, tuple[int, int]], str] = _default_render) -> str:
+def table_html(table: Table, render_cell: Callable[[object, tuple[int, int]], str] = _default_render) -> str:
     """The ``<table>`` element for a parsed table.
 
-    ``render_cell(tex, src)`` returns the cell's inner HTML; the converter passes its inline
-    renderer, so a cell's math and macros are typeset exactly as in prose. The default escapes
-    the TeX, for tests and for tools that only need the structure.
+    ``render_cell(content, src)`` returns the cell's inner HTML; the converter passes its inline
+    renderer, so a cell's math and macros are typeset exactly as in prose. ``content`` is the
+    cell's TeX (a string) for a table parsed here, or the cell node for a table built from the
+    converter's tree by :func:`table_from_node`. The default escapes the TeX, for tests and for
+    tools that only need the structure.
     """
     classes = ["rc-table"] + ([f"rc-size-{table.size}"] if table.size else [])
     style = []
@@ -562,7 +565,7 @@ def table_html(table: Table, render_cell: Callable[[str, tuple[int, int]], str] 
                     cls = _cell_classes(col, last)
                 span = f' colspan="{cell.span}"' if cell.span > 1 else ""
                 scope = ' scope="col"' if tag == "th" else ""
-                res.append(f'<{tag} class="{" ".join(cls)}"{span}{scope}>{render_cell(cell.tex, cell.src)}</{tag}>')
+                res.append(f'<{tag} class="{" ".join(cls)}"{span}{scope}>{render_cell(cell.node if cell.node is not None else cell.tex, cell.src)}</{tag}>')
                 ci += cell.span
             res.append("</tr>")
         return res
@@ -575,3 +578,72 @@ def table_html(table: Table, render_cell: Callable[[str, tuple[int, int]], str] 
     out += render_rows(table.body, "td")
     out.append("</tbody></table>")
     return "\n".join(out)
+
+
+# --------------------------------------------------------------------------------------
+# From the converter's tree
+# --------------------------------------------------------------------------------------
+
+
+def _get(node, key, default=None):
+    """Read an attribute from a tree node given either as a ``to_json`` dict or as a ``Node``."""
+    if isinstance(node, dict):
+        return node.get(key, default)
+    return node.get(key, default)
+
+
+def _children(node) -> list:
+    return node.get("children", []) if isinstance(node, dict) else node.children
+
+
+_JUSTIFY = {"left": "l", "center": "c", "right": "r", "justify": "j"}
+
+
+def table_from_node(node, textwidth_cm: float = TEXTWIDTH_CM) -> Table:
+    """A :class:`Table` from the converter's ``table`` node (design 4.3), for :func:`table_html`.
+
+    Expected shape (``Node.to_json()`` form, or the ``Node`` itself): ``env``; ``columns``, a list
+    of dicts with ``align`` (``left``, ``center``, ``right`` or ``justify``), ``width`` (a TeX
+    length or None), ``rule_left`` and ``rule_right`` (counts of ``|``) and ``pre`` (the ``>{}``
+    text); ``children``, the rows, each with ``rule_above`` and ``rule_below`` (bool or count) and
+    ``children``, its cells; ``head_rows`` (the number of leading rows that are the longtable
+    head); ``size`` and ``arraystretch``. Cell nodes are passed to ``render_cell`` unchanged.
+    """
+    spec_cols = list(_get(node, "columns", []))
+    if not spec_cols:
+        raise TableError("table node has no columns")
+    cols = []
+    for k, c in enumerate(spec_cols):
+        frac = length_cm(c["width"], textwidth_cm) / textwidth_cm if c.get("width") else None
+        ta = _JUSTIFY.get(c.get("align", "left"), "l")
+        # A bar after a column is the next column's left bar, whichever way the converter records it.
+        left = int(c.get("rule_left") or 0)
+        if k and spec_cols[k - 1].get("rule_right") and not left:
+            left = int(spec_cols[k - 1]["rule_right"])
+        cols.append(
+            Column(
+                "p" if frac is not None else ta,
+                frac,
+                ta if frac is not None else "l",
+                "bfseries" in (c.get("pre") or ""),
+                bar_left=left,
+                bar_right=int(c.get("rule_right") or 0) if k == len(spec_cols) - 1 else 0,
+            )
+        )
+    rows = []
+    for r in _children(node):
+        cells = tuple(Cell("", tuple(_get(c, "src") or (0, 0)), 1, None, c) for c in _children(r))
+        if sum(c.span for c in cells) > len(cols):
+            raise TableError(f"row has {len(cells)} cells but the table has {len(cols)} columns")
+        rows.append(Row(cells, int(bool(_get(r, "rule_above"))), int(bool(_get(r, "rule_below")))))
+    n_head = int(_get(node, "head_rows", 0) or 0)
+    return Table(
+        env=_get(node, "env", "tabular"),
+        columns=tuple(cols),
+        head=tuple(rows[:n_head]),
+        body=tuple(rows[n_head:]),
+        src=tuple(_get(node, "src") or (0, 0)),
+        arraystretch=_get(node, "arraystretch"),
+        size=_get(node, "size"),
+        tabcolsep_pt=_get(node, "tabcolsep_pt"),
+    )

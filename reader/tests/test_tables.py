@@ -202,3 +202,27 @@ def test_real_tables_have_the_sources_rows_and_columns(name):
             assert sum(c.span for c in r.cells) == t.n_cols  # every row fills the grid
         html_ = T.table_html(t)
         assert html_.count("<tr") == t.n_rows
+
+
+def test_table_from_the_converters_tree_shape():
+    """A hand-made node in the shape of the converter's ``table`` node (design 4.3)."""
+    cell = lambda t: {"type": "cell", "src": [1, 2], "children": [{"type": "text", "text": t}]}
+    node = {
+        "type": "table", "env": "longtable", "size": "footnotesize", "arraystretch": 1.2, "head_rows": 1,
+        "columns": [
+            {"align": "left", "width": "3.0cm", "rule_left": 0, "pre": "\\raggedright\\arraybackslash"},
+            {"align": "left", "width": None, "rule_left": 0, "rule_right": 1},
+            {"align": "center", "width": None, "rule_left": 0, "rule_right": 1},
+        ],
+        "children": [
+            {"type": "row", "rule_above": False, "rule_below": True, "children": [cell("H1"), cell("H2"), cell("H3")]},
+            {"type": "row", "rule_above": False, "rule_below": False, "children": [cell("a"), cell("b"), cell("c")]},
+        ],
+    }
+    t = T.table_from_node(node)
+    assert (t.n_rows, t.n_cols, len(t.head)) == (2, 3, 1)
+    assert [c.bar_left for c in t.columns] == [0, 0, 1]
+    assert t.columns[-1].bar_right == 1
+    html_ = T.table_html(t, render_cell=lambda c, src: c["children"][0]["text"])
+    assert "<thead>" in html_ and ">H1<" in html_ and ">c<" in html_ and 'class="rc-rule-below"' in html_
+    assert '<col style="width:18.8%">' in html_
