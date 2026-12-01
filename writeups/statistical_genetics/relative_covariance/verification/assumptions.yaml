@@ -493,22 +493,49 @@
         mode: conditional
         also: ['Theta']
         pairs: parent_offspring+full_siblings+grandparent_grandchild+avuncular+first_cousins+unrelated
+        pool: true
         members: anchored
+        scenarios: [screening_rm_uk]
   note: >-
     The screening test of design section 4.3: regress y_i y_j on the genotypic similarity A_ij
     with the realized kinship Theta_ij as an extra regressor, whose coefficient must be 0. The
     coefficient of A against V_A is the document's eq:cov-grm, an approximation, hence the
-    approximate relation. One regression per relation.
+    approximate relation. One regression over the pairs of all the relations (pool: true, design
+    section 5.8): within parent_offspring the kinship is exactly 1/4 and within unrelated about
+    0, so a fit per relation would leave its coefficient undefined there. Also run in
+    screening_rm_uk, whose 50 sites spread A and Theta apart (scenarios.yaml); the check runs as
+    well in every scenario where the box is in force at a claim.
 
 - box: Degree-screened
-  status: todo
-  reason: >-
-    The test regresses y_i y_j on pi_ij with the genetic degree as an extra regressor, across
-    relations with different degrees at similar kinship. Missing: an index set that pools several
-    relations into one regression; a relation set gives one regression per relation, within which
-    the degree is constant and its coefficient undefined.
   checks:
     path_model: assumed
+    derived:
+      - lhs: {expr: 'y[i]*y[j]'}
+        rhs: {expr: 'V_A * pi'}
+        relation: '≈'
+        mode: conditional
+        also: ['d_deg']
+        pairs: parent_offspring+full_siblings+half_siblings+grandparent_grandchild+avuncular+first_cousins+half_first_cousins+second_cousins
+        pool: true
+        members: anchored
+        scenarios: [screening_rm_uk]
+  note: >-
+    The screening test of design sections 4.3 and 5.8: one regression of y_i y_j on the realized
+    relatedness pi_ij = 2 Theta_ij, with the genetic degree d_ij as an extra regressor whose
+    coefficient must be 0, over the pooled pairs of a relation set (pool: true). The degree is
+    constant within a relation, so its coefficient is estimated from the differences between
+    relations: given realized kinship, the mean cross-product must not depend on the degree.
+    The relations are the document's degree classes (document.yaml degree_classes, R25) without
+    self (the text has i != j): degrees 1 to 5. With three or more degrees the degree is not a
+    linear function of mean kinship (2^-d is not linear in d), which identifies its coefficient
+    even where kinship varies little within a relation; with degrees 1 and 2 alone the two would
+    be collinear but for that spread. Mates and unrelated pairs are left out: their pedigree kinship is
+    0 and psgs gives them d_deg = inf. The coefficient of pi against V_A is eq:cov-kinship, an
+    approximation, hence the approximate relation. Half siblings and half first cousins exist
+    only under non-monogamy and second cousins only from the third generation after the
+    founders; where a relation has no pairs it adds none to the pool. Run in screening_rm_uk
+    (scenarios.yaml); the check runs as well in every scenario where the box is in force at a
+    claim.
 
 # ------------------------------------------------------------------------------------------------
 # Section 3, Additive genetics under assortative mating

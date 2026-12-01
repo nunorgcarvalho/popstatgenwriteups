@@ -58,6 +58,11 @@ Some violations are intended and declared with `expect`: the linked-genome scena
 breaks `Independent-assortment`, and assortative mating breaks `Random-mating` and, for mates,
 `GE-indep-across`, `GE-joint-indep-across` and `Env-indep`.
 
+One scenario exists for a test rather than for the document's setting: `screening_rm_uk`, a genome
+of only 50 unlinked sites, on which realized kinship and genotypic similarity spread around their
+pedigree expectation enough for the regressions of `Kinship-screened` and `Degree-screened` to
+separate them.
+
 ## The user's rulings this translation applies
 
 They are in `document.yaml` under `conventions` and in the notes of the entries. In short:

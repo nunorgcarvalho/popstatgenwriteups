@@ -5,7 +5,8 @@
 #   toy   seconds on a laptop, for `make toy` after every change of the translation;
 #   full  the sizes of popstatgensim docs/validation_report.md: 20,000 individuals per
 #         generation for assortative mating and the relatives designs (and for random mating),
-#         with 2,000 sites (1,000 for the relatives designs, as in that report).
+#         with 2,000 sites (1,000 for the relatives designs, as in that report). The screening
+#         scenario is the exception: its few sites are its structure, so both profiles keep them.
 # `replicates` applies to both profiles; the judge's standard error is the spread across
 # replicates (D-0015).
 #
@@ -350,6 +351,65 @@ relatives_am_uk:
         - {generations: 2}
         - generations: 10
           mating: *uk_am_mating
+
+# ----------------------------------------------------------------------------------------------
+# Screening (section 2.4): the tests of Kinship-screened and Degree-screened
+# ----------------------------------------------------------------------------------------------
+# Both tests regress y_i y_j on one pair variable with a second as an extra regressor whose
+# coefficient must be 0 (design sections 4.3 and 5.8). They resolve that coefficient only where
+# the two regressors are not functions of each other. On a genome of many unlinked sites the
+# realized kinship of a pair sits close to its pedigree expectation, (1/2) 2^-d, so within the
+# degree-1 and degree-2 relations kinship and degree are nearly collinear, and genotypic
+# similarity sits close to kinship. Few sites spread both around their expectation: per site the
+# kinship of full siblings is 0, 1/4 or 1/2 and that of half siblings 0 or 1/4, so the spread
+# within a relation shrinks as 1/sqrt(M) (standard deviation 0.177/sqrt(M) for full siblings,
+# 0.125/sqrt(M) for half siblings).
+# ----------------------------------------------------------------------------------------------
+screening_rm_uk:
+  kind: simulation
+  description: >-
+    As relatives_rm_uk (random mating with the UK presets, so half siblings and half first
+    cousins exist) on a genome of 50 unlinked sites, four generations after the founders (so
+    that second cousins exist), in both profiles. At 50 sites the standard deviation of realized
+    kinship is 0.025 for full siblings and 0.018 for half siblings (0.004 and 0.003 at 2,000
+    sites), about the spread of realized relatedness between human siblings. Kinship of full
+    and half siblings still barely overlaps there (overlap about 0.3%; a few percent needs about
+    20 sites); the regression does not need overlap, only spread within relations and several
+    degrees. Used only by the derived checks of Kinship-screened and Degree-screened. 20
+    replicates, because the screening coefficients are judged against a narrow band and the
+    sites are few, so a replicate is cheap.
+  replicates: 20
+  profiles:
+    toy:
+      schema: psgs.study/1
+      population:
+        genome: {kind: unlinked_sites, n_sites: 50}
+        founders: {kind: independent, n: 2000}
+        traits:
+          traits:
+          - name: y
+            components:
+            - {kind: additive, name: additive, var: 0.5, alpha: -1.0}
+            - {kind: noise, name: noise, var: 0.5}
+        mating: *uk_mating
+        seed: {project: 305}
+        schedule:
+        - {generations: 4}
+    full:
+      schema: psgs.study/1
+      population:
+        genome: {kind: unlinked_sites, n_sites: 50}
+        founders: {kind: independent, n: 20000}
+        traits:
+          traits:
+          - name: y
+            components:
+            - {kind: additive, name: additive, var: 0.5, alpha: -1.0}
+            - {kind: noise, name: noise, var: 0.5}
+        mating: *uk_mating
+        seed: {project: 305}
+        schedule:
+        - {generations: 4}
 
 # ----------------------------------------------------------------------------------------------
 # Figure pedigrees (evaluated exactly; abstract people, no data)
