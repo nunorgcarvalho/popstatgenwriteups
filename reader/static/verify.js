@@ -389,12 +389,12 @@
       rows.push({ m: pl.marker, y: y - base });
     });
     rows.sort((a, b) => a.y - b.y);
-    // Markers closer than a marker's height share a row, side by side from the right.
+    // Markers closer than a marker's height share a row, side by side, centered in the gutter.
     let row = [];
     const flush = () => {
       row.forEach((x, k) => {
         x.m.style.top = Math.round(row[0].y - SIZE / 2) + 'px';
-        x.m.style.setProperty('--slot', String(k));
+        x.m.style.setProperty('--slot', String(k - (row.length - 1) / 2));
       });
       row = [];
     };
