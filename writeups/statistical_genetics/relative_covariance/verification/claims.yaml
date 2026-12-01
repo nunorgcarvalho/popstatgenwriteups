@@ -1562,7 +1562,7 @@ claims:
   # R79: the across-gamete part of gamma^(t+1).
   - id: 'eq:gamma-part-across'
     label: 'eq:gamma-part-across'
-    lhs: {expr: 'D_nongametic_beta[t=t+1]'}
+    lhs: '\sum_{l} \beta_l\,D^{(t+1)}_{k/l}'
     rhs: '\tfrac12\,\rhogt\, p_k q_k \gamma^{(t)}_k'
     for: {t: generations, k: sites}
     on_symbol:
@@ -1581,7 +1581,7 @@ claims:
   # R80: the same-gamete part of gamma^(t+1).
   - id: 'eq:gamma-part-same'
     label: 'eq:gamma-part-same'
-    lhs: {expr: 'D_gametic_beta[t=t+1]'}
+    lhs: '\sum_{l} \beta_l\,D^{(t+1)}_{kl}'
     rhs: '\tfrac12\,p_k q_k \gamma^{(t)}_k \;+\; \tfrac12\,\beta_k\big(p_k q_k - D^{(t)}_{k/k}\big)'
     for: {t: generations, k: sites}
     on_symbol:
@@ -1619,7 +1619,7 @@ claims:
   - id: 'eq:gamma-closed'
     label: 'eq:gamma-closed'
     lhs: '\gamma^{(t+1)}_k'
-    rhs: {expr: '0.5*beta + 0.5*(1 + rho_y*sum_over(j, 2*p[k=j]*q[k=j]*beta[k=j]*gamma[k=j]; over=site)/(sum_over(j, 2*p[k=j]*q[k=j]*beta[k=j]*gamma[k=j]; over=site) + V_E))*gamma - rho_y*p*q*beta/(2*(sum_over(j, 2*p[k=j]*q[k=j]*beta[k=j]*gamma[k=j, t=t-1]; over=site) + V_E))*gamma[t=t-1]**2'}
+    rhs: '\tfrac12\beta_k \;+\; \tfrac12\left(1 + \frac{\rho_y\sum_j 2 p_j q_j \beta_j \gamma^{(t)}_j}{\sum_j 2 p_j q_j \beta_j \gamma^{(t)}_j + V_E}\right) \gamma^{(t)}_k \\ &\qquad -\; \frac{\rho_y\, p_k q_k\,\beta_k}{2\left(\sum_j 2 p_j q_j \beta_j \gamma^{(t-1)}_j + V_E\right)} \big(\gamma^{(t-1)}_k\big)^2'
     for: {t: generations, k: sites}
     on_symbol:
       gamma: {generation: t}
@@ -1634,11 +1634,9 @@ claims:
       "gamma^(t)_k = beta_k for every t <= 0" the closed form at t = 0 replaces D^(0)_{k/k} by
       rho_y (p_k q_k beta_k)^2 / V_Y^(0), not 0 (eq:D-gen0), and gives gamma^(1)_k = beta_k (1 +
       rho_g^(0)/2) - rho_y p_k q_k beta_k^3 / (2 V_Y^(0)) instead of eq:gamma-gen1. From t = 1 on it
-      is exact (inventory 6.3.5, verified on the exact recursion). j is a site here (clash 11):
-      the right side is written in the plain-expression form over symbol ids (p[k=j], gamma[t=t-1])
-      because the compiler does not accept j in a site slot: the sync reports p_j as an unknown
-      symbol, also after the slot-typed letters of popstatgensim task 032925 (which cover origin
-      and individual letters). The LaTeX form can replace it once the compiler accepts it.
+      is exact (inventory 6.3.5, verified on the exact recursion). j is a site here (clash 11): the right
+      side is the document's LaTeX, with the site letter j in site slots and the sums over j as
+      whole-term templates (the compiler accepts both since popstatgensim task 035355).
 
   # R83: the qualitative description of the recursion.
   - id: R83

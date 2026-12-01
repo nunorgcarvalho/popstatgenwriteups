@@ -445,6 +445,7 @@ symbols:
 
   - tex: 'x^{\perp(u)}_{ik}'
     id: x_perp_allele
+    centered: true
     indices: {u: origin, i: individual, k: site}
     psgs: 'x_perp_{u}'
     pathmgr: {node: x_perp_allele}
@@ -453,6 +454,7 @@ symbols:
 
   - tex: 'x^{\perp(u)\,(t)}_{ik}'
     id: x_perp_allele
+    centered: true
     indices: {u: origin, t: generation, i: individual, k: site}
     psgs: 'x_perp_{u}'
     pathmgr: {node: x_perp_allele}
@@ -465,6 +467,7 @@ symbols:
 
   - tex: 'x^{\perp}_{ik}'
     id: x_perp
+    centered: true
     indices: {i: individual, k: site}
     psgs: x_perp
     pathmgr: {node: x_perp}
@@ -473,6 +476,7 @@ symbols:
 
   - tex: 'x^{\perp\,(t)}_{ik}'
     id: x_perp
+    centered: true
     indices: {t: generation, i: individual, k: site}
     psgs: x_perp
     pathmgr: {node: x_perp}
@@ -666,6 +670,7 @@ symbols:
 
   - tex: '\mathring{x}^{\perp(u)}_{ik}'
     id: x_perp_founder
+    centered: true
     indices: {u: origin, i: individual, k: site}
     kind: 'allele value'
     ref: [S78]
