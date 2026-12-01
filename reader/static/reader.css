@@ -214,7 +214,11 @@ a.ref:focus-visible, .g-rel:focus-visible { outline: 2px solid var(--accent); ou
 .box-body > p { margin: 0 0 0.4em; }
 .box-body > p:last-child { margin-bottom: 0; }
 .box-related, .box-justification, .box-bundles { font-size: 0.9em; margin-top: 0.45em; }
-.box-justification em:first-child { color: var(--approximation-ink); }
+.box-note-label { font-style: italic; }
+.box-justification .box-note-label { color: var(--approximation-ink); }
+/* "Related:" runs into its first paragraph, as \related{...} does in the PDF. */
+.box-related > .box-note-label + p, .box-justification > .box-note-label + p, .box-bundles > .box-note-label + p { display: inline; }
+.box-related > p, .box-justification > p, .box-bundles > p { margin: 0.3em 0 0; }
 
 /* ---- figures and tables ---------------------------------------------------------------------- */
 figure[data-type] {
@@ -234,11 +238,28 @@ figure[data-type] > svg, figure[data-type] > img { max-width: 100%; height: auto
 figure.sideways { margin-right: calc(-1 * var(--gutter)); }
 figcaption { display: table; margin: 0.45em auto 0; text-align: left; font-size: 0.9em; line-height: 1.4; }
 figure[data-type="table"] > figcaption { margin: 0 auto 0.5em; }
-figure table { border-collapse: collapse; margin: 0 auto; font-size: 0.95em; display: inline-table; text-align: left; }
-figure table th, figure table td { padding: 0.18em 0.8em; vertical-align: baseline; }
-figure table thead th { border-top: 1px solid var(--ink-2); border-bottom: 1px solid var(--ink-2); font-weight: normal; }
-figure table tbody tr:last-child td { border-bottom: 1px solid var(--ink-2); }
-figure table .l { text-align: left; } figure table .c { text-align: center; } figure table .r { text-align: right; }
+figure[data-type="table"] { overflow-x: auto; }
+figure img.figure-svg, figure[data-type="figure"] > svg { cursor: zoom-in; }
+
+/* Tables: the classes written by the converter's table stage (psgw_reader/tables.py, TABLE_CSS),
+   kept identical to it. */
+table.rc-table { border-collapse: collapse; margin: 0 auto; max-width: 100%; }
+table.rc-table td, table.rc-table th { vertical-align: baseline; font-weight: inherit;
+  padding: calc(var(--rc-arraystretch, 1) * 0.18em) var(--rc-tabcolsep, 6pt); }
+table.rc-table .rc-l { text-align: left; } table.rc-table .rc-c { text-align: center; }
+table.rc-table .rc-r { text-align: right; } table.rc-table .rc-j { text-align: justify; }
+table.rc-table .rc-trim-l { padding-left: 0; } table.rc-table .rc-trim-r { padding-right: 0; }
+table.rc-table .rc-bold { font-weight: bold; }
+table.rc-table .rc-bl { border-left: 1px solid currentColor; } table.rc-table .rc-br { border-right: 1px solid currentColor; }
+table.rc-table .rc-bl2 { border-left: 3px double currentColor; } table.rc-table .rc-br2 { border-right: 3px double currentColor; }
+table.rc-table tr.rc-rule-above > * { border-top: 1px solid currentColor; }
+table.rc-table tr.rc-rule-above2 > * { border-top: 3px double currentColor; }
+table.rc-table tr.rc-rule-below > * { border-bottom: 1px solid currentColor; }
+table.rc-table tr.rc-rule-below2 > * { border-bottom: 3px double currentColor; }
+table.rc-table.rc-size-tiny { font-size: 0.5em; } table.rc-table.rc-size-scriptsize { font-size: 0.7em; }
+table.rc-table.rc-size-footnotesize { font-size: 0.8em; } table.rc-table.rc-size-small { font-size: 0.9em; }
+table.rc-table.rc-size-large { font-size: 1.2em; } table.rc-table.rc-size-Large { font-size: 1.44em; }
+table.rc-table table.rc-table { margin: 0 auto; }
 
 /* ---- notes and tracked changes (4.8) -------------------------------------------------------- */
 .note.todo { color: var(--todo); }
@@ -375,6 +396,17 @@ div.rev { border-left: 2px solid; padding-left: 0.6em; margin: 0.5em 0; }
 .card .box-id-title { color: var(--assumption-ink); }
 .card[data-key^="approximation."] .box-id-title { color: var(--approximation-ink); }
 .card-cite { font-size: 0.95em; }
+.card figure[data-type="table"], .preview figure[data-type="table"] { overflow-x: auto; }
+
+/* A figure opened enlarged. */
+.lightbox {
+  position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
+  background: rgba(20, 20, 22, 0.55); cursor: zoom-out; padding: 3vh 3vw; box-sizing: border-box;
+}
+.lightbox img, .lightbox svg {
+  max-width: 94vw; max-height: 90vh; width: auto; height: auto; background: #fff;
+  border-radius: 6px; padding: 1rem; box-sizing: border-box; box-shadow: var(--shadow-pop);
+}
 
 /* Glossary cards. */
 .g-title .g-sym { font-weight: normal; margin-right: 0.15em; }
@@ -406,7 +438,8 @@ div.rev { border-left: 2px solid; padding-left: 0.6em; margin: 0.5em 0; }
 }
 @keyframes pop-in { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; transform: none; } }
 .preview[data-kind="equation"] { min-width: 14rem; }
-.preview > .box { padding: 0.5em 0.75em; margin: -0.2rem -0.35rem; }
+.preview[data-kind="box"] { padding: 0; }
+.preview > .box { margin: 0; padding: 0.6em 0.9em 0.65em; border-radius: 7px; }
 .preview[data-kind="figure"] svg { max-height: 42vh; width: auto; }
 .pv-path { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.35em; font-size: 0.85em; color: var(--muted); margin-bottom: 0.15em; }
 .pv-crumb .secnum, .pv-heading .secnum { margin-right: 0.5em; }

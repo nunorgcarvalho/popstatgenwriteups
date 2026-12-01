@@ -282,8 +282,34 @@
   }
 
   // ---- clicks -------------------------------------------------------------------------------
+  // A figure opens enlarged on click (4.6); a click or Esc closes it.
+  let lightbox = null;
+  function closeLightbox() { if (!lightbox) return false; lightbox.remove(); lightbox = null; return true; }
+  function openLightbox(img) {
+    closeLightbox();
+    const copy = img.cloneNode(true);
+    copy.removeAttribute('id');
+    copy.removeAttribute('width');
+    copy.removeAttribute('height');
+    if (copy.tagName.toLowerCase() === 'img' && img.getAttribute('data-w')) {
+      // Twice the size it has in the PDF, within the window.
+      copy.style.width = 'min(94vw, ' + (2 * parseFloat(img.getAttribute('data-w')) * 4 / 3) + 'px)';
+    } else {
+      copy.style.width = 'min(94vw, 1200px)';
+    }
+    lightbox = el('div', { class: 'lightbox', role: 'dialog', onclick: closeLightbox }, copy);
+    document.body.append(lightbox);
+  }
+
   function onClick(e) {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const pic = e.target.closest && e.target.closest('figure[data-type="figure"] img.figure-svg, figure[data-type="figure"] > svg');
+    if (pic && !e.target.closest('.lightbox')) {
+      e.preventDefault();
+      reader.popover.closeAll();
+      openLightbox(pic);
+      return;
+    }
     const tag = e.target.closest('.display .katex-tag, .display .tag');
     if (tag) {
       e.preventDefault();
@@ -308,6 +334,7 @@
     if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === 'Escape') {
+      if (closeLightbox()) return;
       if (!menu.hidden) { toggleMenu(false); return; }
       if (reader.popover.closeAll()) return;
       if (root.classList.contains('outline-open')) { reader.setOutlineOpen(false); return; }

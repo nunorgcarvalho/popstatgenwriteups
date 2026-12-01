@@ -292,6 +292,30 @@ try {
     assert((await cardKeys(page)).length === n - 1, 'top card closed');
   });
 
+  await check('a figure opens enlarged on click; a click or Esc closes it', async () => {
+    const fig = page.locator('#fig\\:pedigree > svg');
+    await fig.evaluate((n) => n.scrollIntoView({ block: 'center' }));
+    await fig.click();
+    assert(await page.locator('.lightbox svg').count() === 1, 'enlarged');
+    await page.keyboard.press('Escape');
+    assert(await page.locator('.lightbox').count() === 0, 'closed by Esc');
+    await fig.click();
+    await page.click('.lightbox');
+    assert(await page.locator('.lightbox').count() === 0, 'closed by click');
+  });
+
+  await check('back control: hidden on arrival, shown after a jump, hidden again on return', async () => {
+    const p = await open();
+    assert(await p.locator('.back-pill.shown').count() === 0, 'hidden on arrival');
+    await p.click('#sec\\:about a[data-ref="cite:fisher1918"]');
+    await p.click('.card[data-key="cite:fisher1918"] .card-title');
+    assert(await p.locator('.back-pill.shown').count() === 1, 'shown after the jump');
+    await p.click('.back-pill');
+    await p.waitForFunction(() => window.scrollY < 2, null, { timeout: 2000 });
+    assert(await p.locator('.back-pill.shown').count() === 0, 'hidden on return');
+    await p.context().close();
+  });
+
   // ---- outline, headings, keys ------------------------------------------------------------------
   await check('headings clear the top bar after every outline click', async () => {
     const ids = await page.evaluate(() => [...document.querySelectorAll('.o-link')].map((a) => a.dataset.section));

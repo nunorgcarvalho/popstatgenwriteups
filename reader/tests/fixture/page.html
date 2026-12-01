@@ -78,9 +78,9 @@ the reference allele.<span class="vq" data-item="claim:fixture-q1" data-edge="en
     <div class="display" id="eq:hwe" data-type="equation" data-number="1.2"
       data-fixture-tex="\Var\big(\gl{genotype}{G_{ik}}\big) = 2\, \gl{allele-frequency}{p_k} \big(1 - \gl{allele-frequency}{p_k}\big). \tag{1.2}"></div>
   </div>
-  <div class="box-related"><em>Related:</em> follows from random union of gametes; used
+  <div class="box-related"><span class="box-note-label">Related:</span> <p>follows from random union of gametes; used
   together with <a class="ref" href="#assumption.Unlinked" data-ref="assumption.Unlinked" data-ref-type="box">[Unlinked]</a>
-  in Section <a class="ref" href="#sec:variance" data-ref="sec:variance" data-ref-type="section">1.2.1</a>.</div>
+  in Section <a class="ref" href="#sec:variance" data-ref="sec:variance" data-ref-type="section">1.2.1</a>.</p></div>
 </aside>
 </section>
 
@@ -113,8 +113,8 @@ enter only through the scaling.</p>
     <span class="math" data-fixture-tex="\Cov(\gl{std-genotype}{X_{ik}}, \gl{std-genotype}{X_{il}}) = 0"></span>
     for <span class="math" data-fixture-tex="k \neq l"></span>.</p>
   </div>
-  <div class="box-related"><em>Related:</em> stronger than needed; linkage equilibrium among
-  the causal variants suffices.</div>
+  <div class="box-related"><span class="box-note-label">Related:</span> <p>stronger than needed; linkage equilibrium among
+  the causal variants suffices.</p></div>
 </aside>
 
 <p>Expanding the variance of a sum, and then applying
@@ -140,8 +140,8 @@ The mean of the genetic value follows the same steps, set out in one block:</p>
     approximately normal by <a class="ref" href="#eq:var-g" data-ref="eq:var-g" data-ref-type="equation">(1.5)</a>
     and a central limit theorem.</p>
   </div>
-  <div class="box-justification"><em>Justification:</em> polygenic traits are influenced by
-  thousands of variants of small effect, so no single term dominates the sum.</div>
+  <div class="box-justification"><span class="box-note-label">Justification:</span> <p>polygenic traits are influenced by
+  thousands of variants of small effect, so no single term dominates the sum.</p></div>
 </aside>
 </section>
 </section>
@@ -199,15 +199,14 @@ the pair of genetic values is approximately bivariate normal.</p>
 <figure class="float table floatcard" id="tab:kinship" data-type="table" data-number="1">
   <figcaption><span class="caption-label">Table 1:</span> Kinship coefficients and genetic correlations of common
   pairs of relatives in an outbred population.</figcaption>
-  <table>
-    <thead><tr><th class="l">relationship</th><th class="c"><span class="math" data-fixture-tex="\gl{kinship}{\phi_{ij}}"></span></th><th class="c">correlation <span class="math" data-fixture-tex="2\gl{kinship}{\phi_{ij}}"></span></th></tr></thead>
-    <tbody>
-      <tr><td class="l">parent and offspring</td><td class="c"><span class="math" data-fixture-tex="1/4"></span></td><td class="c"><span class="math" data-fixture-tex="1/2"></span></td></tr>
-      <tr><td class="l">full siblings</td><td class="c"><span class="math" data-fixture-tex="1/4"></span></td><td class="c"><span class="math" data-fixture-tex="1/2"></span></td></tr>
-      <tr><td class="l">half siblings</td><td class="c"><span class="math" data-fixture-tex="1/8"></span></td><td class="c"><span class="math" data-fixture-tex="1/4"></span></td></tr>
-      <tr><td class="l">first cousins</td><td class="c"><span class="math" data-fixture-tex="1/16"></span></td><td class="c"><span class="math" data-fixture-tex="1/8"></span></td></tr>
-    </tbody>
-  </table>
+  <table class="rc-table" data-env="tabular" data-rows="5" data-cols="3" style="--rc-arraystretch:1.2;--rc-tabcolsep:8pt">
+<tbody>
+<tr class="rc-rule-above rc-rule-below"><td class="rc-l">relationship</td><td class="rc-c"><span class="math" data-fixture-tex="\gl{kinship}{\phi_{ij}}"></span></td><td class="rc-c">correlation <span class="math" data-fixture-tex="2\gl{kinship}{\phi_{ij}}"></span></td></tr>
+<tr><td class="rc-l">parent and offspring</td><td class="rc-c"><span class="math" data-fixture-tex="1/4"></span></td><td class="rc-c"><span class="math" data-fixture-tex="1/2"></span></td></tr>
+<tr><td class="rc-l">full siblings</td><td class="rc-c"><span class="math" data-fixture-tex="1/4"></span></td><td class="rc-c"><span class="math" data-fixture-tex="1/2"></span></td></tr>
+<tr><td class="rc-l">half siblings</td><td class="rc-c"><span class="math" data-fixture-tex="1/8"></span></td><td class="rc-c"><span class="math" data-fixture-tex="1/4"></span></td></tr>
+<tr class="rc-rule-below"><td class="rc-l">first cousins</td><td class="rc-c"><span class="math" data-fixture-tex="1/16"></span></td><td class="rc-c"><span class="math" data-fixture-tex="1/8"></span></td></tr>
+</tbody></table>
 </figure>
 
 <section id="sec:wide" data-type="section" data-number="2.1">
