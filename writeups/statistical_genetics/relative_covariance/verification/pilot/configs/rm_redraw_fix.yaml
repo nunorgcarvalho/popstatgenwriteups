@@ -1,5 +1,7 @@
 # The four founder-redraw measure nodes of rm_redraw, rebuilt with psgs 32975c7 plus the graft fix (e2d55e8)
 # in /n/scratch/users/n/nur479/w183301/psgs; see rerun_founder_redraw.sh. Otherwise the same as rm_redraw.yaml.
+# Measure time: these nodes hold the per-site close-family IBD requests (p q Theta_uv, x_u x_v by site), each
+# 800 to 1650 s at N 20000 in the rm primary, so 160 min predicted (200 min allocated); a first try at 10 min was cancelled.
 project_name: psgw-pilot
 project_root: /n/scratch/users/n/nur479/psgw_pilot/project
 class: rm_redraw_fix
@@ -37,7 +39,7 @@ resources:
       ram_gb: 2
       cpus: 1
     measure:
-      time_minutes: 8
+      time_minutes: 160
       ram_gb: 3
       cpus: 1
 retry:
