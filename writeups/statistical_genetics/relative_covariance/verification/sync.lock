@@ -1,5 +1,11 @@
 {
   "anchors": {
+    "box:AM-equilibrium": {
+      "digest": "f0227bfd2155be25",
+      "roles": [
+        "assumption"
+      ]
+    },
     "box:Additive-phenotype": {
       "digest": "bcf2177211d9e8e7",
       "roles": [
@@ -84,6 +90,12 @@
         "assumption"
       ]
     },
+    "box:Founder-equilibrium": {
+      "digest": "5135c8b14a2ede4b",
+      "roles": [
+        "assumption"
+      ]
+    },
     "box:GE-indep-across": {
       "digest": "2160562c35b90ae4",
       "roles": [
@@ -120,6 +132,12 @@
         "assumption"
       ]
     },
+    "box:Large-Me": {
+      "digest": "9622d8b739ae9f3f",
+      "roles": [
+        "assumption"
+      ]
+    },
     "box:Large-Ne": {
       "digest": "a7c9ae6955ff16c0",
       "roles": [
@@ -140,6 +158,12 @@
     },
     "box:Max-MRCAs": {
       "digest": "474acd21c00c0093",
+      "roles": [
+        "assumption"
+      ]
+    },
+    "box:Moderate-AM": {
+      "digest": "1e5fa23ed63b27c4",
       "roles": [
         "assumption"
       ]
@@ -198,10 +222,34 @@
         "assumption"
       ]
     },
+    "box:Uniform-inflation": {
+      "digest": "cb5e6343a2c6d836",
+      "roles": [
+        "assumption"
+      ]
+    },
     "box:Unrelated-mates": {
       "digest": "abf505396ce0e0e5",
       "roles": [
         "assumption"
+      ]
+    },
+    "box:VA-inflation": {
+      "digest": "62aa52ca202ca0d1",
+      "roles": [
+        "assumption"
+      ]
+    },
+    "label:eq:D-eq": {
+      "digest": "f8ed7bf9795e90d5",
+      "roles": [
+        "claim"
+      ]
+    },
+    "label:eq:D-eq-gametic": {
+      "digest": "7e9bc1dddfdf88dd",
+      "roles": [
+        "claim"
       ]
     },
     "label:eq:D-gametic": {
@@ -211,10 +259,70 @@
         "definition"
       ]
     },
+    "label:eq:D-gametic-recursion": {
+      "digest": "e5c160d4e7d1e3c8",
+      "roles": [
+        "claim"
+      ]
+    },
+    "label:eq:D-gen0": {
+      "digest": "ebb0977f69ec3d4a",
+      "roles": [
+        "claim"
+      ]
+    },
+    "label:eq:D-gen1": {
+      "digest": "af96c461b9724258",
+      "roles": [
+        "claim"
+      ]
+    },
+    "label:eq:D-gen1-gametic": {
+      "digest": "bf6cfbe71bb1ac6f",
+      "roles": [
+        "claim"
+      ]
+    },
     "label:eq:D-nongametic": {
       "digest": "8b325b96e9b4d963",
       "roles": [
         "definition"
+      ]
+    },
+    "label:eq:D-nongametic-recursion": {
+      "digest": "af351e43bb96cb0d",
+      "roles": [
+        "claim"
+      ]
+    },
+    "label:eq:Me-bound": {
+      "digest": "0ea5e4839847230e",
+      "roles": [
+        "claim"
+      ]
+    },
+    "label:eq:Me-def": {
+      "digest": "a9a4b35dbd7efecd",
+      "roles": [
+        "definition"
+      ]
+    },
+    "label:eq:VA-eq-correction": {
+      "digest": "1412398973875264",
+      "roles": [
+        "claim"
+      ]
+    },
+    "label:eq:VA-eq-drag": {
+      "digest": "b85cbf25c69ca7de",
+      "roles": [
+        "claim"
+      ]
+    },
+    "label:eq:VA-eq-exact": {
+      "digest": "2e114a16bcffd967",
+      "roles": [
+        "claim"
       ]
     },
     "label:eq:VA-from-gamma": {
@@ -373,6 +481,12 @@
         "claim"
       ]
     },
+    "label:eq:covx-eq": {
+      "digest": "3e7bcd9184c149ef",
+      "roles": [
+        "claim"
+      ]
+    },
     "label:eq:cpath-length": {
       "digest": "2643b217762eb27f",
       "roles": [
@@ -415,14 +529,62 @@
         "claim"
       ]
     },
+    "label:eq:gamma-closed": {
+      "digest": "07aa94aeb428b134",
+      "roles": [
+        "claim"
+      ]
+    },
     "label:eq:gamma-def": {
       "digest": "adf698408360c34b",
       "roles": [
         "definition"
       ]
     },
+    "label:eq:gamma-eq": {
+      "digest": "a977781817c42103",
+      "roles": [
+        "claim"
+      ]
+    },
+    "label:eq:gamma-eq-quadratic": {
+      "digest": "650751145988bd0e",
+      "roles": [
+        "claim"
+      ]
+    },
     "label:eq:gamma-from-D": {
       "digest": "878c0725c504a4bf",
+      "roles": [
+        "claim"
+      ]
+    },
+    "label:eq:gamma-gen1": {
+      "digest": "40852ea4ecde63b4",
+      "roles": [
+        "claim"
+      ]
+    },
+    "label:eq:gamma-part-across": {
+      "digest": "0242d9f8a62a21b6",
+      "roles": [
+        "claim"
+      ]
+    },
+    "label:eq:gamma-part-same": {
+      "digest": "325418ab3c53d2a3",
+      "roles": [
+        "claim"
+      ]
+    },
+    "label:eq:gamma-recursion": {
+      "digest": "803e9f19e8974437",
+      "roles": [
+        "claim"
+      ]
+    },
+    "label:eq:gamma-split": {
+      "digest": "27310133590728c5",
       "roles": [
         "claim"
       ]
@@ -481,6 +643,12 @@
         "definition"
       ]
     },
+    "label:eq:hsq-eq": {
+      "digest": "14c70390584b5772",
+      "roles": [
+        "claim"
+      ]
+    },
     "label:eq:hsq-t": {
       "digest": "aa49e250c14aa8a1",
       "roles": [
@@ -516,7 +684,6 @@
     "label:eq:inbreeding": {
       "digest": "dd2662d833cfb5d8",
       "roles": [
-        "claim",
         "definition"
       ]
     },
@@ -641,6 +808,18 @@
         "definition"
       ]
     },
+    "label:eq:rhog-eq": {
+      "digest": "0e09ab7d9fbc6b8a",
+      "roles": [
+        "claim"
+      ]
+    },
+    "label:eq:rhog-quadratic": {
+      "digest": "8cb2f8aa13678137",
+      "roles": [
+        "claim"
+      ]
+    },
     "label:eq:rhog-t": {
       "digest": "10c2740b3d9b70d9",
       "roles": [
@@ -695,8 +874,20 @@
         "claim"
       ]
     },
+    "label:fig:am-offspring": {
+      "digest": "b91723f76bd0e804",
+      "roles": [
+        "claim"
+      ]
+    },
     "label:fig:am-pair": {
-      "digest": "607fcbcfb1bfbb83",
+      "digest": "4b0120893a27d5ab",
+      "roles": [
+        "claim"
+      ]
+    },
+    "label:fig:am-reduced": {
+      "digest": "936438cbfc7ee066",
       "roles": [
         "claim"
       ]
@@ -743,14 +934,14 @@
         "claim"
       ]
     },
-    "label:tab:am-pair-between": {
-      "digest": "1e3f41ca385c75d9",
+    "label:tab:am-recursion": {
+      "digest": "e61aa95f267d4e59",
       "roles": [
         "claim"
       ]
     },
-    "label:tab:am-pair-within": {
-      "digest": "1da0d0abcfb14f1d",
+    "label:tab:am-relatives-gen1": {
+      "digest": "bafc8112f3478ce4",
       "roles": [
         "claim"
       ]
@@ -779,32 +970,26 @@
         "claim"
       ]
     },
-    "quote:$\\Cov[\\,e_m,\\, g_p\\,] = \\VAo V_E \\,\\r...#88574edb": {
-      "digest": "c584302633b861f7",
+    "quote:$\\Cov[\\,e_m,\\, g_p\\,] = \\VAo V_E \\,\\r...#a4969e35": {
+      "digest": "be0fccc0ec70065e",
       "roles": [
         "claim"
       ]
     },
-    "quote:$\\Cov[\\,x_{mk},\\, x_{pl}\\,] = 4p_k q_...#eef50f52": {
-      "digest": "faaad3591888fe9d",
+    "quote:$\\Cov[\\,x^{(u)}_{mk},\\, x^{(v)}_{pl}\\...#8e50cb3b": {
+      "digest": "1feda29d81db8f3f",
       "roles": [
         "claim"
       ]
     },
-    "quote:$\\VYt = \\VAt + V_E$#4e967a10": {
+    "quote:$\\Cov[\\,x^{(u)}_{mk},\\, y_m\\,] = p_k ...#827107b9": {
+      "digest": "81ed010b8de28eda",
+      "roles": [
+        "claim"
+      ]
+    },
+    "quote:$\\VYt = \\VAt + V_E$#4e967a10 near:eq:hsq-t": {
       "digest": "c726bd6f1e9e43bf",
-      "roles": [
-        "claim"
-      ]
-    },
-    "quote:$\\rhogo \\,=\\, \\Corr[\\,g_m,\\, g_p\\,] \\...#f445d5e7": {
-      "digest": "9e118284fbff4f74",
-      "roles": [
-        "claim"
-      ]
-    },
-    "quote:$\\sum_{k}\\sum_{l}\\beta_k\\beta_l \\cdot...#eeec0442": {
-      "digest": "9d800a6871893478",
       "roles": [
         "claim"
       ]
@@ -813,12 +998,6 @@
       "digest": "671a85c93e69430d",
       "roles": [
         "claim"
-      ]
-    },
-    "quote:For clarity, we temporarily assume th...#cebf5dfa": {
-      "digest": "b93bc684f21893c6",
-      "roles": [
-        "assumption"
       ]
     },
     "quote:Four such possible coalescence paths ...#8e34334d": {
@@ -863,6 +1042,24 @@
         "claim"
       ]
     },
+    "quote:One mate's environment is correlated ...#a35cc2c8": {
+      "digest": "e1c1818f317bc249",
+      "roles": [
+        "end"
+      ]
+    },
+    "quote:Our earlier result that genetic and e...#5a790b26": {
+      "digest": "712eeefa9b2052dc",
+      "roles": [
+        "claim"
+      ]
+    },
+    "quote:Our subsequent derivations will show ...#5fcf56cd": {
+      "digest": "31bb66c9af937172",
+      "roles": [
+        "claim"
+      ]
+    },
     "quote:Since mothers and fathers are exchang...#e1f454a3": {
       "digest": "6f9b9e0aabd3e57c",
       "roles": [
@@ -899,6 +1096,12 @@
         "claim"
       ]
     },
+    "quote:Throughout this section, assume all q...#86c60277": {
+      "digest": "d77f196bf7004c30",
+      "roles": [
+        "assumption"
+      ]
+    },
     "quote:Under monogamy, this probability is $...#ee905dbd": {
       "digest": "d676c02f3e4b37e4",
       "roles": [
@@ -911,10 +1114,10 @@
         "claim"
       ]
     },
-    "quote:We also generalize from two variants ...#4b33884e": {
-      "digest": "3e0cca884b620022",
+    "quote:We can trace chains between any two v...#0f37afbd": {
+      "digest": "651689ad802b114f",
       "roles": [
-        "end"
+        "assumption"
       ]
     },
     "quote:We now explicitly revoke the \\assumpt...#7bf94e61": {
@@ -1013,6 +1216,18 @@
         "claim"
       ]
     },
+    "quote:\\gamma^{(0)}_k = \\beta_k#7275bb6b near:eq:D-gen0": {
+      "digest": "132e941b04d780ea",
+      "roles": [
+        "claim"
+      ]
+    },
+    "quote:\\tfrac12\\VAo \\;+\\; \\frac{\\rho_y\\,\\VAo...#d542a135": {
+      "digest": "54844ee0a0aa0726",
+      "roles": [
+        "claim"
+      ]
+    },
     "quote:and an unchanged variance, $\\Var[x_{i...#3fba2f21": {
       "digest": "305f01770deda5e6",
       "roles": [
@@ -1025,16 +1240,10 @@
         "assumption"
       ]
     },
-    "quote:breaking \\assumptionid{Env-indep}#41cf2263": {
-      "digest": "9d51994b1324c51c",
+    "quote:causes the same genetic-environmental...#0bb83e19": {
+      "digest": "63298d7ea38ca037",
       "roles": [
         "end"
-      ]
-    },
-    "quote:since the mates are themselves the of...#08da342b": {
-      "digest": "a2f8d0866914a347",
-      "roles": [
-        "assumption"
       ]
     },
     "quote:so that we can write $\\Var[G_{ik}^{(u...#921fcd82": {
@@ -1067,16 +1276,22 @@
         "assumption"
       ]
     },
+    "quote:the second generation is where gameti...#91aa9fdf": {
+      "digest": "97e8a612ebe3269a",
+      "roles": [
+        "claim"
+      ]
+    },
     "quote:treat each founder allele as having i...#bf003888": {
       "digest": "25da2236319e1594",
       "roles": [
         "assumption"
       ]
     },
-    "quote:which breaks \\assumptionid{GE-indep-a...#9cb7397d": {
-      "digest": "99434f3d1afd56bf",
+    "quote:we are aiming for the property that $...#a10dcfd7": {
+      "digest": "f185974f3d6bfc80",
       "roles": [
-        "end"
+        "claim"
       ]
     },
     "quote:which include all causal variants for...#187c36a3": {
@@ -1085,10 +1300,34 @@
         "assumption"
       ]
     },
+    "quote:which makes the update a contraction ...#28bf5ab3": {
+      "digest": "74a2667e59dfd16c",
+      "roles": [
+        "claim"
+      ]
+    },
     "quote:while the residual is uncorrelated wi...#564648c7": {
       "digest": "abd40c92b3837a77",
       "roles": [
         "claim"
+      ]
+    },
+    "quote:will come up again as the variance of...#2cc5102f": {
+      "digest": "10b9d07fa83fdb9d",
+      "roles": [
+        "claim"
+      ]
+    },
+    "section:sec:am-first-gen-offspring": {
+      "digest": "4aac985b8ece71b6",
+      "roles": [
+        "scope_as_of"
+      ]
+    },
+    "section_end:sec:am": {
+      "digest": "850ad532211a1ef5",
+      "roles": [
+        "end"
       ]
     },
     "section_end:sec:base-model": {
@@ -1249,20 +1488,7 @@
     "box:No-convergence",
     "quote:switches to primary assortative matin...#b701471e",
     "quote:Note that $\\rho_y$ does not change ac...#bf4710c0",
-    "quote:For clarity, we temporarily assume th...#cebf5dfa",
-    "label:fig:am-pair",
-    "label:tab:am-pair-within",
-    "quote:since the mates are themselves the of...#08da342b",
-    "label:eq:leg-rule",
-    "label:tab:am-pair-between",
-    "quote:We also generalize from two variants ...#4b33884e",
-    "quote:$\\Cov[\\,x_{mk},\\, x_{pl}\\,] = 4p_k q_...#eef50f52",
-    "quote:$\\Cov[\\,e_m,\\, g_p\\,] = \\VAo V_E \\,\\r...#88574edb",
-    "quote:which breaks \\assumptionid{GE-indep-a...#9cb7397d",
-    "quote:$\\Cov[\\,e_m,\\, e_p\\,] = V_E^2\\,\\rho_y...#7f307e1f",
-    "quote:breaking \\assumptionid{Env-indep}#41cf2263",
-    "quote:$\\rhogo \\,=\\, \\Corr[\\,g_m,\\, g_p\\,] \\...#f445d5e7",
-    "quote:$\\sum_{k}\\sum_{l}\\beta_k\\beta_l \\cdot...#eeec0442",
+    "quote:Throughout this section, assume all q...#86c60277",
     "label:eq:D-nongametic",
     "quote:Since mothers and fathers are exchang...#e1f454a3",
     "label:eq:D-gametic",
@@ -1271,11 +1497,64 @@
     "label:eq:gamma-from-D",
     "label:eq:VA-from-gamma",
     "quote:Like additive genetic variance, pheno...#e0b829ca",
-    "quote:$\\VYt = \\VAt + V_E$#4e967a10",
+    "quote:$\\VYt = \\VAt + V_E$#4e967a10 near:eq:hsq-t",
     "label:eq:hsq-t",
     "label:eq:rhog-t",
     "label:eq:seg-var-allele",
     "label:eq:seg-var-x",
+    "box:Founder-equilibrium",
+    "label:eq:D-gen0",
+    "quote:\\gamma^{(0)}_k = \\beta_k#7275bb6b near:eq:D-gen0",
+    "quote:Our subsequent derivations will show ...#5fcf56cd",
+    "label:fig:am-pair",
+    "quote:We can trace chains between any two v...#0f37afbd",
+    "label:eq:leg-rule",
+    "quote:$\\Cov[\\,x^{(u)}_{mk},\\, y_m\\,] = p_k ...#827107b9",
+    "quote:$\\Cov[\\,x^{(u)}_{mk},\\, x^{(v)}_{pl}\\...#8e50cb3b",
+    "quote:One mate's environment is correlated ...#a35cc2c8",
+    "quote:$\\Cov[\\,e_m,\\, g_p\\,] = \\VAo V_E \\,\\r...#a4969e35",
+    "quote:$\\Cov[\\,e_m,\\, e_p\\,] = V_E^2\\,\\rho_y...#7f307e1f",
+    "section:sec:am-first-gen-offspring",
+    "label:fig:am-offspring",
+    "label:eq:D-gen1-gametic",
+    "label:eq:D-gen1",
+    "label:eq:gamma-gen1",
+    "label:tab:am-relatives-gen1",
+    "quote:\\tfrac12\\VAo \\;+\\; \\frac{\\rho_y\\,\\VAo...#d542a135",
+    "quote:Our earlier result that genetic and e...#5a790b26",
+    "quote:causes the same genetic-environmental...#0bb83e19",
+    "label:fig:am-reduced",
+    "label:eq:D-nongametic-recursion",
+    "label:eq:D-gametic-recursion",
+    "quote:the second generation is where gameti...#91aa9fdf",
+    "label:eq:gamma-split",
+    "label:eq:gamma-part-across",
+    "label:eq:gamma-part-same",
+    "label:eq:gamma-recursion",
+    "label:eq:gamma-closed",
+    "quote:which makes the update a contraction ...#28bf5ab3",
+    "label:tab:am-recursion",
+    "box:AM-equilibrium",
+    "label:eq:gamma-eq-quadratic",
+    "label:eq:gamma-eq",
+    "box:Large-Me",
+    "label:eq:Me-def",
+    "quote:we are aiming for the property that $...#a10dcfd7",
+    "label:eq:Me-bound",
+    "box:Moderate-AM",
+    "box:Uniform-inflation",
+    "label:eq:VA-eq-exact",
+    "quote:will come up again as the variance of...#2cc5102f",
+    "label:eq:VA-eq-drag",
+    "label:eq:VA-eq-correction",
+    "box:VA-inflation",
+    "label:eq:hsq-eq",
+    "label:eq:rhog-quadratic",
+    "label:eq:rhog-eq",
+    "label:eq:D-eq-gametic",
+    "label:eq:D-eq",
+    "label:eq:covx-eq",
+    "section_end:sec:am",
     "label:fig:path-diagram-example",
     "label:eq:copath-mu",
     "label:eq:ram",
