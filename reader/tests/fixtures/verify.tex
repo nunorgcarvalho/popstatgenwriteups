@@ -1,0 +1,81 @@
+\documentclass[12pt]{article}
+% A synthetic document for the verification layer (reader design 7): boxes, displays, a
+% multi-line display, a table and quoted sentences that items of a synthetic bundle anchor at.
+\makeatletter
+\def\input@path{{../../../tex/}}
+\makeatother
+\usepackage{config}
+\usepackage{macros}
+\numberwithin{equation}{section}
+
+\title{Verification Fixture}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\section{Model}\label{sec:model}
+\begin{assumption}{Synth-A}{Independent draws}
+Every draw is independent of every other draw.
+\end{assumption}
+
+\begin{assumption}{Synth-C}{Constant size}
+The population has the same size in every generation.
+\end{assumption}
+
+\begin{approximation}{Synth-B}{Large samples}
+Samples are large enough that sums behave like their expectations.
+\justification{See \assumptionid{Synth-A}.}
+\end{approximation}
+
+We define the mean of a draw,
+\begin{equation}\label{eq:v-def}
+    \mu \;:=\; \E[x_i],
+\end{equation}
+and the first result follows at once:
+\begin{equation}\label{eq:v-one}
+    \E[\bar{x}] \;=\; \mu .
+\end{equation}
+It follows that the sample mean is unbiased for every sample size. % a comment
+The variance of the sample mean falls as the sample grows. \todo{A note of the author.}
+
+\subsection{Rows}\label{sec:rows}
+\begin{align}
+    \Var[\bar{x}] \;&=\; \sigma^2 / n \label{eq:v-row-a} \\
+    \Cov[\bar{x}, x_i] \;&=\; \sigma^2 / n \label{eq:v-row-b}
+\end{align}
+Both rows hold under \assumptionid{Synth-A}. The sum of the weights is one.
+Here the rows meet the \add{newly added} words of a tracked change.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{l c}
+        pair & value \\
+        \hline
+        self & $1$ \\
+    \end{tabular}
+    \caption{A synthetic table of values.}\label{tab:v}
+\end{table}
+
+\section{Change}\label{sec:change}
+The sum of the weights is one.
+
+\begin{assumption}{Synth-D}{No selection}
+No draw is favored over another.
+\end{assumption}
+
+\begin{assumption}{Synth-E}{Stable effects}
+Effects do not change over time.
+\end{assumption}
+
+\begin{assumption}{Synth-F}{Bundled}
+A box that is covered by its parts.
+\end{assumption}
+
+We now revoke the \assumptionid{Synth-C} assumption.
+Mates are chosen on a trait, so draws of mates are no longer independent.
+
+\paragraph{Ages} Every individual is counted once in each generation.
+
+\end{document}
