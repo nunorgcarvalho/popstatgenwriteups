@@ -47,6 +47,7 @@
 # ----------------------------------------------------------------------------------------------
 rm:
   kind: simulation
+  title: Random mating
   description: >-
     Random monogamous mating on an unlinked genome, y = additive + noise with alpha = -1, four
     generations after the founders (so that second cousins exist), two offspring per couple.
@@ -91,6 +92,7 @@ rm:
 
 rm_linked:
   kind: simulation
+  title: Random mating on a linked genome
   description: >-
     As rm on a linked map (two chromosomes of one Morgan each in both profiles): a violation
     study for Independent-assortment, run on purpose and labeled as such.
@@ -136,6 +138,7 @@ rm_linked:
 # so the no-trend check takes the policy's 1% of the window mean.
 am_from_rm:
   kind: simulation
+  title: Assortative mating from random mating
   description: >-
     Primary phenotypic assortative mating on y at a requested r = 0.5 (rank matching, monogamous,
     two offspring per couple) from the founders, who are in Hardy-Weinberg and linkage
@@ -195,6 +198,7 @@ am_from_rm:
 # ----------------------------------------------------------------------------------------------
 relatives_rm:
   kind: simulation
+  title: 'Random mating: relatives'
   description: Random monogamous mating, Poisson family sizes, 12 generations (full).
   replicates: 6
   profiles:
@@ -233,6 +237,7 @@ relatives_rm:
 
 relatives_rm_uk:
   kind: simulation
+  title: 'Random mating: relatives (UK matching presets)'
   description: >-
     Random mating with the UK presets (several matching rounds), 12 generations (full). The
     design's rm_multimate.
@@ -278,6 +283,7 @@ relatives_rm_uk:
 
 relatives_am:
   kind: simulation
+  title: 'Assortative mating: relatives'
   description: >-
     Assortative mating at r = 0.5 after random mating, monogamous, Poisson family sizes;
     12 generations in all (full).
@@ -327,6 +333,7 @@ relatives_am:
 
 relatives_am_uk:
   kind: simulation
+  title: 'Assortative mating: relatives (UK matching presets)'
   description: >-
     Assortative mating at r = 0.5 after random mating, with the UK presets; 12 generations in
     all (full).
@@ -391,6 +398,7 @@ relatives_am_uk:
 # ----------------------------------------------------------------------------------------------
 screening_rm_uk:
   kind: simulation
+  title: Random mating on 50 sites (kinship screening)
   description: >-
     As relatives_rm_uk (random mating with the UK presets, so half siblings and half first
     cousins exist) on a genome of 50 unlinked sites, four generations after the founders (so
@@ -440,6 +448,7 @@ screening_rm_uk:
 # ----------------------------------------------------------------------------------------------
 fig_step_sib:
   kind: pedigree
+  title: Step-siblings (figure pedigree)
   description: >-
     fig:step-sib: four parents joined by three matings, one child per mating. A and B are the
     parents of E, B and C of F, C and D of G. Sexes follow from the matings: B mates with A and
@@ -460,6 +469,7 @@ fig_step_sib:
 # every individual has one sex throughout (psgs refuses a mother who is also a father).
 fig_path_example:
   kind: pedigree
+  title: Path example (figure pedigree)
   description: >-
     fig:path-example (A): four generations t to t+3. Q and R are the parents of H; H and N of
     G; G and P of F; i and M of C; C and O of D; K and L of j. The matings are Q-R-K-L and D-E-F
@@ -491,6 +501,7 @@ fig_path_example:
 
 fig_ibd_cousins:
   kind: pedigree
+  title: First cousins (figure pedigree)
   description: >-
     fig:ibd-cousins: full first cousins i and j whose fathers Fi = p(i) and Fj = p(j) are full
     brothers, children of the grandparents GM = m(p(i)) and GF = p(p(i)), the cousins' two
@@ -510,6 +521,7 @@ fig_ibd_cousins:
 
 fig_fractional_degree:
   kind: pedigree
+  title: Half-siblings whose fathers are brothers (figure pedigree)
   description: >-
     fig:fractional-degree: maternal half-siblings i and j (mother M, who marries in at
     generation t+1) whose fathers F1 and F2 are full brothers, children of G1 and G2. The two
@@ -528,6 +540,7 @@ fig_fractional_degree:
 
 fig_double_half_cousins:
   kind: pedigree
+  title: Double half-cousins (figure pedigree)
   description: >-
     fig:double-half-cousins: M and P are mates with no drawn children. a1 and a2 are maternal
     half-siblings (mother M, fathers X1 and X2), b1 and b2 paternal half-siblings (father P,
@@ -560,6 +573,7 @@ fig_double_half_cousins:
 # alleles. The script's (child, parent, parent) triples are read as (child, mother, father).
 ibd_cpaths_half_sib_mating:
   kind: pedigree
+  title: Half-sibling mating (pedigree)
   description: >-
     check_ibd_cpaths "half-sib mating": X (A, B) and Y (A, C) are maternal half-siblings who
     mate; Z and W are their children (inbreeding 1/8).
@@ -576,6 +590,7 @@ ibd_cpaths_half_sib_mating:
 
 ibd_cpaths_double_cousins:
   kind: pedigree
+  title: Double first cousins mating (pedigree)
   description: >-
     check_ibd_cpaths "double cousins": E, F children of A, B; G, H children of C, D; I (E, G)
     and J (H, F) are double first cousins who mate; K is their child (inbreeding 1/8).
@@ -596,6 +611,7 @@ ibd_cpaths_double_cousins:
 
 ibd_cpaths_repeated_sib_mating:
   kind: pedigree
+  title: Repeated full-sibling mating (pedigree)
   description: >-
     check_ibd_cpaths "repeated sib mating": three generations of full-sibling mating (C x D, then
     E x F), so the inbred parents E and F have inbred parents; G and H are their children.
@@ -617,6 +633,7 @@ ibd_cpaths_repeated_sib_mating:
 # tab:ibd-one-gen's General column is nonzero and the maternal and paternal terms differ.
 designed_inbred_sibs:
   kind: pedigree
+  title: 'Designed pedigree: full siblings with an inbred parent'
   description: >-
     E and F are full siblings (children of A and B) and G an unrelated woman (child of C and D).
     F fathers H with his sister E and K with G. H is inbred (f = Theta_EF = 1/4); K is outbred
@@ -654,6 +671,7 @@ designed_inbred_sibs:
 
 pm_mates_t0:
   kind: path_model
+  title: 'Mates in the first assortative generation: genetic and environmental values'
   description: >-
     Two mates at t = 0, the first generation of assortative mating, at the level of genetic and
     environmental values: section 3.2's tab:am-pair-within and tab:am-pair-between (the g, e,
@@ -671,6 +689,7 @@ pm_mates_t0:
 
 pm_mates_t0_alleles:
   kind: path_model
+  title: 'Mates in the first assortative generation: alleles'
   description: >-
     The same mates at the level of alleles (fig:am-pair), two variants: the x cells of
     tab:am-pair-within and tab:am-pair-between, Result 1 (R52) and the sum over variant pairs
@@ -687,6 +706,7 @@ pm_mates_t0_alleles:
 
 pm_offspring_alleles_am1:
   kind: path_model
+  title: 'Child of the first assortative mates: alleles'
   description: >-
     The child o of the t = 0 mates, at the level of alleles: its segregation residuals in the
     first generation of assortative mating (eq:seg-var-allele, eq:seg-var-x at t + 1 = 1). The
@@ -704,6 +724,7 @@ pm_offspring_alleles_am1:
 
 pm_parent_offspring_am1:
   kind: path_model
+  title: Mother and child under assortative mating
   description: >-
     fig:path-diagram-example: mates m and p and their child o in the first generation of
     assortative mating; the caption's Cov[g_o, g_m]. The pair is mother and child.
@@ -720,6 +741,7 @@ pm_parent_offspring_am1:
 
 pm_g_transmit:
   kind: path_model
+  title: 'Parent-offspring trio: genetic-value transmission'
   description: >-
     One parent-offspring trio under random mating, for genetic-value transmission (eq:g-transmit,
     R11): the claims' i is the child.
@@ -744,6 +766,7 @@ pm_g_transmit:
 # co-path (`mating: {copath: null}`): the parents' relatedness is the free k_uv, not a matching.
 pm_one_gen_alleles:
   kind: path_model
+  title: One generation of alleles with related, possibly inbred parents
   description: >-
     fig:ibd-one-gen: founder alleles across one generation, parents possibly inbred and related
     (tab:ibd-one-gen, eq:founder-resid-var, eq:allele-kinship). m and p are the siblings'
@@ -785,6 +808,7 @@ pm_one_gen_alleles:
 
 pm_fig_step_sib:
   kind: path_model
+  title: 'Step-siblings under assortative mating: genetic values'
   description: >-
     fig:step-sib's pedigree at the level of genetic values, its parents (A, B, C, D) the first
     generation of assortative mating: the mating chain A-B-C-D is what joins the step-siblings
@@ -802,6 +826,7 @@ pm_fig_step_sib:
 
 pm_fig_ibd_cousins:
   kind: path_model
+  title: 'First cousins under random mating: genetic values'
   description: >-
     fig:ibd-cousins' pedigree at the level of genetic values under random mating: the full first
     cousins i and j, whose coalescence paths run through their two shared grandparents (R26,
