@@ -724,7 +724,7 @@ pm_g_transmit:
 # k_uv (u of the mother, v of the father; Theta_mp is their mean) are free, so the General
 # column of tab:ibd-one-gen and eq:founder-resid-var are checked in general and the other
 # columns as special cases. This is make_figures.py's ibd_one_generation() with its nodes named
-# xr_<origin>_<individual>, the form pathMgr resolves for a node of a text model. It has no
+# xr_<origin>_<individual> (origin m or p), the family x_founder of `nodes` below. It has no
 # co-path (`mating: {copath: null}`): the parents' relatedness is the free k_uv, not a matching.
 pm_one_gen_alleles:
   kind: path_model
@@ -739,27 +739,29 @@ pm_one_gen_alleles:
     mating: {copath: null}
     basis: [f_m, f_p, k_mm, k_mp, k_pm, k_pp]
     parameters: null
+    index_sets: {origin: [m, p], site: [1]}
+    nodes: {x_founder: 'xr_{origin}_{individual}'}
     text: |
-      latent: xr_mat_mom, xr_pat_mom, xr_mat_dad, xr_pat_dad, xr_mat_sib1, xr_pat_sib1, xr_mat_sib2, xr_pat_sib2
+      latent: xr_m_mom, xr_p_mom, xr_m_dad, xr_p_dad, xr_m_sib1, xr_p_sib1, xr_m_sib2, xr_p_sib2
       real: f_m, f_p, k_mm, k_mp, k_pm, k_pp
-      xr_mat_mom ~~ 1*xr_mat_mom
-      xr_pat_mom ~~ 1*xr_pat_mom
-      xr_mat_dad ~~ 1*xr_mat_dad
-      xr_pat_dad ~~ 1*xr_pat_dad
-      xr_mat_mom ~~ f_m*xr_pat_mom
-      xr_mat_dad ~~ f_p*xr_pat_dad
-      xr_mat_mom ~~ k_mm*xr_mat_dad
-      xr_mat_mom ~~ k_mp*xr_pat_dad
-      xr_pat_mom ~~ k_pm*xr_mat_dad
-      xr_pat_mom ~~ k_pp*xr_pat_dad
-      xr_mat_sib1 ~ 1/2*xr_mat_mom + 1/2*xr_pat_mom
-      xr_mat_sib1 ~~ (1 - f_m)/2*xr_mat_sib1
-      xr_pat_sib1 ~ 1/2*xr_mat_dad + 1/2*xr_pat_dad
-      xr_pat_sib1 ~~ (1 - f_p)/2*xr_pat_sib1
-      xr_mat_sib2 ~ 1/2*xr_mat_mom + 1/2*xr_pat_mom
-      xr_mat_sib2 ~~ (1 - f_m)/2*xr_mat_sib2
-      xr_pat_sib2 ~ 1/2*xr_mat_dad + 1/2*xr_pat_dad
-      xr_pat_sib2 ~~ (1 - f_p)/2*xr_pat_sib2
+      xr_m_mom ~~ 1*xr_m_mom
+      xr_p_mom ~~ 1*xr_p_mom
+      xr_m_dad ~~ 1*xr_m_dad
+      xr_p_dad ~~ 1*xr_p_dad
+      xr_m_mom ~~ f_m*xr_p_mom
+      xr_m_dad ~~ f_p*xr_p_dad
+      xr_m_mom ~~ k_mm*xr_m_dad
+      xr_m_mom ~~ k_mp*xr_p_dad
+      xr_p_mom ~~ k_pm*xr_m_dad
+      xr_p_mom ~~ k_pp*xr_p_dad
+      xr_m_sib1 ~ 1/2*xr_m_mom + 1/2*xr_p_mom
+      xr_m_sib1 ~~ (1 - f_m)/2*xr_m_sib1
+      xr_p_sib1 ~ 1/2*xr_m_dad + 1/2*xr_p_dad
+      xr_p_sib1 ~~ (1 - f_p)/2*xr_p_sib1
+      xr_m_sib2 ~ 1/2*xr_m_mom + 1/2*xr_p_mom
+      xr_m_sib2 ~~ (1 - f_m)/2*xr_m_sib2
+      xr_p_sib2 ~ 1/2*xr_m_dad + 1/2*xr_p_dad
+      xr_p_sib2 ~~ (1 - f_p)/2*xr_p_sib2
 
 pm_fig_step_sib:
   kind: path_model

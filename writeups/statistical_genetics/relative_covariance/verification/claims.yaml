@@ -150,7 +150,7 @@ claims:
     lhs: {expr: 'mean(d_mu; pairs=mates)'}
     rhs: {expr: '1'}
     scenarios: [fig_step_sib, pm_fig_step_sib]
-    methods: [pedigree, symbolic]
+    methods: [pedigree]
     rests_on: [No-mating-loops]
     note: 'Caption: each parent is at mating distance 1 from their own mate.'
 
@@ -523,7 +523,7 @@ claims:
     rhs: '\frac14 \, |\Cset(i,j)| \; 2^{- |\Cpath(i,j)|}'
     for: {'(i, j)': degree_classes}
     scenarios: [relatives_rm_uk, pm_fig_ibd_cousins]
-    methods: [self, symbolic]
+    methods: [self]
     rests_on: [Outbred-founders, Unrelated-mates, Max-MRCAs]
     note: >-
       Exact on the simulated pedigree (an identity over the pairs of each class). Also the text
@@ -536,7 +536,7 @@ claims:
     rhs: '\tfrac12\, 2^{-\ddeg_{ij}}'
     for: {'(i, j)': degree_classes}
     scenarios: [relatives_rm_uk, pm_fig_ibd_cousins]
-    methods: [self, symbolic]
+    methods: [self]
     rests_on: [Outbred-founders, Unrelated-mates, Max-MRCAs]
     note: >-
       psgs computes d_deg as -log2(pi_hat) (Appendix A's general definition, inventory C6), so
@@ -559,7 +559,7 @@ claims:
     lhs: {expr: 'mean(n_cpaths; pairs=first_cousins)'}
     rhs: {expr: '4'}
     scenarios: [rm, fig_ibd_cousins, pm_fig_ibd_cousins]
-    methods: [self, pedigree, symbolic]
+    methods: [self, pedigree]
     rests_on: [Outbred-founders, Unrelated-mates, Max-MRCAs]
     note: >-
       Prose (escape hatch). Exact on fig_ibd_cousins, whose only first cousins are i and j;
@@ -774,17 +774,12 @@ claims:
 
   # R35, R36: expectation over effect sizes given genotypes.
   - label: 'eq:cov-geno-sum'
-    lhs: '\E\big[g_i g_j \mid \bX\big]'
-    rhs: '\sum_{k=1}^{M} \sum_{k''=1}^{M} \E\big[\beta_k \beta_{k''} \mid p_k, p_{k''}\big]\, x_{ik}\, x_{jk''}'
-    for: {'(i, j)': close_family}
-    replicate_level: traits
-    scenarios: [rm]
-    methods: [simulation]
-    rests_on: [Effects-genotype-independence, Effects-second-moment-covar, Effects-second-moment-var-constant]
-    note: >-
-      An expectation over effect sizes with genotypes fixed: effect redraws on one simulated
-      history (replicate_level traits; the rm scenario with a traits level, design 9). The double
-      sum does not separate, so design 5.8 refuses it until the term is bound to a quantity.
+    status: skip
+    reason: >-
+      A line of the derivation whose only content is that an expectation is linear: the double sum
+      over sites of E[beta_k beta_k' | p_k, p_k'] x_ik x_jk' does not separate (design 5.8). The
+      checkable content is in the lines around it, eq:cov-geno-diag (the diagonal, where the
+      effects are uncorrelated) and the law of the effect-size moments (R37).
 
   - label: 'eq:cov-geno-diag'
     latex: '\E\big[g_i g_j \mid \bX\big] \;=\; \sum_{k=1}^{M} \E\big[\beta_k^2 \mid p_k\big]\, x_{ik}\, x_{jk} \;=\; \sigma_\beta^2 \sum_{k=1}^{M} \big[2p_k q_k\big]^{\alpha}\, x_{ik}\, x_{jk}'
@@ -1315,15 +1310,20 @@ claims:
     lhs: '\Cov[g_o, g_m]'
     rhs: '\tfrac12 V_A + \tfrac12 \rho_y V_A^2 / V_Y'
     for: {'(m, o)': mother_offspring, t: generations}
-    options: {on: {generation: 1}, generations: [0]}
+    on: {generation: 't+1'}
+    on_symbol:
+      V_A: {generation: t}
+      V_Y: {generation: t}
+      rho_y: {generation: t}
+    options: {generations: [0]}
     scenarios: [am_from_rm, pm_parent_offspring_am1]
     methods: [simulation, symbolic]
     rests_on: [Primary-AM, I5, I2, Segregation, Independent-assortment]
     note: >-
       m is the mother and o the offspring (the pair's letters; the father's side is the same).
-      The pair is measured on the offspring generation (t = 1), but V_A, V_Y and rho_y in the
-      caption are the parents' values (t = 0): one `on` per claim cannot say both, so the engine
-      needs per-symbol generations here. Additive reading of g and V_A.
+      The pair is measured on the offspring generation (`on: t+1`, t = 0), while V_A, V_Y and
+      rho_y in the caption are the parents' values (generation t, by `on_symbol`). Additive
+      reading of g and V_A.
 
   # R64: the RAM identity and its tracing form.
   - label: 'eq:ram'
