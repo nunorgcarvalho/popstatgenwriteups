@@ -11,8 +11,8 @@
 #                checks/predicates.py), or clauses {pairs, predicate} when part of it is about
 #                some relations only.
 #   path_model   the same over a pathMgr path-model spec, or `assumed` (the model takes the
-#                assumption as given). scenarios.yaml has no path models yet; these are ready for
-#                them, so that a symbolic claim is not `not_applicable` for want of an encoding.
+#                assumption as given), so that a symbolic claim on scenarios.yaml's path models is
+#                not `not_applicable` for want of an encoding.
 #   derived      a measured deviation against a tolerance. With no `tolerance`, the policy of
 #                document.yaml applies (D-0032): `=` 2%, `≈` 5%, a predicted zero 0.01, absolute
 #                for a correlation or fraction and otherwise relative to the `of:` scale.
@@ -499,6 +499,7 @@
         pairs: parent_offspring+full_siblings+grandparent_grandchild+avuncular+first_cousins+unrelated
         pool: true
         members: anchored
+        tolerance: {rel: 0.05}
         scenarios: [screening_rm_uk]
   note: >-
     The screening test of design section 4.3: regress y_i y_j on the genotypic similarity A_ij
@@ -508,7 +509,12 @@
     section 5.8): within parent_offspring the kinship is exactly 1/4 and within unrelated about
     0, so a fit per relation would leave its coefficient undefined there. Also run in
     screening_rm_uk, whose 50 sites spread A and Theta apart (scenarios.yaml); the check runs as
-    well in every scenario where the box is in force at a claim.
+    well in every scenario where the box is in force at a claim. Tolerance: 5% of the main
+    effect for every coefficient (design section 4.3: the also coefficient and the intercept are
+    standardized to fractions of the main effect, and one relative band applies to all). The
+    reason: this assumption exists to justify eq:cov-kinship and eq:cov-degree, approximate
+    claims judged at 5%, so a screening failure smaller than 5% of the main effect cannot move
+    those claims out of their tolerance. An entry-level override, which the user may overrule.
 
 - box: Degree-screened
   checks:
@@ -522,6 +528,7 @@
         pairs: parent_offspring+full_siblings+half_siblings+grandparent_grandchild+avuncular+first_cousins+half_first_cousins+second_cousins
         pool: true
         members: anchored
+        tolerance: {rel: 0.05}
         scenarios: [screening_rm_uk]
   note: >-
     The screening test of design sections 4.3 and 5.8: one regression of y_i y_j on the realized
@@ -539,7 +546,15 @@
     only under non-monogamy and second cousins only from the third generation after the
     founders; where a relation has no pairs it adds none to the pool. Run in screening_rm_uk
     (scenarios.yaml); the check runs as well in every scenario where the box is in force at a
-    claim.
+    claim. Tolerance: 5% of the main effect for every coefficient, as for Kinship-screened and
+    for the same reason (design section 4.3): the assumption exists to justify eq:cov-kinship
+    and eq:cov-degree, approximate claims judged at 5%, so a screening failure smaller than 5%
+    of the main effect cannot move those claims out of their tolerance; an entry-level override
+    the user may overrule. What the test can see: (a) a dependence of the mean cross-product on
+    the degree beyond a linear dependence on kinship, including any curvature in kinship; (b)
+    not a relation-specific effect that does not track the degree (full siblings and
+    parent-offspring pairs are both degree 1), such as an environment shared by siblings, which
+    is Env-indep's per-relation check.
 
 # ------------------------------------------------------------------------------------------------
 # Section 3, Additive genetics under assortative mating
