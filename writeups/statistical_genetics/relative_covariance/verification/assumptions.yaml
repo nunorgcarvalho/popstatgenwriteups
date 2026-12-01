@@ -678,14 +678,15 @@
     be at equilibrium from t = 12 (theory: V_A within 0.4% of its equilibrium value at h^2_0 = 0.5,
     r = 0.5); the related text's "six to ten generations" (R99) is a note, not a claim.
   checks:
+    equilibrium: true
     path_model: assumed
   note: >-
     Measured by the automatic no-trend checks of am_from_rm's equilibrium window (design 4.5), one
     per quantity a claim reads at equilibrium (gamma_k per site, D_{k/k}, the reduced D sums,
     V_A, V_Y, rho_g, rho_y): they come from the scenario's `equilibrium`, so the entry writes no
-    derived check of its own. They are recorded under the claims (flag equilibrium_trend) and do
-    not set this entry's status, which is not_evaluated in a simulation for want of a check
-    of its own. Not checked yet: a sweep over the window start (it is a field of the scenario,
+    derived check of its own. They are recorded under the claims (flag equilibrium_trend), and
+    `checks: {equilibrium: true}` takes this entry's status in a simulation from them (all
+    hold: holds; any violated: violated; otherwise inconclusive). Not checked yet: a sweep over the window start (it is a field of the scenario,
     not of the spec, so a sensitivity block cannot vary it). R99 ("reached after roughly six to
     ten generations", Sunde et al.) is operational as the first window start at which the
     no-trend checks hold.
