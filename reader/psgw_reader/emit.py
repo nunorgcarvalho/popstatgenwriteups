@@ -48,6 +48,9 @@ class Emitter:
         self.ids: set[str] = set()
         self.paragraph_sections = 0
         self.warnings: list[str] = []
+        # The ends of quoted stretches that verification items are anchored at (stage 5,
+        # verification.edge_marks): node id -> where to write them.
+        self.marks: dict[int, dict[str, Any]] = {}
 
     # -- ids --------------------------------------------------------------------------------
 
@@ -145,6 +148,12 @@ class Emitter:
         return "".join(out)
 
     def b_display(self, n: Node) -> str:
+        if n.nid in self.marks:
+            from .verification import render_marked
+            return render_marked(self, n, self.marks[n.nid], self._display)
+        return self._display(n)
+
+    def _display(self, n: Node) -> str:
         body = self.math.get(n.nid, f'<code class="tex">{esc(n["tex"])}</code>')
         attrs = 'class="display"'
         if not n.get("multiline") and n.get("number") is not None:
@@ -265,6 +274,12 @@ class Emitter:
         return "".join(self.inl(n) for n in nodes)
 
     def inl(self, n: Node) -> str:
+        if n.nid in self.marks and n.type != "display":  # a display is marked by b_display
+            from .verification import render_marked
+            return render_marked(self, n, self.marks[n.nid], self._inl)
+        return self._inl(n)
+
+    def _inl(self, n: Node) -> str:
         t = n.type
         if t == "text":
             return esc(n["text"])

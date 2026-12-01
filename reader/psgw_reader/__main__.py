@@ -36,6 +36,9 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--out", type=Path, default=None, help="output folder")
         p.add_argument("--fresh", action="store_true", help="rerun LaTeX even if cached")
         p.add_argument("--node", default="node", help="the node executable")
+        p.add_argument("--bundle", type=Path, default=None,
+                       help="the verification bundle (reader.json); default: "
+                            "verification/report/reader.json beside the document")
     args = ap.parse_args(argv)
 
     if args.cmd == "doctor":
@@ -47,7 +50,7 @@ def main(argv: list[str] | None = None) -> int:
 
     out = args.out or build.default_out(args.doc)
     code, res = build.run(args.doc, out, write_site=(args.cmd == "build"), fresh=args.fresh,
-                          node_bin=args.node)
+                          node_bin=args.node, bundle=args.bundle)
     _print_checks(res)
     if args.cmd == "build" and code == 0:
         print(f"site written to {out}/index.html (build report: {out}/build.json)")

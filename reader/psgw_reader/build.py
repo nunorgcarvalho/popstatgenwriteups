@@ -43,6 +43,8 @@ CHECK_NAMES = {
     "F3": "numbering: every label's number equals the .aux",
     "F4": "references: every \\ref, \\eqref, \\cite, \\assumptionid resolves",
     "F5": "math: every formula typesets in KaTeX with errors thrown",
+    "F6": "verification: every item of the bundle is placed, in the section and order the plan "
+          "recorded (with a bundle of this document)",
 }
 
 
@@ -66,7 +68,8 @@ class Result:
 
     @property
     def ok(self) -> bool:
-        return all(c["status"] == "pass" for k, c in self.checks.items() if k in CHECK_NAMES)
+        # "not run" is F6 without a bundle of this very document; the others never return so.
+        return all(c["status"] != "fail" for k, c in self.checks.items() if k in CHECK_NAMES)
 
 
 @dataclass
@@ -109,8 +112,14 @@ def code_digest() -> str:
     return h.hexdigest()[:16]
 
 
+def default_bundle(doc: Path) -> Path | None:
+    """The bundle beside the document (design 3.1), if there is one."""
+    p = doc.parent / "verification" / "report" / "reader.json"
+    return p if p.exists() else None
+
+
 def run(doc: Path, out: Path, write_site: bool, fresh: bool = False,
-        node_bin: str = "node") -> tuple[int, Result]:
+        node_bin: str = "node", bundle: Path | None = None) -> tuple[int, Result]:
     """Run the pipeline. Exit code 0 when F1 to F5 pass (and, for a build, the site is
     written), 1 when a check fails, 2 when a tool is missing or fails."""
     res = Result()
@@ -192,6 +201,17 @@ def run(doc: Path, out: Path, write_site: bool, fresh: bool = False,
                   if r["number"]]}
         for d in st.displays if d.get("multiline")]
 
+    # Stage 5: verification (design 7.1; F6).
+    vstage = None
+    bundle = bundle if bundle is not None else default_bundle(doc)
+    if bundle is not None:
+        from . import verification
+        try:
+            vstage = verification.run_f6(res, Path(bundle), src, conv, st, math.html, aux["cites"])
+        except verification.BundleError as e:
+            res.warnings.append(f"verification: {e}")
+            return 2, res
+
     if not write_site:
         return (0 if res.ok else 1), res
     if not res.ok:
@@ -204,14 +224,25 @@ def run(doc: Path, out: Path, write_site: bool, fresh: bool = False,
     # Stage 7: emit.
     from .emit import Emitter
     em = Emitter(math.html, aux["cites"], figs, entries)
+    if vstage is not None:
+        em.marks = vstage.marks
     article = em.blocks(conv.root.children)
     res.warnings.extend(em.warnings)
-    write_site_files(out, conv, article, st.title or doc.stem)
+    data_scripts = []
+    if vstage is not None:
+        from . import verification
+        res.report["verification"] = verification.write_data(out, vstage)
+        data_scripts.append("verification.js")
+    else:
+        for stale in [out / "data" / "verification.js", *(out / "data" / "items").glob("*.js")]:
+            stale.unlink(missing_ok=True)
+    write_site_files(out, conv, article, st.title or doc.stem, data_scripts)
     res.report["inputs"] = {str(p.relative_to(REPO_DIR)) if p.is_relative_to(REPO_DIR) else str(p):
                             latex.file_digest(p) for p in inputs.all_files}
     res.report["glossary"] = "not loaded: the glossary layer (task T5) is not part of this build"
-    res.report["verification"] = "not loaded: the verification layer (task T6) is not part " \
-                                 "of this build"
+    if vstage is None:
+        res.report["verification"] = "not loaded: no bundle (--bundle, or " \
+                                     "verification/report/reader.json beside the document)"
     write_build_json(out, doc, res)
     return 0, res
 
@@ -244,7 +275,8 @@ def stage_figures_and_bib(doc: Path, src: str, conv: Conversion, run1: latex.Lat
     return figs, entries
 
 
-def write_site_files(out: Path, conv: Conversion, article: str, title: str) -> None:
+def write_site_files(out: Path, conv: Conversion, article: str, title: str,
+                     data_scripts: list[str] | None = None) -> None:
     import jinja2
 
     assets = out / "assets"
@@ -271,7 +303,8 @@ def write_site_files(out: Path, conv: Conversion, article: str, title: str) -> N
     env = jinja2.Environment(loader=jinja2.FileSystemLoader(str(TEMPLATES)),
                              autoescape=False, keep_trailing_newline=True)
     page = env.get_template("page.html.j2").render(title=title, article=article,
-                                                   scripts=scripts, head_scripts=head_scripts)
+                                                   scripts=scripts, head_scripts=head_scripts,
+                                                   data_scripts=data_scripts or [])
     (out / "index.html").write_text(page)
     (out / "document.json").write_text(json.dumps(conv.root.to_json()))
 
