@@ -144,3 +144,19 @@ def test_real_document_check(tmp_path):
     assert code == 0, {k: v for k, v in res.checks.items() if v["status"] != "pass"}
     rows = [[r["number"] for r in d["rows"]] for d in res.report["multiline_displays"]]
     assert ["1.7a", "1.7b"] in rows and ["1.33a", "1.33b"] in rows
+
+
+def test_short_math_keeps_its_punctuation():
+    """A short formula stays on one line with the punctuation right after it and an opening
+    bracket right before it (TeX never breaks there); a long one keeps its break points."""
+    from psgw_reader.emit import Emitter
+    from psgw_reader.tex.ir import Node
+
+    base = '<span class="base">x</span>'
+    short, long_ = Node("math", tex="a"), Node("math", tex="a=b+c")
+    em = Emitter({short.nid: base, long_.nid: base * 3}, {})
+    h = em.inline([Node("text", text="see ("), short, Node("text", text="), and so on")])
+    assert h == ('see <span class="mglue">(<span class="math" data-tex="a">' + base
+                 + '</span>),</span> and so on')
+    h = em.inline([Node("text", text="so "), long_, Node("text", text=".")])
+    assert 'mglue' not in h and h.endswith('</span>.')

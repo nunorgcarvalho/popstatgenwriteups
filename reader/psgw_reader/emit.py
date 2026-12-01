@@ -23,6 +23,10 @@ INLINE_TAGS = {"emph": "em", "strong": "strong", "code": "code", "sup": "sup"}
 FLOAT_NAMES = {"figure": "Figure", "table": "Table"}     # LaTeX's \figurename, \tablename
 BOX_NOTE_NAMES = {"related": "Related:", "justification": "Justification:",
                   "bundles": "Commonly bundled into:"}    # the words config.sty prints
+# Punctuation that may not begin a line after inline math, or end one before it (Emitter.inline).
+TRAILING_PUNCT = re.compile(r"[.,;:!?)\]\u2019\u201d]+")
+LEADING_PUNCT = re.compile(r"[(\[\u2018\u201c]+$")
+MAX_GLUED_BASES = 2
 
 
 def esc(s: str) -> str:
@@ -271,7 +275,25 @@ class Emitter:
     # -- inline -----------------------------------------------------------------------------
 
     def inline(self, nodes: list[Node]) -> str:
-        return "".join(self.inl(n) for n in nodes)
+        parts = [self.inl(n) for n in nodes]
+        # A browser may break a line between inline math and the punctuation right after it, or
+        # after an opening bracket right before it, which TeX never does. Short formulas (at
+        # most two of KaTeX's breakable pieces) are kept on one line with that punctuation; a
+        # longer one keeps its own break points.
+        for i, n in enumerate(nodes):
+            if n.type != "math" or parts[i].count('class="base"') > MAX_GLUED_BASES:
+                continue
+            pre = LEADING_PUNCT.search(parts[i - 1]) if i > 0 else None
+            post = TRAILING_PUNCT.match(parts[i + 1]) if i + 1 < len(parts) else None
+            if not (pre or post):
+                continue
+            body = (pre.group(0) if pre else "") + parts[i] + (post.group(0) if post else "")
+            parts[i] = f'<span class="mglue">{body}</span>'
+            if pre:
+                parts[i - 1] = parts[i - 1][:pre.start()]
+            if post:
+                parts[i + 1] = parts[i + 1][post.end():]
+        return "".join(parts)
 
     def inl(self, n: Node) -> str:
         if n.nid in self.marks and n.type != "display":  # a display is marked by b_display

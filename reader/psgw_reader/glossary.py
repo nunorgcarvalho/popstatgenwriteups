@@ -1152,9 +1152,10 @@ def rich_text(s: str, math: Callable[[str], str], box_href: Callable[[str, str],
 
         h = re.sub(r"\\(assumptionid|approximationid)\{([^{}]*)\}", box, h)
         out.append(h)
-    # Punctuation right after a formula stays on its line.
+    # Punctuation right after a formula, or an opening bracket right before it, stays on its line.
     joined = "".join(out).strip()
-    return re.sub(r"(\x00g\d+\x00)([.,;:!?)\]]+)", r'<span class="g-nobr">\1\2</span>', joined)
+    return re.sub(r"([(\[\u2018\u201c]+\x00g\d+\x00[.,;:!?)\]\u2019\u201d]*|\x00g\d+\x00[.,;:!?)\]\u2019\u201d]+)",
+                  r'<span class="g-nobr">\1</span>', joined)
 
 
 # make_glossary.py's note, used when the script is not found beside the glossary.
