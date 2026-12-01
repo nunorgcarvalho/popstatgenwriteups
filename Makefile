@@ -1,4 +1,5 @@
-TEXFILES := $(shell find writeups -name '*.tex' | sort)
+# A glossary.tex is a generated fragment that its writeup \inputs, not a document of its own.
+TEXFILES := $(shell find writeups -name '*.tex' ! -name 'glossary.tex' | sort)
 PDFS := $(TEXFILES:.tex=.pdf)
 
 .PHONY: all clean
@@ -10,11 +11,17 @@ all: $(PDFS)
 # without it a regenerated figure would not trigger a rebuild.
 .SECONDEXPANSION:
 
-%.pdf: %.tex bib/references.bib tex/config.sty tex/macros.sty $$(wildcard $$(dir $$@)figures/*.tikz)
+%.pdf: %.tex bib/references.bib tex/config.sty tex/macros.sty $$(wildcard $$(dir $$@)figures/*.tikz) $$(subst .yaml,.tex,$$(wildcard $$(dir $$@)glossary.yaml))
 	cd $(dir $<) && pdflatex -interaction=nonstopmode $(notdir $<)
 	cd $(dir $<) && bibtex $(basename $(notdir $<))
 	cd $(dir $<) && pdflatex -interaction=nonstopmode $(notdir $<)
 	cd $(dir $<) && pdflatex -interaction=nonstopmode $(notdir $<)
+
+# A writeup's glossary (its terms and notation, read by its appendix and by other tools) is kept
+# as data in glossary.yaml; this renders it into the glossary.tex fragment the writeup \inputs.
+PYTHON ?= python3
+%/glossary.tex: %/glossary.yaml scripts/make_glossary.py
+	$(PYTHON) scripts/make_glossary.py $<
 
 clean:
 	find writeups -type f \( -name '*.aux' -o -name '*.bbl' -o -name '*.bcf' -o -name '*.blg' -o -name '*.fdb_latexmk' -o -name '*.fls' -o -name '*.log' -o -name '*.out' -o -name '*.run.xml' -o -name '*.synctex.gz' \) -delete

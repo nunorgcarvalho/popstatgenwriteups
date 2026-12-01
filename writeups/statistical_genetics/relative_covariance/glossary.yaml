@@ -1,0 +1,1965 @@
+# Glossary of relative_covariance.tex: its terms, notation and graph objects, as data.
+#
+# This file is the single source. scripts/make_glossary.py renders it into glossary.tex, which
+# the document \inputs in Appendix "Terminology and notation" (app:terminology); a web reader
+# or any other tool reads this file directly (it is plain YAML; `make_glossary.py --json` also
+# writes the same data as JSON). Edit this file, never glossary.tex.
+#
+# SCHEMA (version 1)
+#
+# Top level
+#   schema_version  1. Bumped only when a key changes meaning or becomes required.
+#   document        which writeup the glossary belongs to:
+#     id            short, stable name of the writeup (relative_covariance). A glossary entry is
+#                   addressed across writeups as <document id>:<entry id>.
+#     title         the writeup's title.
+#     source        the .tex file, relative to this file.
+#     macros        the macros file the LaTeX in this glossary uses, relative to this file.
+#     intro         one or two sentences printed above the tables in the appendix (text field).
+#   kinds           ordered list of the kinds of entry; the appendix prints one table per kind,
+#                   in this order, and a web page can group or style by kind. Each kind has:
+#     id            the value used by entries' `kind`.
+#     title         heading of the kind's table.
+#     description   one line on what belongs to the kind.
+#   entries         list of glossary entries, in the order they are printed within their kind
+#                   (the order in which the document introduces them).
+#
+# Entry keys
+#   id            required. Stable, unique within the file, lowercase kebab-case
+#                 ([a-z0-9]+(-[a-z0-9]+)*). Never reuse an id for a different meaning; a web
+#                 page can use it as an anchor (#gloss-<id>), and the PDF sets a link target
+#                 gloss:<id> on every entry.
+#   term          the name, in the document's wording (text field). Optional when the document
+#                 gives the object a symbol but no name; at least one of term and symbol is set.
+#   symbol        the notation, as LaTeX math without $ delimiters, written with the document's
+#                 own macros (\Theta_{ij}, \dmu_{ij}, \Tchain^{(t)}(a)). Index letters are the
+#                 document's own (i, j individuals; k, l variants; u, v parents of origin).
+#   forms         optional list of other spellings of the same notation that the document uses
+#                 (generation-specific versions, matrix and vector forms, ...). Same format as
+#                 symbol. A web page that matches symbols in the text should try symbol and forms.
+#   kind          required. One of the ids under `kinds`.
+#   definition    required. A short definition (text field), one to three sentences, following
+#                 the document's own wording where it gives one.
+#   draft         true when the definition was composed for this glossary rather than quoted or
+#                 closely followed from the document, so the author can review it. Omitted (false)
+#                 otherwise. The appendix marks draft entries with a dagger.
+#   introduced_as how the document marks the term where it introduces it: `bold` (a term used
+#                 with largely the same name and definition throughout the literature) or
+#                 `emphasis` (a term that may only appear or be defined in this document); see
+#                 "Terminology and notation" in Section 0. Omitted when the term is not marked.
+#                 The appendix sets bold terms in bold and emphasized ones in italics.
+#   domain        optional, LaTeX math: the set of values the document states for the symbol,
+#                 e.g. '[0,1]' or '\mathbb{Z}_{\geq 0} \cup \{\infty\}'.
+#   label         where the entry is defined or first used: a LaTeX \label of the document
+#                 (eq:..., sec:..., fig:..., tab:..., app:...), or the anchor of an assumption or
+#                 approximation box, written assumption.<Id> or approximation.<Id> (the
+#                 document's own hyperref anchors). Omitted only for Section 0, which has no labels.
+#   related       optional list of entry ids of this file (other writeups: <document id>:<id>).
+#   aliases       optional list of other names for the term (text fields), for search.
+#   symbols_yaml  optional list of ids of verification/symbols.yaml (branch `verification`) that
+#                 this entry corresponds to; several when the document's generation-specific or
+#                 matrix forms have their own ids there.
+#   review        optional note to the author about the entry (why it is a draft, a possible
+#                 slip in the text, a choice to confirm). Never printed.
+#
+# Text fields (intro, term, definition, aliases) use a small LaTeX subset, so that a web page can
+# render them with KaTeX alone: plain words; inline math in $...$ with the document's macros;
+# -- for an en dash; ``...'' for quotes; \emph{...}; and \assumptionid{Id} / \approximationid{Id}
+# for a box. No other text-mode commands, no \ref, no display math. make_glossary.py checks this.
+#
+# Adding a writeup: copy this header, set `document`, keep the kinds that apply, and add a
+# Makefile-visible glossary.yaml next to the writeup's .tex (see the Makefile rule).
+
+schema_version: 1
+
+document:
+  id: relative_covariance
+  title: Relative Covariance
+  source: relative_covariance.tex
+  macros: ../../../tex/macros.sty
+  intro: >-
+    The tables below list every term and symbol the document defines, grouped by kind, with
+    where each is defined or first used.
+    As in the main text, a term in bold is used with largely the same name and definition
+    throughout the literature, while a term in italics may only appear in this document.
+
+kinds:
+  - id: information
+    title: Categories of information
+    description: the kinds of information about a population that the document conditions on.
+  - id: quantity
+    title: Variables and parameters
+    description: values of individuals, alleles, variants, pairs and populations.
+  - id: function
+    title: Functions and indicators
+    description: maps and indicator functions.
+  - id: index
+    title: Indices and individuals
+    description: index letters, generations, and the notation for relatives of an individual.
+  - id: graph-object
+    title: Graphs, chains, and paths
+    description: pedigree and allele-level objects of descent and their distances, as in the appendix on graphs, chains, and paths.
+  - id: path-analysis
+    title: Path analysis
+    description: the vocabulary of path diagrams, as in the appendix on path analysis.
+  - id: term
+    title: Other terms
+    description: concepts named in the text that carry no symbol of their own.
+  - id: convention
+    title: Notation conventions
+    description: what a typeface, accent, arrow or superscript says about a symbol.
+
+entries:
+
+  # ==============================================================================================
+  # Categories of information
+  # ==============================================================================================
+  - id: phenotypic-information
+    term: phenotypic information
+    symbol: '\Yinfo'
+    kind: information
+    definition: All phenotypic information regarding the population, e.g., measured phenotypes.
+    label: sec:pheno-form
+    related: [phenotype, information-pair]
+    symbols_yaml: [Y_info]
+
+  - id: genetic-information
+    term: genetic information
+    symbol: '\Ginfo'
+    forms: ['\Ginfo_i']
+    kind: information
+    definition: >-
+      All genetic information of the population, e.g., genotyped biallelic variants and allele
+      frequencies; $\Ginfo_i$ is that of individual $i$.
+    label: sec:pheno-form
+    related: [genetic-value, genotype-matrix]
+    symbols_yaml: [G_info]
+
+  - id: environmental-information
+    term: environmental information
+    symbol: '\Einfo'
+    forms: ['\Einfo_i']
+    kind: information
+    definition: >-
+      All non-genetic (i.e., environmental) information of the population, e.g., shared and
+      unique environment and ``random'' noise.
+    label: sec:pheno-form
+    related: [environmental-value]
+    symbols_yaml: [E_info]
+
+  - id: environment
+    symbol: '\mathbf{e}'
+    kind: information
+    definition: >-
+      The environment that the population exists in, which grounds any discussion of the
+      ``biological'' effects of variants.
+    label: sec:effect-sizes
+    related: [effect-size]
+    symbols_yaml: [environment]
+
+  - id: functional-information
+    term: functional information
+    symbol: '\Binfo_k'
+    forms: ['\Binfo']
+    kind: information
+    introduced_as: emphasis
+    definition: >-
+      The biological and trait-relevant properties of a variant $k$ that inform its effect size,
+      e.g., functional annotations or local recombination rate.
+    label: sec:effect-sizes
+    aliases: [biological information]
+    related: [effect-size, effect-size-function]
+    symbols_yaml: [B_info]
+
+  - id: pedigree
+    term: pedigree
+    symbol: '\Pinfo'
+    kind: information
+    introduced_as: bold
+    definition: >-
+      The familial relations between individuals in a population: a graph whose nodes are
+      individuals and whose edges are matings and meioses.
+    label: sec:pedpath
+    related: [mating-graph, meiosis-graph, pedigree-path]
+    symbols_yaml: [P_info]
+
+  - id: transmission-information
+    term: transmission information
+    symbol: '\Tinfo'
+    kind: information
+    definition: >-
+      Which parental alleles were inherited by each individual in the population, e.g., phasing,
+      allelic parent-of-origin, IBD segments and recombination. Conditioning on $\Tinfo$
+      implicitly conditions on the pedigree $\Pinfo$.
+    label: sec:transmission
+    related: [transmission-indicator, ibd]
+    symbols_yaml: [T_info]
+
+  - id: information-pair
+    symbol: '\Iinfo_{ij}'
+    kind: information
+    definition: A shorthand for any information about a pair of individuals $i$ and $j$.
+    label: sec:random-mating
+    symbols_yaml: [I_info]
+
+  # ==============================================================================================
+  # Variables and parameters
+  # ==============================================================================================
+  - id: phenotype
+    term: phenotype
+    symbol: 'y_i'
+    forms: ['y']
+    kind: quantity
+    introduced_as: bold
+    definition: >-
+      A specific phenotype we are studying, centered such that $\E[y] = 0$; $y_i$ is the
+      phenotypic value of individual $i$, a function $f_y$ of their genetic and environmental
+      information.
+    label: eq:pheno-function
+    aliases: [phenotypic value]
+    related: [genetic-value, environmental-value, phenotypic-variance]
+    symbols_yaml: [y]
+
+  - id: genetic-value
+    term: genetic value
+    symbol: 'g_i'
+    forms: ['g']
+    kind: quantity
+    introduced_as: bold
+    definition: >-
+      The part of the phenotype that is a centered function of genetic information only,
+      $g_i := f_g(\Ginfo_i) - \E[f_g(\Ginfo_i)]$. Under the linear additive model,
+      $g_i = \sum_k \beta_k x_{ik}$, and it can also be called a breeding value.
+    label: eq:additive-pheno-g
+    aliases: [breeding value]
+    related: [phenotype, environmental-value, additive-variance, genetic-value-residual]
+    symbols_yaml: [g]
+
+  - id: environmental-value
+    term: environmental value
+    symbol: 'e_i'
+    forms: ['e']
+    kind: quantity
+    introduced_as: bold
+    definition: >-
+      The part of the phenotype that is a centered function of environmental information only,
+      $e_i := f_e(\Einfo_i) - \E[f_e(\Einfo_i)]$, so that $y_i = g_i + e_i$.
+    label: eq:additive-pheno-e
+    related: [phenotype, genetic-value, environmental-variance]
+    symbols_yaml: [e]
+
+  - id: allele-count
+    term: haploid alternate allele count
+    symbol: 'G^{(u)}_{ik}'
+    kind: quantity
+    domain: '\{0,1\}'
+    definition: >-
+      Individual $i$'s allele at variant $k$ inherited from parent $u \in \{m,p\}$, coded $0$ for
+      the reference allele and $1$ for the alternate allele.
+    label: sec:pheno-form
+    related: [genotype, centered-allele, reference-allele, alternate-allele]
+    symbols_yaml: [G_allele]
+
+  - id: number-of-variants
+    term: number of variants
+    symbol: 'M'
+    kind: quantity
+    domain: '\mathbb{Z}_{>0}'
+    definition: >-
+      The number of biallelic variants through whose alleles an individual's genetic information
+      determines their genetic value.
+    label: assumption.Biallelic
+    related: [variant, number-of-genotyped-variants, effective-number-of-variants]
+    symbols_yaml: [M]
+
+  - id: genotype
+    term: genotype
+    symbol: 'G_{ik}'
+    kind: quantity
+    introduced_as: bold
+    domain: '\{0,1,2\}'
+    definition: >-
+      The sum of an individual's two haploid alternate allele counts at a variant,
+      $G_{ik} := G^{(m)}_{ik} + G^{(p)}_{ik}$.
+    label: eq:genotype
+    related: [allele-count, centered-genotype, genotype-matrix]
+    symbols_yaml: [G]
+
+  - id: effect-size
+    term: effect size
+    symbol: '\beta_k'
+    forms: ['\bbeta']
+    kind: quantity
+    introduced_as: bold
+    domain: '\R'
+    definition: >-
+      The slope of the linear function that describes a variant's effect on the genetic value,
+      $f_g^{(k)} = \beta_k G_{ik}$; $\bbeta$ collects them over variants. A variant is causal if
+      and only if $\beta_k \neq 0$. Effect sizes are fixed, determined by the variant's
+      functional information, but are often treated as random variables.
+    label: eq:linearity
+    aliases: [causal effect size]
+    related: [standardized-effect-size, functional-information, marginal-effect-size, causal-variant]
+    symbols_yaml: [beta, beta_vector]
+
+  - id: allele-frequency
+    term: allele frequency
+    symbol: 'p_k'
+    kind: quantity
+    introduced_as: bold
+    domain: '(0,1)'
+    definition: >-
+      The expected allele of an individual at variant $k$, $p_k := \E[G^{(u)}_{ik}]$. The expected
+      genotype is twice the allele frequency, $\E[G_{ik}] = 2 p_k$, and the allele frequency is
+      the same in every generation.
+    label: eq:allele-freq
+    related: [allele-frequency-shorthand, polymorphic]
+    symbols_yaml: [p]
+
+  - id: allele-frequency-shorthand
+    symbol: 'q_k'
+    kind: quantity
+    definition: >-
+      Shorthand for $1 - p_k$, so that the variance of an allele is written
+      $\Var[G^{(u)}_{ik}] = p_k q_k$.
+    label: sec:standardization
+    related: [allele-frequency]
+    symbols_yaml: [q]
+
+  - id: centered-allele
+    term: centered allele
+    symbol: 'x^{(u)}_{ik}'
+    kind: quantity
+    introduced_as: emphasis
+    domain: '(-1,1)'
+    definition: >-
+      An allele minus its allele frequency, $x^{(u)}_{ik} := G^{(u)}_{ik} - p_k$, with mean zero
+      and variance $p_k q_k$.
+    label: eq:centered-allele
+    related: [allele-count, centered-genotype, standardized-allele, founder-allele]
+    symbols_yaml: [x_allele]
+
+  - id: centered-genotype
+    term: centered genotype
+    symbol: 'x_{ik}'
+    kind: quantity
+    introduced_as: emphasis
+    domain: '(-2,2)'
+    definition: >-
+      The sum of an individual's two centered alleles,
+      $x_{ik} := x^{(m)}_{ik} + x^{(p)}_{ik} = G_{ik} - 2 p_k$, with mean zero.
+    label: eq:centered-genotype
+    related: [genotype, centered-allele, standardized-genotype, genotype-matrix]
+    symbols_yaml: [x]
+
+  - id: standardized-allele
+    term: standardized allele
+    symbol: '\tilde{x}^{(u)}_{ik}'
+    kind: quantity
+    introduced_as: emphasis
+    domain: '\R'
+    definition: >-
+      A centered allele divided by $\sqrt{2 p_k q_k}$; its variance is always $\tfrac12$.
+    label: eq:standardized
+    related: [centered-allele, standardized-genotype]
+    symbols_yaml: [x_allele_std]
+
+  - id: standardized-genotype
+    term: standardized genotype
+    symbol: '\tilde{x}_{ik}'
+    kind: quantity
+    introduced_as: emphasis
+    domain: '\R'
+    definition: >-
+      A centered genotype divided by $\sqrt{2 p_k q_k}$; under random mating its variance is
+      approximately one.
+    label: eq:standardized
+    related: [centered-genotype, standardized-allele, genotypic-similarity]
+    symbols_yaml: [x_std]
+
+  - id: standardized-effect-size
+    term: standardized effect size
+    symbol: '\tilde{\beta}_k'
+    kind: quantity
+    introduced_as: emphasis
+    definition: >-
+      An effect size scaled by the allele-frequency term, $\tilde{\beta}_k := \beta_k \sqrt{2 p_k q_k}$,
+      so that $g_i = \sum_k \tilde{\beta}_k \tilde{x}_{ik}$.
+    label: eq:standardized-effect
+    related: [effect-size, standardized-genotype]
+    symbols_yaml: [beta_std]
+
+  - id: sign-indicator
+    term: sign indicator
+    symbol: '\delta_k'
+    kind: quantity
+    domain: '\{-1, 1\}'
+    definition: >-
+      The sign of a variant's effect size, which depends on how its alleles are encoded:
+      $\beta_k := \delta_k \sqrt{\fbeta(\Binfo_k)}$.
+    label: eq:effect-size-function
+    related: [effect-size, effect-size-function]
+    symbols_yaml: [delta]
+
+  - id: additive-variance
+    term: additive genetic variance
+    symbol: 'V_A'
+    forms: ['\VAt', '\VAo', '\VAeq']
+    kind: quantity
+    introduced_as: bold
+    domain: '\R_{\geq 0}'
+    definition: >-
+      The variance of the genetic value of a random individual from the population, conditioned
+      on the population's genotypic information and known effect sizes,
+      $V_A := \Var[g_i \mid \Ginfo, \bbeta]$. Under assortative mating it varies across
+      generations, $\VAt$.
+    label: eq:additive-variance
+    aliases: [additive variance]
+    related: [genetic-value, phenotypic-variance, heritability]
+    symbols_yaml: [V_A, V_A_t, V_A0, V_A_eq]
+
+  - id: environmental-variance
+    term: environmental variance
+    symbol: 'V_E'
+    kind: quantity
+    introduced_as: bold
+    domain: '\R_{\geq 0}'
+    definition: The variance of the environmental value, $V_E := \Var[e_i \mid \Einfo]$.
+    label: eq:environmental-variance
+    related: [environmental-value, phenotypic-variance]
+    symbols_yaml: [V_E]
+
+  - id: phenotypic-variance
+    term: phenotypic variance
+    symbol: 'V_Y'
+    forms: ['\VYt', '\VYo', '\VYeq']
+    kind: quantity
+    introduced_as: bold
+    domain: '\R_{\geq 0}'
+    definition: >-
+      The variance of the phenotypic value, $V_Y := \Var[y_i \mid \Ginfo, \bbeta, \Einfo]$; in
+      generation $t$, $\VYt = \VAt + V_E$.
+    label: eq:phenotypic-variance
+    related: [phenotype, additive-variance, environmental-variance, heritability]
+    symbols_yaml: [V_Y, V_Y_t, V_Y0, V_Y_eq]
+
+  - id: heritability
+    term: heritability
+    symbol: 'h^2'
+    forms: ['\hsqt', '\hsqo', '\hsqeq']
+    kind: quantity
+    introduced_as: bold
+    domain: '[0,1]'
+    definition: >-
+      $h^2 := V_A / V_Y$. Given the document's trait architecture, this best reflects
+      narrow-sense heritability, the proportion of trait variance attributable to additive genetic
+      effects; $\hsqt$ is the generation-specific heritability.
+    label: eq:heritability
+    aliases: [narrow-sense heritability]
+    related: [additive-variance, phenotypic-variance]
+    symbols_yaml: [h2, h2_t, h2_0, h2_eq]
+
+  - id: generation-of-individual
+    symbol: 't_i'
+    forms: ['t_a']
+    kind: quantity
+    domain: '\mathbb{Z}'
+    definition: >-
+      The generation that individual $i$ belongs to; $t_a$ is the generation of the individual
+      carrying allele $a$.
+    label: sec:lineal-chains
+    related: [generation, lineal-distance]
+    symbols_yaml: [t_birth, t_allele]
+    review: >-
+      t_a is used (for the transmission chain) but not defined in the text; the second clause is
+      my reading of it.
+
+  - id: transmission-indicator
+    term: transmission indicator
+    symbol: 'T^{(u)}_{ik}'
+    kind: quantity
+    domain: '\{0,1\}'
+    definition: >-
+      An indicator for whether the maternally-inherited ($1$) or paternally-inherited ($0$) allele
+      of parent $u(i)$ was transmitted to $i$ at variant $k$; under independent assortment, an
+      independent $\mathrm{Bernoulli}(\tfrac12)$ trial.
+    label: eq:segregation
+    aliases: [transmission state]
+    related: [segregation-residual, transmission-information, transmission-state-vector]
+    symbols_yaml: [T]
+
+  - id: segregation-residual
+    term: segregation residual
+    symbol: 'x^{\perp(u)}_{ik}'
+    forms: ['x^{\perp(u)\;(t+1)}_{ik}']
+    kind: quantity
+    definition: >-
+      The part of an offspring's allele not given by the mean of the transmitting parent's two
+      alleles, $x^{(u)}_{ik} = \tfrac12 x_{u(i),k} + x^{\perp(u)}_{ik}$. It is uncorrelated with
+      the parental genotype but not independent of it.
+    label: eq:allele-transmit-resid
+    related: [segregation-variance, genotype-segregation-residual, transmission-indicator]
+    symbols_yaml: [x_perp_allele]
+
+  - id: genotype-segregation-residual
+    term: genotype residual
+    symbol: 'x^{\perp}_{ik}'
+    forms: ['x^{\perp\;(t+1)}_{ik}']
+    kind: quantity
+    definition: >-
+      The sum of an offspring's two allele segregation residuals,
+      $x^{\perp}_{ik} := x^{\perp(m)}_{ik} + x^{\perp(p)}_{ik}$; it has mean zero given both
+      parents' alleles.
+    label: eq:genotype-transmit
+    related: [segregation-residual, genetic-value-residual]
+    symbols_yaml: [x_perp]
+
+  - id: genetic-value-residual
+    term: genetic value residual
+    symbol: 'g^{\perp}_i'
+    kind: quantity
+    definition: >-
+      $g^{\perp}_i := \sum_k \beta_k x^{\perp}_{ik}$, so that
+      $g_i = \tfrac12 g_{m(i)} + \tfrac12 g_{p(i)} + g^{\perp}_i$; it has mean zero given the
+      parents' alleles.
+    label: eq:g-transmit
+    related: [genetic-value, genotype-segregation-residual]
+    symbols_yaml: [g_perp]
+    review: The text calls it "the residual"; "genetic value residual" is my name for it.
+    draft: true
+
+  - id: segregation-variance
+    term: segregation variance
+    symbol: '\Var\big[x^{\perp(u)\;(t+1)}_{ik}\big]'
+    kind: quantity
+    definition: >-
+      The variance of the segregation residual. It equals $\tfrac12(p_k q_k - D^{(t)}_{k/k})$, so
+      parents whose two alleles are correlated (through inbreeding or assortative mating) pass on
+      alleles with lower segregation variance.
+    label: eq:seg-var-allele
+    related: [segregation-residual, hwd-coefficient]
+    symbols_yaml: [x_perp_allele]
+
+  - id: ibs-proportion
+    term: IBS proportion
+    symbol: '\overline{\IBS}_{ij}'
+    kind: quantity
+    introduced_as: bold
+    definition: >-
+      The average IBS value across all same-variant allele pairs between two individuals.
+    label: eq:ibs-proportion
+    related: [ibs, genotypic-similarity]
+    symbols_yaml: [IBS_bar]
+
+  - id: genotypic-similarity
+    term: genotypic similarity
+    symbol: 'A_{ij}'
+    kind: quantity
+    introduced_as: emphasis
+    domain: '\R'
+    definition: >-
+      An IBS-based measure of relatedness equivalent to the average standardized genotype
+      cross-product across all same-variant pairs, $A_{ij} := \frac{1}{M}\sum_k \tilde{x}_{ik} \tilde{x}_{jk}$.
+      Since genotypes are standardized, rarer variants contribute relatively more.
+    label: eq:grm
+    related: [grm, genotypic-similarity-hat, ibs-proportion, coefficient-of-relatedness]
+    symbols_yaml: [A]
+
+  - id: grm
+    term: genetic relationship matrix (GRM)
+    symbol: '\bA'
+    kind: quantity
+    introduced_as: bold
+    definition: The matrix of genotypic similarities $A_{ij}$ over all pairs $i, j$.
+    label: sec:ibs
+    aliases: [GRM]
+    related: [genotypic-similarity]
+    symbols_yaml: [GRM]
+
+  - id: number-of-genotyped-variants
+    term: number of genotyped variants
+    symbol: 'M_T'
+    kind: quantity
+    definition: >-
+      The number of genotyped variants, ordered first, $k \in \{1, \dots, M_T\}$, with
+      $M_T \leq M$; the remaining variants are ungenotyped.
+    label: eq:grm-hat
+    related: [number-of-variants, genotypic-similarity-hat]
+    symbols_yaml: [M_T]
+
+  - id: genotypic-similarity-hat
+    term: genotypic similarity from genotyped variants
+    symbol: '\widehat{A}_{ij}'
+    kind: quantity
+    definition: >-
+      Genotypic similarity computed from the genotyped variants only, an estimate of the true
+      genotypic similarity.
+    label: eq:grm-hat
+    related: [genotypic-similarity, number-of-genotyped-variants]
+    symbols_yaml: [A_hat]
+
+  - id: ibd-state
+    term: IBD state
+    symbol: '\Theta^{(uv)}_{ijk}'
+    kind: quantity
+    domain: '\{0,1\}'
+    definition: >-
+      The IBD state of two alleles, $\Theta^{(uv)}_{ijk} := \IBD(G^{(u)}_{ik}, G^{(v)}_{jk})$:
+      $1$ if a recent coalescence path joins them, otherwise $0$. It is the allele-specific
+      version of the coefficient of kinship.
+    label: eq:allele-kinship-def
+    aliases: [allele-specific coefficient of kinship]
+    related: [ibd, coefficient-of-kinship, expected-ibd-state]
+    symbols_yaml: [Theta_uv]
+
+  - id: coefficient-of-kinship
+    term: coefficient of kinship
+    symbol: '\Theta_{ij}'
+    kind: quantity
+    introduced_as: bold
+    domain: '[0,1]'
+    definition: >-
+      The proportion of allele pairs between two individuals that are IBD,
+      $\Theta_{ij} := \frac{1}{4M}\sum_k \sum_{u,v} \Theta^{(uv)}_{ijk}$.
+    label: eq:kinship
+    aliases: [kinship, kinship coefficient]
+    related: [ibd-state, coefficient-of-relatedness, expected-kinship]
+    symbols_yaml: [Theta]
+
+  - id: coefficient-of-relatedness
+    term: coefficient of relatedness
+    symbol: '\pi_{ij}'
+    kind: quantity
+    introduced_as: bold
+    domain: '[0,2]'
+    definition: Twice the coefficient of kinship, $\pi_{ij} := 2\Theta_{ij}$.
+    label: eq:relatedness
+    aliases: [relatedness]
+    related: [coefficient-of-kinship, expected-relatedness, genotypic-similarity]
+    symbols_yaml: [pi]
+
+  - id: coefficient-of-inbreeding
+    term: coefficient of inbreeding
+    symbol: 'f_i'
+    kind: quantity
+    introduced_as: bold
+    domain: '[0,1]'
+    definition: >-
+      The excess coefficient of relatedness an individual has with themselves,
+      $f_i := \pi_{ii} - 1$, which is the genome-wide average of the variant-specific inbreeding
+      coefficient.
+    label: eq:inbreeding
+    aliases: [inbreeding coefficient]
+    related: [inbreeding, variant-inbreeding-coefficient, expected-inbreeding]
+    symbols_yaml: [f]
+
+  - id: variant-inbreeding-coefficient
+    term: variant-specific inbreeding coefficient
+    symbol: 'f_{ik}'
+    kind: quantity
+    domain: '\{0,1\}'
+    definition: >-
+      The IBD state of an individual genotype's two alleles, $f_{ik} := \Theta^{(mp)}_{iik}$.
+    label: eq:inbreeding
+    related: [coefficient-of-inbreeding, ibd-state]
+    symbols_yaml: [f_site]
+
+  - id: founder-allele
+    term: founder alleles
+    symbol: '\mathring{x}'
+    forms: ['\mathring{x}^{(u)}_{ik}', '\mathring{x}^{(u)}_{i}']
+    kind: quantity
+    introduced_as: bold
+    definition: >-
+      The alleles possessed by the baseline generation (i.e., founders) that are transmitted down
+      the pedigree; $\mathring{x}^{(u)}_{ik}$ is the founder allele that individual $i$'s
+      $u$-sided allele at variant $k$ is ultimately inherited from. Each founder allele is
+      uncorrelated with every other.
+    label: sec:ibd-transmission
+    related: [founder, baseline-generation, founder-segregation-residual, ibd]
+    symbols_yaml: [x_founder, x_founder_any]
+
+  - id: founder-segregation-residual
+    symbol: '\mathring{x}^{\perp(u)}_{ik}'
+    kind: quantity
+    definition: >-
+      The founder-allele version of the segregation residual, an uncorrelated residual such that
+      the variance of each allele in the path diagram is fixed to $p_k q_k$.
+    label: eq:founder-transmit
+    related: [segregation-residual, founder-allele]
+    symbols_yaml: [x_perp_founder]
+
+  - id: expected-ibd-state
+    term: expected IBD state
+    symbol: '\widehat\Theta^{(uv)}_{ij}'
+    kind: quantity
+    definition: >-
+      The IBD state expected given the pedigree alone, $\E[\Theta^{(uv)}_{ijk} \mid \Pinfo]$,
+      treated as an estimate of the realized variant-specific IBD state; it equals the sum of
+      $2^{-|\Cpath|}$ over the possible coalescence paths of the two alleles.
+    label: eq:allele-kinship
+    related: [ibd-state, expected-kinship, possible-coalescence-paths]
+    symbols_yaml: [Theta_uv_hat]
+
+  - id: expected-kinship
+    term: expected kinship
+    symbol: '\widehat\Theta_{ij}'
+    kind: quantity
+    definition: >-
+      The coefficient of kinship expected given the pedigree, $\E[\Theta_{ij} \mid \Pinfo]$;
+      $\tfrac14$ of the sum of $2^{-|\Cpath|}$ over the possible coalescence paths of the two
+      individuals, and $\tfrac12\,2^{-\ddeg_{ij}}$ in a well-behaved pedigree.
+    label: eq:kinship-hat
+    related: [coefficient-of-kinship, expected-ibd-state, genetic-degree]
+    symbols_yaml: [Theta_hat]
+
+  - id: expected-inbreeding
+    term: expected inbreeding coefficient
+    symbol: '\widehat{f}_i'
+    kind: quantity
+    definition: >-
+      The coefficient of inbreeding expected given the pedigree, $\E[f_i \mid \Pinfo]$, which is
+      the expected coefficient of kinship of the individual's parents.
+    label: eq:inbreeding-hat
+    related: [coefficient-of-inbreeding, expected-kinship]
+    symbols_yaml: [f_hat]
+
+  - id: expected-relatedness
+    term: expected coefficient of relatedness
+    symbol: '\widehat\pi_{ij}'
+    kind: quantity
+    definition: Twice the expected kinship, $\widehat\pi_{ij} = 2\widehat\Theta_{ij}$.
+    label: eq:degree-kinship
+    related: [coefficient-of-relatedness, expected-kinship, genetic-degree]
+    symbols_yaml: [pi_hat]
+
+  - id: genotype-matrix
+    term: genotype matrix
+    symbol: '\mathbf{G}'
+    forms: ['\bX', '\mathbf{G}_i', '\mathbf{G}^{(u)}_i', '\mathbf{G}_k']
+    kind: quantity
+    definition: >-
+      The genotypes of the individuals at the variants, non-centered ($\mathbf{G}$) and centered
+      ($\bX$). $\mathbf{G}_i$ and $\mathbf{G}^{(u)}_i$ are individual $i$'s genotypes and alleles,
+      and $\mathbf{G}_k$ the genotypes at variant $k$.
+    label: sec:rm-cov-geno-effects
+    related: [genotype, centered-genotype, genetic-information]
+    symbols_yaml: [G_matrix, X_matrix, G_individual_vector, G_site_vector]
+
+  - id: effective-population-size
+    term: effective population size
+    symbol: 'N_e'
+    kind: quantity
+    introduced_as: bold
+    domain: '\R_{>0}'
+    definition: >-
+      Half the inverse of the probability of two alleles chosen at random from different
+      individuals of the same generation being IBD, so that this probability is $1/(2N_e)$.
+    label: assumption.Large-Ne
+    related: [ibd, random-mating]
+    symbols_yaml: [N_e]
+
+  - id: effect-size-variance
+    symbol: '\sigma_\beta^2'
+    kind: quantity
+    domain: '\R_{>0}'
+    definition: >-
+      The constant that, scaled by $[2 p_k q_k]^{\alpha}$, gives the squared effect size averaged
+      over variants with the same allele frequency. With $\alpha = -1$, it is every variant's
+      expected squared standardized effect size, and $\sigma_\beta^2 \approx V_A / M$.
+    label: assumption.Effects-second-moment-var-constant
+    related: [allele-frequency-exponent, effect-size, standardized-effect-size]
+    symbols_yaml: [sigma2_beta, sigma_beta]
+
+  - id: allele-frequency-exponent
+    symbol: '\alpha'
+    kind: quantity
+    domain: '\R'
+    definition: >-
+      The power of the allele-frequency term $2 p_k q_k$ that scales the expected squared effect
+      size; for $\alpha < 0$, rarer variants tend to have larger squared effect sizes. The
+      document fixes $\alpha = -1$.
+    label: assumption.Effects-second-moment-var-constant
+    related: [effect-size-variance]
+    symbols_yaml: [alpha]
+
+  - id: effect-size-kurtosis
+    term: kurtosis of standardized effect sizes
+    symbol: '\kappa'
+    kind: quantity
+    definition: >-
+      $\kappa := \E[\tilde{\beta}_k^4]/\sigma_\beta^4$; normally distributed effect sizes have
+      $\kappa = 3$.
+    label: approximation.Many-variants
+    related: [standardized-effect-size, effect-size-variance]
+    symbols_yaml: [kappa]
+
+  - id: mean-ld-score
+    term: mean LD score
+    symbol: '\bar{\ell}'
+    kind: quantity
+    definition: >-
+      The average, across variants, of a variant's summed squared genotype correlations with every
+      variant, i.e., the mean linkage disequilibrium (LD) score.
+    label: approximation.Many-variants
+    aliases: [mean linkage disequilibrium score]
+    symbols_yaml: [mean_ld_score]
+
+  - id: mating-pool
+    symbol: '\mathcal{M}'
+    forms: ['|\mathcal{M}|']
+    kind: quantity
+    definition: The set of all individuals in a generation that mate.
+    label: assumption.Random-mating
+    related: [random-mating, mate]
+    symbols_yaml: [mating_pool, n_mating_pool]
+    review: >-
+      Name not given in the text; "mating pool" (used here as the id) appears in the related note
+      of Constant-fitness. Note that \mathcal{M} also appears in the mating-distance superscript.
+
+  - id: phenotypic-correlation-mates
+    term: strength of assortative mating
+    symbol: '\rho_y'
+    kind: quantity
+    definition: >-
+      The correlation between the phenotypes of two mates at the time of mating,
+      $\Corr[y_m, y_p] = \rho_y$, fixed across generations. It is often written $\mu$ or $r$ in the
+      literature.
+    label: assumption.Primary-AM
+    aliases: [phenotypic correlation between mates]
+    related: [primary-assortative-mating, genetic-correlation-mates]
+    symbols_yaml: [rho_y]
+
+  - id: genetic-correlation-mates
+    term: genetic correlation between mates
+    symbol: '\rho_g'
+    forms: ['\rhogt', '\rhogo', '\rhogeq']
+    kind: quantity
+    definition: >-
+      The correlation between mates' genetic values induced by primary assortative mating,
+      $\Corr[g_m, g_p] = \rho_g$; in every generation, $\rhogt = \rho_y \hsqt$.
+    label: sec:am-model
+    related: [phenotypic-correlation-mates, heritability]
+    symbols_yaml: [rho_g, rho_g_t, rho_g0, rho_g_eq]
+
+  - id: nongametic-disequilibrium
+    term: non-gametic disequilibrium coefficient
+    symbol: 'D^{(t)}_{k/l}'
+    forms: ['D^{(\mathrm{eq})}_{k/l}']
+    kind: quantity
+    introduced_as: bold
+    definition: >-
+      The covariance between alleles across gametes of an individual of generation $t$, i.e.,
+      between the maternal allele at variant $k$ and the paternal allele at variant $l$,
+      $D^{(t)}_{k/l} := \Cov[x^{(m)}_{ik}, x^{(p)}_{il}]$. From Weir, extended to $k = l$.
+    label: eq:D-nongametic
+    related: [gametic-disequilibrium, hwd-coefficient]
+    symbols_yaml: [D_nongametic, D_nongametic_eq]
+
+  - id: gametic-disequilibrium
+    term: gametic disequilibrium coefficient
+    symbol: 'D^{(t)}_{kl}'
+    forms: ['D^{(t)}_{kk}', 'D^{(\mathrm{eq})}_{kl}']
+    kind: quantity
+    introduced_as: bold
+    definition: >-
+      The covariance between alleles within the same gamete of an individual,
+      $D^{(t)}_{kl} := \Cov[x^{(u)}_{ik}, x^{(u)}_{il}]$. From Weir, extended to $k = l$, where it
+      is the variance of a single allele, $D^{(t)}_{kk} = p_k q_k$.
+    label: eq:D-gametic
+    related: [nongametic-disequilibrium]
+    symbols_yaml: [D_gametic, D_gametic_diag, D_gametic_eq]
+
+  - id: hwd-coefficient
+    term: Hardy--Weinberg disequilibrium coefficient
+    symbol: 'D^{(t)}_{k/k}'
+    forms: ['D^{(\mathrm{eq})}_{k/k}']
+    kind: quantity
+    introduced_as: bold
+    definition: >-
+      The non-gametic disequilibrium coefficient at a single variant, the covariance between an
+      individual's maternal and paternal alleles, $D^{(t)}_{k/k} = \Cov[x^{(m)}_{ik}, x^{(p)}_{ik}]$.
+    label: eq:D-nongametic
+    related: [nongametic-disequilibrium, segregation-variance]
+    symbols_yaml: [D_nongametic_diag, D_nongametic_diag_eq]
+
+  - id: marginal-effect-size
+    term: allelic marginal effect size
+    symbol: '\gamma^{(t)}_k'
+    forms: ['\gamma^{(\mathrm{eq})}_k']
+    kind: quantity
+    introduced_as: bold
+    definition: >-
+      The slope from regressing the phenotype of an individual on one of their alleles,
+      $\gamma^{(t)}_k := \Cov[x^{(u)}_{ik}, y_i] / \Var[x^{(u)}_{ik}]$. An allele covaries with the
+      phenotype through any variant the individual carries, so $\gamma^{(t)}_k$ departs from
+      $\beta_k$ under assortative mating; $\gamma^{(0)}_k = \beta_k$.
+    label: eq:gamma-def
+    aliases: [marginal effect size]
+    related: [effect-size, nongametic-disequilibrium, gametic-disequilibrium]
+    symbols_yaml: [gamma, gamma_eq]
+
+  - id: effective-number-of-variants
+    term: effective number of variants
+    symbol: 'M_e'
+    kind: quantity
+    introduced_as: emphasis
+    definition: >-
+      $M_e := (\VAo)^2 / \sum_k (2 p_k q_k \beta_k^2)^2$, which equals $M$ when all variants
+      explain the same share of the additive variance. It is three times smaller than the quantity
+      of the same name in O'Connor et al. (2019).
+    label: eq:Me-def
+    related: [number-of-variants, additive-variance]
+    symbols_yaml: [M_e]
+    review: >-
+      The citation is written as plain text here, since text fields allow no \citet; a web page
+      can link it if needed.
+
+  - id: copath-coefficient
+    term: co-path coefficient
+    symbol: '\mu'
+    forms: ['\mueq', '\mut', '\muo']
+    kind: quantity
+    definition: >-
+      The quantity multiplied along a chain when it crosses a co-path between matched variables
+      $a'$ and $b'$, $\mu := \rho / \sqrt{\Var[a']\Var[b']}$, where $\rho$ is the correlation the
+      co-path induces. A figure labels a co-path with $[\rho]$, and $\mu$ is derived; at
+      equilibrium, $\mueq := \rho_y / \VYeq$.
+    label: eq:copath-mu
+    related: [copath, phenotypic-correlation-mates]
+    symbols_yaml: [mu, mu_eq, rho_copath]
+
+  # ==============================================================================================
+  # Functions and indicators
+  # ==============================================================================================
+  - id: phenotype-function
+    symbol: 'f_y'
+    kind: function
+    definition: >-
+      The function of an individual's genetic information $\Ginfo_i$ and environmental
+      information $\Einfo_i$ that gives their phenotype before centering.
+    label: eq:pheno-function
+    related: [phenotype, genetic-function, environmental-function]
+    symbols_yaml: [f_y]
+
+  - id: genetic-function
+    symbol: 'f_g'
+    kind: function
+    definition: >-
+      The function of genetic information alone whose centered value is the genetic value; under
+      additivity, a sum over variants of per-variant effects $f_g^{(k)}$.
+    label: eq:additive-pheno-g
+    related: [genetic-value, variant-effect-function]
+    symbols_yaml: [f_g]
+
+  - id: environmental-function
+    symbol: 'f_e'
+    kind: function
+    definition: >-
+      The function of environmental information alone whose centered value is the environmental
+      value.
+    label: eq:additive-pheno-e
+    related: [environmental-value]
+    symbols_yaml: [f_e]
+
+  - id: variant-effect-function
+    symbol: 'f_g^{(k)}'
+    kind: function
+    definition: >-
+      Variant $k$'s effect on the genetic value, a function of the individual's two alleles at the
+      variant; linear in the genotype, $f_g^{(k)} = \beta_k G_{ik}$.
+    label: eq:additivity
+    related: [genetic-function, effect-size]
+    symbols_yaml: [f_g_site]
+
+  - id: effect-size-function
+    symbol: '\fbeta'
+    kind: function
+    definition: >-
+      The deterministic and trait-specific function that maps a variant's functional information
+      to its squared effect size, $\beta_k^2 = \fbeta(\Binfo_k)$; the superscript $(y)$ names the
+      trait.
+    label: eq:effect-size-function
+    related: [functional-information, effect-size, sign-indicator]
+    symbols_yaml: [f_beta]
+
+  - id: ibs
+    term: identical-by-state (IBS)
+    symbol: '\IBS\big(G^{(u)}_{ik}, G^{(v)}_{jk}\big)'
+    kind: function
+    introduced_as: bold
+    definition: >-
+      Two alleles of the same variant are IBS if they have the same allelic state; the indicator
+      is $1$ if they do and $0$ otherwise.
+    label: eq:ibs
+    aliases: [IBS, identity-by-state]
+    related: [ibs-proportion, ibd]
+    symbols_yaml: [IBS]
+
+  - id: ibd
+    term: identical-by-descent (IBD)
+    symbol: '\IBD\big(G^{(u)}_{ik}, G^{(v)}_{jk}\big)'
+    kind: function
+    introduced_as: bold
+    definition: >-
+      Two alleles are IBD if they recently coalesce, i.e., a recent coalescence path joins them.
+      An allele is IBD with itself, and IBD alleles are necessarily IBS.
+    label: sec:coalescence
+    aliases: [IBD, identity-by-descent]
+    related: [ibd-state, ibs, recent-coalescence-path, coefficient-of-kinship]
+    symbols_yaml: [Theta_uv]
+
+  # ==============================================================================================
+  # Indices and individuals
+  # ==============================================================================================
+  - id: individual-indices
+    symbol: 'i, j'
+    kind: index
+    definition: Indices of individuals.
+    related: [variant-indices, origin-indices]
+
+  - id: variant-indices
+    symbol: 'k, l'
+    kind: index
+    definition: Indices of variants.
+    related: [individual-indices, variant]
+
+  - id: origin-indices
+    term: parent-of-origin
+    symbol: 'u, v'
+    kind: index
+    domain: '\{m, p\}'
+    definition: >-
+      Indices of parent-of-origin, maternal ($m$) or paternal ($p$), written as a superscript on an
+      allele; $u(i)$ is the parent of $i$ on side $u$.
+    label: sec:pheno-form
+    related: [parents, allele-count]
+
+  - id: generation
+    term: generation
+    symbol: 't'
+    kind: index
+    domain: '\mathbb{Z}'
+    definition: >-
+      The index of the discrete, non-overlapping generations that partition the population; every
+      individual mates within their own generation, and their offspring are of generation $t+1$.
+    label: assumption.Discrete-generations
+    related: [generation-of-individual, baseline-generation, generation-superscript]
+    symbols_yaml: [t]
+
+  - id: parents
+    symbol: 'm(i), p(i)'
+    forms: ['u(i)']
+    kind: index
+    definition: >-
+      The two parents, mother and father, of individual $i$, i.e., the two nodes with an edge into
+      $i$. The notation nests, e.g., $m(p(i))$ is $i$'s paternal grandmother.
+    label: sec:lineal-chains
+    related: [origin-indices, meiosis-graph]
+    review: In symbols.yaml these are literals (individual m, p, o), not a symbol id.
+
+  - id: baseline-generation
+    term: baseline generation
+    symbol: 't_B'
+    kind: index
+    introduced_as: emphasis
+    domain: '\mathbb{Z}'
+    definition: >-
+      The generation that bounds the recent coalescence graph: only alleles not older than $t_B$
+      (i.e., $t \geq t_B$) are kept. Its individuals are the founders.
+    label: sec:coalescence
+    related: [recent-coalescence-graph, founder, founder-allele]
+    symbols_yaml: [t_B]
+
+  - id: most-recent-generation
+    symbol: '\hat{t}_{ij}'
+    kind: index
+    domain: '\mathbb{Z}'
+    definition: >-
+      The most recent generation for which there is a recent common ancestor of $i$ and $j$.
+    label: sec:ibd-well-behaved
+    related: [mrca]
+    symbols_yaml: [t_hat]
+
+  # ==============================================================================================
+  # Graphs, chains, and paths (keep in step with Appendix app:vocabulary and the GRAPH OBJECTS
+  # block of the style guide)
+  # ==============================================================================================
+  - id: mating-graph
+    term: mating graph
+    kind: graph-object
+    introduced_as: emphasis
+    definition: >-
+      The pedigree constrained to just nodes and mating edges (undirected); a forest under
+      \assumptionid{No-mating-loops}.
+    label: sec:pedpath
+    related: [pedigree, mate, mating-chain, forest]
+
+  - id: meiosis-graph
+    term: meiosis graph
+    kind: graph-object
+    introduced_as: emphasis
+    definition: >-
+      The pedigree constrained to just nodes and meiotic edges, directed from parent to offspring;
+      a directed acyclic graph.
+    label: sec:pedpath
+    related: [pedigree, meiosis, lineal-chain, coalescence-graph]
+
+  - id: run
+    term: run
+    kind: graph-object
+    introduced_as: emphasis
+    definition: >-
+      A sequence of edges in which each edge begins at the node where the previous one ends.
+    label: sec:pedpath
+    related: [directed-run, mating-chain]
+
+  - id: cycle
+    term: cycle
+    kind: graph-object
+    introduced_as: emphasis
+    definition: >-
+      A run of edges in the mating graph that returns to its starting node without visiting any
+      other node twice.
+    label: assumption.No-mating-loops
+    related: [forest, run]
+
+  - id: forest
+    term: forest
+    kind: graph-object
+    introduced_as: emphasis
+    definition: >-
+      A graph with no cycles; each of its connected components is a tree. In a forest, two nodes
+      in the same tree are joined by exactly one run of edges that visits no node twice.
+    label: assumption.No-mating-loops
+    related: [tree, cycle, mating-graph]
+
+  - id: tree
+    term: tree
+    kind: graph-object
+    introduced_as: emphasis
+    definition: A connected component of a forest.
+    label: assumption.No-mating-loops
+    related: [forest]
+
+  - id: mating-chain
+    term: mating chain
+    symbol: '\Mu(i,j)'
+    forms: ['\Mu']
+    kind: graph-object
+    introduced_as: emphasis
+    definition: >-
+      For $i \neq j$ in the same tree of the mating graph, the unique run of edges connecting them,
+      read as the ordered list of individuals it passes through, from $i$ to $j$.
+    label: eq:mating-dist
+    related: [mating-distance, mating-graph, pedigree-path]
+    symbols_yaml: [mating_chain]
+
+  - id: mating-distance
+    term: mating distance
+    symbol: '\dmu_{ij}'
+    kind: graph-object
+    introduced_as: emphasis
+    domain: '\mathbb{Z}_{\geq 0} \cup \{\infty\}'
+    definition: >-
+      The number of edges on the mating chain, i.e., the number of matings crossed in getting from
+      $i$ to $j$; $\dmu_{ii} = 0$, and $\dmu_{ij} = \infty$ when no sequence of matings connects them.
+    label: eq:mating-dist
+    related: [mating-chain, lineal-distance, genetic-degree]
+    symbols_yaml: [d_mu]
+
+  - id: directed-run
+    term: directed run
+    kind: graph-object
+    introduced_as: emphasis
+    definition: >-
+      A sequence of alternating nodes and edges that always follows the direction of the edges; it
+      can be traced from a node onto itself (zero length).
+    label: sec:lineal-chains
+    related: [run, lineal-chain, transmission-chain]
+
+  - id: directed-acyclic-graph
+    term: directed acyclic graph
+    kind: graph-object
+    introduced_as: emphasis
+    definition: >-
+      A directed graph in which no directed run returns to its starting node. The meiosis graph is
+      one, because every edge steps forward one generation.
+    label: sec:lineal-chains
+    related: [meiosis-graph, coalescence-graph]
+    draft: true
+    review: The text names the property without defining it; the first sentence is mine.
+
+  - id: lineal-chain
+    term: lineal chain
+    symbol: '\Lin(j,i)'
+    forms: ['\Lin']
+    kind: graph-object
+    introduced_as: emphasis
+    definition: >-
+      For an ancestor $j$ of $i$, a directed run in the meiosis graph from $j$ (the source) to $i$
+      (the sink), read as the ordered list of individuals it passes through.
+    label: sec:lineal-chains
+    related: [lineal-distance, ancestor, transmission-chain, pedigree-path]
+    symbols_yaml: [lineal_chain]
+
+  - id: lineal-distance
+    term: lineal distance
+    symbol: '\dlin_{ij}'
+    kind: graph-object
+    introduced_as: emphasis
+    domain: '\mathbb{Z}_{\geq 0} \cup \{\infty\}'
+    definition: >-
+      The number of edges on the lineal chain, i.e., the number of meioses separating $i$ and $j$,
+      $|t_i - t_j|$; symmetric, $0$ for $i = j$, and $\infty$ if they are not lineal relatives.
+    label: eq:lineal-dist
+    related: [lineal-chain, mating-distance, lineal-relatives]
+    symbols_yaml: [d_lin]
+
+  - id: pedigree-path
+    term: pedigree path
+    symbol: '\PedPath(i,j)'
+    forms: ['\PedPath']
+    kind: graph-object
+    introduced_as: emphasis
+    definition: >-
+      A sequence of chains between probands $i$ and $j$, alternating between lineal and mating, in
+      which each chain shares an end individual with the next and no individual is visited twice.
+      Lineal chains in it can be traversed in either direction.
+    label: sec:pedigree-paths
+    related: [lineal-chain, mating-chain, chain-digraph, dominant-path, proband]
+    symbols_yaml: [pedigree_path]
+
+  - id: chain-digraph
+    term: chain digraph
+    kind: graph-object
+    introduced_as: emphasis
+    definition: >-
+      A pedigree path seen as a directed graph whose nodes are its chains, with edges connecting
+      lineal chains to mating chains (or vice versa), directed from the older chain to the younger.
+    label: sec:pedigree-paths
+    related: [pedigree-path, out-degree]
+
+  - id: out-degree
+    term: out-degree
+    symbol: 'N_o'
+    kind: graph-object
+    domain: '\{0,1,2\}'
+    definition: >-
+      The number of edges leaving a chain node of a chain digraph; the number entering it is its
+      in-degree. Non-terminal lineal chains have an out-degree and in-degree of $1$.
+    label: sec:pedigree-paths
+    aliases: [in-degree]
+    related: [chain-digraph]
+    symbols_yaml: [N_o]
+
+  - id: dominant-path
+    term: dominant path
+    kind: graph-object
+    introduced_as: emphasis
+    definition: >-
+      The single pedigree path best at condensing the information of the pedigree regarding two
+      individuals, broadly the one that most closely approximates the statistical consequences of
+      the full pedigree.
+    label: sec:pedigree-paths
+    related: [pedigree-path]
+
+  - id: coalescence-graph
+    term: coalescence graph
+    kind: graph-object
+    introduced_as: emphasis
+    definition: >-
+      For each variant, the allele-level version of the meiosis graph: each allele is a node and
+      directed edges represent parent-to-offspring transmission. Each individual is two nodes.
+    label: sec:coalescence
+    related: [meiosis-graph, recent-coalescence-graph, transmission-chain]
+
+  - id: transmission-chain
+    term: transmission chain
+    symbol: '\Tchain^{(t)}(a)'
+    forms: ['\Tchain']
+    kind: graph-object
+    introduced_as: emphasis
+    definition: >-
+      The allele-level version of a lineal chain: the unique directed run in the coalescence graph
+      from allele $a$'s ancestral allele in generation $t$ (the source) down to $a$ (the sink); it
+      has zero length if $t = t_a$.
+    label: sec:coalescence
+    related: [lineal-chain, coalescence-path, possible-transmission-chains, focal-allele]
+    symbols_yaml: [transmission_chain]
+
+  - id: coalescence-path
+    term: coalescence path
+    symbol: '\Cpath(a,b)'
+    forms: ['\Cpath', '|\Cpath(a,b)|', '|\Cpath(i,j)|']
+    kind: graph-object
+    introduced_as: emphasis
+    definition: >-
+      A pair of transmission chains, one with sink $a$ and one with sink $b$, that have the same
+      source and share no other allele. $|\Cpath(a,b)|$ is its length, the total number of meioses
+      on its two chains.
+    label: sec:coalescence
+    related: [transmission-chain, coalescence-point, recent-coalescence-path, possible-coalescence-paths]
+    symbols_yaml: [coalescence_path, cpath_length]
+
+  - id: coalescence-point
+    term: coalescence point
+    kind: graph-object
+    introduced_as: emphasis
+    definition: >-
+      The common source of a coalescence path, i.e., the most recent allele that two alleles both
+      descend from; unique, and guaranteed to exist in a finite population.
+    label: sec:coalescence
+    related: [coalescence-path]
+
+  - id: recent-coalescence-graph
+    term: recent coalescence graph
+    kind: graph-object
+    introduced_as: emphasis
+    definition: >-
+      The coalescence graph restricted to alleles that are not older than the baseline generation
+      $t_B$ (i.e., $t \geq t_B$).
+    label: sec:coalescence
+    related: [coalescence-graph, baseline-generation, recent-coalescence-path]
+
+  - id: recent-coalescence-path
+    term: recent coalescence path
+    kind: graph-object
+    introduced_as: emphasis
+    definition: >-
+      A coalescence path within the recent coalescence graph. Two alleles need not have one, since
+      they can coalesce before the baseline generation; they are IBD exactly when they do.
+    label: sec:coalescence
+    related: [coalescence-path, recent-coalescence-graph, ibd]
+
+  - id: focal-allele
+    term: focal allele
+    kind: graph-object
+    introduced_as: emphasis
+    definition: >-
+      The allele whose descent is being traced: the sink of a transmission chain, such as
+      $\mathring{x}^{(u)}_{ik}$.
+    label: sec:ibd-pedigree
+    related: [transmission-chain, possible-transmission-chains]
+    draft: true
+    review: The text uses the term without defining it; this is my reading.
+
+  - id: possible-transmission-chains
+    term: possible transmission chains
+    symbol: '\Tset^{(t)}\big(\mathring{x}_i^{(u)}\big)'
+    forms: ['\Tset^{(t)}', '\Tset']
+    kind: graph-object
+    introduced_as: emphasis
+    definition: >-
+      All the transmission chains of a focal allele back to generation $t$ that would be valid given
+      some set of transmission states, $\{m,p\}^{t_i - t}$. A property of the pedigree, not of
+      transmission, and the same for every variant; each is realized with probability
+      $2^{-(t_i - t)}$.
+    label: eq:possible-tchains
+    related: [transmission-chain, possible-coalescence-paths, transmission-state-vector]
+    symbols_yaml: [tchain_set]
+
+  - id: possible-coalescence-paths-by-generation
+    term: possible coalescence paths, by generation
+    symbol: '\Cset^{(t)}\big(\mathring{x}_i^{(u)}, \mathring{x}_j^{(v)}\big)'
+    forms: ['\Cset^{(t)}']
+    kind: graph-object
+    introduced_as: emphasis
+    definition: >-
+      The pairs of possible transmission chains of two focal alleles that have the same source in
+      generation $t$ and share no other allele.
+    label: eq:possible-cpaths
+    related: [possible-coalescence-paths, possible-transmission-chains]
+    symbols_yaml: [cpath_set]
+
+  - id: possible-coalescence-paths
+    term: possible coalescence paths
+    symbol: '\Cset\big(\mathring{x}_i^{(u)}, \mathring{x}_j^{(v)}\big)'
+    forms: ['\Cset']
+    kind: graph-object
+    introduced_as: emphasis
+    definition: >-
+      The union of the possible coalescence paths by generation across all recent generations,
+      $t_B \leq t \leq \min(t_i, t_j)$.
+    label: eq:possible-cpaths
+    related: [possible-coalescence-paths-by-generation, possible-coalescence-paths-individuals, expected-ibd-state]
+    symbols_yaml: [cpath_set]
+
+  - id: possible-coalescence-paths-individuals
+    term: possible coalescence paths of two individuals
+    symbol: '\Cset(i,j)'
+    forms: ['|\Cset(i,j)|']
+    kind: graph-object
+    definition: >-
+      The disjoint union of the possible coalescence paths of $i$'s and $j$'s alleles over the four
+      pairs $(u,v)$, keeping a path once for every pair it belongs to.
+    label: eq:possible-cpaths-ind
+    related: [possible-coalescence-paths, expected-kinship]
+    symbols_yaml: [cpath_set, n_cpaths]
+
+  - id: transmission-state-vector
+    term: transmission-state vector
+    symbol: '(u_{\hat{t}_{ij}}, \dots, u_{t_i})'
+    forms: ['u_t', 'v_t']
+    kind: graph-object
+    definition: >-
+      A possible transmission chain written as a vector of transmission states ordered from oldest
+      to youngest, where $u_t$ is which parent the generation-$t$ individual on the chain received
+      the chain's allele from.
+    label: eq:well-behaved-cpaths
+    related: [possible-transmission-chains, transmission-indicator]
+    symbols_yaml: [transmission_state]
+
+  - id: mrca
+    term: most recent common ancestors (MRCAs)
+    symbol: '\widehat{\mathcal{A}}_{ij}'
+    forms: ['|\widehat{\mathcal{A}}_{ij}|']
+    kind: graph-object
+    introduced_as: bold
+    definition: >-
+      The set of generation-$\hat{t}_{ij}$ common ancestors of $i$ and $j$. If $j$ is an ancestor of
+      $i$, then $\widehat{\mathcal{A}}_{ij} = \{j\}$, and $\widehat{\mathcal{A}}_{ii} = \{i\}$.
+    label: sec:ibd-well-behaved
+    aliases: [MRCA, most recent common ancestor]
+    related: [most-recent-generation, recent-common-ancestor, half-relatives, full-relatives]
+    symbols_yaml: [mrca_set, n_mrca]
+
+  - id: genetic-degree
+    term: genetic degree
+    symbol: '\ddeg_{ij}'
+    kind: graph-object
+    introduced_as: bold
+    domain: '\R_{\geq 0} \cup \{\infty\}'
+    definition: >-
+      In a well-behaved pedigree, the length of $i$ and $j$'s possible coalescence paths, minus one
+      if they are full-relatives, and $\infty$ if unrelated. Equivalently,
+      $\ddeg_{ij} = -\log_2 \widehat\pi_{ij}$, so that $\widehat\Theta_{ij} = \tfrac12\,2^{-\ddeg_{ij}}$.
+    label: eq:genetic-degree
+    aliases: [degree of relatedness]
+    related: [expected-kinship, expected-relatedness, well-behaved-pedigree, coalescence-path]
+    symbols_yaml: [d_deg]
+
+  # ==============================================================================================
+  # Path analysis
+  # ==============================================================================================
+  - id: path-analysis
+    term: path analysis
+    kind: path-analysis
+    introduced_as: bold
+    definition: >-
+      A tool for determining the covariance between variables given a causal model, represented by
+      a directed graph called a path diagram. Introduced by Sewall Wright.
+    label: sec:ibd-transmission
+    related: [path-diagram, wrights-tracing-rules]
+
+  - id: path-diagram
+    term: path diagram
+    kind: path-analysis
+    introduced_as: bold
+    definition: >-
+      A graphical representation of a generative model: each variable is a node (a rectangle if
+      observed, an ellipse if latent), joined by directed edges, bidirected edges and co-paths.
+    label: app:path-analysis
+    related: [path-analysis, directed-edge, bidirected-edge, copath]
+
+  - id: directed-edge
+    term: directed edge
+    symbol: 'a \rightarrow b'
+    kind: path-analysis
+    introduced_as: bold
+    definition: >-
+      An edge labeled with a coefficient $c$ saying that $a$ is a cause of $b$, contributing $c\,a$
+      to $b$'s structural equation.
+    label: app:path-analysis
+    related: [path-diagram, bidirected-edge]
+
+  - id: bidirected-edge
+    term: bidirected edge
+    symbol: 'a \leftrightarrow b'
+    kind: path-analysis
+    introduced_as: bold
+    definition: >-
+      An edge carrying covariance between the disturbances of $a$ and $b$. The self-loop
+      $a \leftrightarrow a$ is the variance of $a$'s disturbance, the part of $\Var[a]$ not
+      supplied by $a$'s causes.
+    label: app:path-analysis
+    aliases: [self-loop]
+    related: [disturbance, directed-edge, copath]
+
+  - id: disturbance
+    term: disturbance
+    symbol: '\epsilon_b'
+    kind: path-analysis
+    introduced_as: emphasis
+    definition: >-
+      What remains of a variable once its causes in the diagram are accounted for; for a variable
+      with no incoming arrows, the variable itself.
+    label: app:path-analysis
+    related: [bidirected-edge]
+    symbols_yaml: [disturbance]
+
+  - id: copath
+    term: co-path
+    symbol: 'a \;\text{---}\; b'
+    kind: path-analysis
+    introduced_as: bold
+    definition: >-
+      An edge drawn as a plain line with no arrowheads, carrying covariance attributable to
+      matching: $a$ and $b$ came to be associated because they were paired on their values, not
+      because they share a cause. A chain can pass through a co-path, so matching on a variable
+      induces correlation between all its causes.
+    label: app:path-analysis
+    related: [copath-coefficient, path-diagram, primary-assortative-mating]
+
+  - id: valid-chain
+    term: valid chain
+    kind: path-analysis
+    introduced_as: emphasis
+    definition: >-
+      A route through a path diagram allowed by Wright's tracing rules: backward along directed
+      edges, across exactly one bidirected edge, then forward along directed edges. Unrelated to
+      the chains of the pedigree.
+    label: app:path-analysis
+    related: [wrights-tracing-rules, copath]
+
+  - id: wrights-tracing-rules
+    term: Wright's tracing rules
+    kind: path-analysis
+    definition: >-
+      The covariance between any two variables of a path diagram is the sum, over every valid chain
+      joining them, of the product of the coefficients the chain passes through.
+    label: app:path-analysis
+    aliases: [path tracing rules]
+    related: [valid-chain, path-diagram]
+
+  - id: path-diagram-matrices
+    term: matrix form of a path diagram
+    symbol: '\B{B}, \bS, \B{F}'
+    forms: ['\bSigma', '\bv', '\bepsilon']
+    kind: path-analysis
+    definition: >-
+      The diagram written as matrices: $\B{B}$ holds the directed edges, $\bS$ the bidirected edges
+      (its diagonal the self-loops), and $\B{F}$ selects the variables reported, so that the
+      covariance matrix is $\bSigma = \B{F}(\bI-\B{B})^{-1}\bS(\bI-\B{B})^{-\intercal}\B{F}^{\intercal}$.
+    label: eq:ram
+    related: [path-diagram, wrights-tracing-rules]
+    symbols_yaml: [ram_matrices]
+    draft: true
+    review: The text calls it "the matrix identity"; the name is mine.
+
+  # ==============================================================================================
+  # Other terms
+  # ==============================================================================================
+  - id: assumption
+    term: assumption
+    kind: term
+    definition: >-
+      A claim that is treated as exactly true by subsequent text, introduced at the point it is
+      needed and in its weakest form.
+    related: [approximation]
+
+  - id: approximation
+    term: approximation
+    kind: term
+    definition: >-
+      A claim known to be false (empirically or from theory) that, if assumed true, gives a
+      negligible error in downstream derivations; equations that follow from one use $\approx$.
+    related: [assumption]
+
+  - id: variant
+    term: variant
+    kind: term
+    introduced_as: bold
+    definition: >-
+      A biallelic genetic variant; from all possible genetic information about an individual, the
+      document focuses solely on these.
+    label: sec:pheno-form
+    aliases: [biallelic variant]
+    related: [number-of-variants, reference-allele, alternate-allele, causal-variant, polymorphic]
+
+  - id: reference-allele
+    term: reference allele
+    kind: term
+    definition: The allele of a variant coded as $0$.
+    label: sec:pheno-form
+    related: [alternate-allele, allele-count]
+
+  - id: alternate-allele
+    term: alternate allele
+    kind: term
+    definition: The allele of a variant coded as $1$; allele counts count alternate alleles.
+    label: sec:pheno-form
+    related: [reference-allele, allele-count]
+
+  - id: causal-variant
+    term: causal variant
+    kind: term
+    definition: A variant with a non-zero effect size, $\beta_k \neq 0$.
+    label: sec:pheno-form
+    related: [effect-size, variant]
+
+  - id: mate
+    term: mate
+    kind: term
+    introduced_as: bold
+    definition: >-
+      One of a pair that individuals in a population may form, such as to produce offspring; an
+      individual can be part of multiple mate pairs. A mating is an undirected edge of the pedigree.
+    label: sec:pedpath
+    aliases: [mate pair, mating]
+    related: [mating-graph, meiosis]
+
+  - id: meiosis
+    term: meiosis
+    kind: term
+    introduced_as: bold
+    definition: >-
+      In this document, the transmission of alleles from parent to offspring (rather than only the
+      biological process of gamete formation), drawn as a directed edge from parent to offspring.
+    label: sec:pedpath
+    aliases: [meioses]
+    related: [meiosis-graph, mate, transmission-indicator]
+
+  - id: ancestor
+    term: ancestor
+    kind: term
+    introduced_as: bold
+    definition: $j$ is an ancestor of $i$ if a directed run in the meiosis graph leads from $j$ to $i$.
+    label: sec:lineal-chains
+    related: [descendant, lineal-relatives, lineal-chain]
+
+  - id: descendant
+    term: descendant
+    kind: term
+    introduced_as: bold
+    definition: $i$ is a descendant of $j$ if a directed run in the meiosis graph leads from $j$ to $i$.
+    label: sec:lineal-chains
+    related: [ancestor, lineal-relatives]
+
+  - id: lineal-relatives
+    term: lineal relatives
+    kind: term
+    introduced_as: bold
+    definition: Two individuals one of whom is an ancestor of the other.
+    label: sec:lineal-chains
+    related: [ancestor, descendant, lineal-chain, lineal-distance]
+
+  - id: proband
+    term: proband
+    kind: term
+    introduced_as: bold
+    definition: >-
+      Each of the two individuals whose relationship is being studied, such as the two ends of a
+      pedigree path.
+    label: sec:pedigree-paths
+    aliases: [probands]
+    related: [pedigree-path]
+    draft: true
+    review: The text uses the term without defining it.
+
+  - id: polymorphic
+    term: polymorphic
+    kind: term
+    introduced_as: bold
+    definition: >-
+      A site with variation in allelic state; the document restricts its analyses to polymorphic
+      sites, implied by $p_k \in (0,1)$.
+    label: sec:coalescence
+    related: [allele-frequency, variant]
+
+  - id: founder
+    term: founders
+    kind: term
+    introduced_as: bold
+    definition: >-
+      The individuals of the baseline generation $t_B$, whose alleles (the founder alleles) are
+      not IBD with each other.
+    label: sec:ibd-transmission
+    related: [founder-allele, baseline-generation]
+
+  - id: recent-common-ancestor
+    term: recent common ancestor
+    kind: term
+    introduced_as: emphasis
+    definition: >-
+      A common ancestor in a generation no older than the baseline generation, $t \geq t_B$.
+    label: sec:measures-relatedness
+    related: [mrca, inbreeding, baseline-generation]
+    draft: true
+    review: >-
+      The text says "(not younger than $t\geq t_B$)"; I read it as "not older than $t_B$" (a
+      possible slip in the text worth checking).
+
+  - id: inbreeding
+    term: inbreeding
+    kind: term
+    introduced_as: bold
+    definition: >-
+      When a genotype's two alleles recently coalesce, implying that the parents of the proband
+      have a recent common ancestor.
+    label: sec:measures-relatedness
+    related: [coefficient-of-inbreeding, outbred]
+
+  - id: outbred
+    term: outbred
+    kind: term
+    introduced_as: bold
+    definition: >-
+      Lacking inbreeding, at different levels: a genotype is outbred if its two alleles are not
+      IBD, an individual if all of its genotypes are, and a pedigree if all of its individuals are.
+    label: sec:measures-relatedness
+    related: [inbreeding, well-behaved-pedigree]
+
+  - id: half-relatives
+    term: half-relatives
+    kind: term
+    introduced_as: bold
+    definition: >-
+      Two individuals with exactly one MRCA who are not lineal relatives; maternal or paternal by
+      the sex of the MRCA.
+    label: assumption.Max-MRCAs
+    related: [full-relatives, mrca, genetic-degree]
+
+  - id: full-relatives
+    term: full-relatives
+    kind: term
+    introduced_as: bold
+    definition: >-
+      Two individuals with two MRCAs, each of whom has an ancestor who is a child of both MRCAs.
+    label: assumption.Max-MRCAs
+    related: [half-relatives, mrca, genetic-degree]
+
+  - id: well-behaved-pedigree
+    term: well-behaved pedigree
+    kind: term
+    introduced_as: emphasis
+    definition: >-
+      A pedigree satisfying \assumptionid{Outbred-founders}, \assumptionid{Unrelated-mates} and
+      \assumptionid{Max-MRCAs}, under which the possible coalescence paths of a pair are
+      constrained enough to give simpler formulae; the term is somewhat arbitrary.
+    label: sec:ibd-well-behaved
+    related: [outbred, genetic-degree, mrca]
+
+  - id: mating-model
+    term: mating model
+    kind: term
+    introduced_as: bold
+    definition: >-
+      A mathematical description of how individuals in the population are paired up and how many
+      offspring they produce.
+    label: sec:random-mating
+    related: [random-mating, primary-assortative-mating]
+    draft: true
+    review: >-
+      Wording quoted from the "Mating model" draft, which is behind a do-not-edit marker and
+      flagged as not up to date; kept as a draft until that section settles.
+
+  - id: fitness
+    term: fitness
+    kind: term
+    introduced_as: bold
+    definition: The probability of an individual mating and producing offspring.
+    label: assumption.Constant-fitness
+    related: [mating-model]
+
+  - id: random-mating
+    term: random mating
+    kind: term
+    introduced_as: bold
+    definition: >-
+      The simplest mating model: the probability of two individuals mating with each other is
+      constant across all pairs of mating individuals.
+    label: assumption.Random-mating
+    related: [mating-model, primary-assortative-mating, mating-pool]
+
+  - id: second-order-exchangeable
+    term: second-order exchangeable
+    kind: term
+    introduced_as: emphasis
+    definition: >-
+      Variants whose pairwise joint distributions are identical up to the second moment, here with
+      regard to their standardized effect sizes.
+    label: sec:rm-cov-geno
+    related: [standardized-effect-size, effect-size-variance]
+
+  - id: primary-assortative-mating
+    term: primary assortative mating
+    kind: term
+    introduced_as: bold
+    definition: >-
+      Mating in which mates are paired up based directly on their phenotypes, so that the
+      phenotypes of two mates are correlated, and any other correlations between mates' values
+      emerge from their association with the phenotype.
+    label: assumption.Primary-AM
+    aliases: [assortative mating, primary phenotypic assortment]
+    related: [phenotypic-correlation-mates, genetic-correlation-mates, random-mating, convergence]
+
+  - id: convergence
+    term: convergence
+    kind: term
+    introduced_as: bold
+    definition: >-
+      The phenomenon where two mates' phenotypic values become more similar after mating,
+      presumably because each affects the other's environment.
+    label: sec:am-model
+    aliases: [mate convergence]
+    related: [primary-assortative-mating]
+
+  - id: base-population
+    term: base population
+    kind: term
+    definition: >-
+      The randomly mating population before assortment begins, generations $t \leq 0$; its
+      quantities carry a $(0)$ superscript, as in $\VAo$.
+    label: sec:am-dynamics
+    related: [generation-superscript, intergenerational-equilibrium]
+    draft: true
+    review: >-
+      Used throughout Section 3.2 without a definition sentence; composed from the setup of
+      Dynamics and equilibrium and the caption of the recursion table.
+
+  - id: difference-equation
+    term: autonomous second-order difference equation
+    kind: term
+    introduced_as: emphasis
+    definition: >-
+      What the covariances of the population follow under assortative mating: autonomous because
+      the update rule is the same at every generation, and second-order because it reaches back
+      two of them.
+    label: sec:am-compounding
+    related: [fixed-point, marginal-effect-size]
+
+  - id: fixed-point
+    term: fixed point
+    kind: term
+    introduced_as: emphasis
+    definition: A value that the update rule leaves unchanged, such as $\gamma^{(\mathrm{eq})}_k$.
+    label: sec:am-compounding
+    related: [intergenerational-equilibrium, difference-equation]
+
+  - id: intergenerational-equilibrium
+    term: intergenerational equilibrium
+    kind: term
+    definition: >-
+      The state reached once assortment has been operating at the same strength for long enough
+      that the covariances have stopped changing from one generation to the next; its quantities
+      carry an $(\mathrm{eq})$ superscript.
+    label: assumption.AM-equilibrium
+    aliases: [equilibrium]
+    related: [fixed-point, equilibrium-superscript, base-population]
+
+  # ==============================================================================================
+  # Notation conventions
+  # ==============================================================================================
+  - id: bold-symbols
+    term: bold
+    symbol: '\mathbf{A}, \bbeta'
+    kind: convention
+    definition: Vectors, matrices, and tensors are bolded.
+    related: [genotype-matrix, grm]
+
+  - id: parenthesized-superscript
+    term: parenthesized superscript
+    symbol: 'x^{(u)}'
+    kind: convention
+    definition: >-
+      Superscripts enclosed by parentheses denote the type of their term; superscripts without
+      parentheses denote exponents.
+    related: [generation-superscript, equilibrium-superscript]
+
+  - id: hat
+    term: hat
+    symbol: '\widehat{\Theta}_{ij}'
+    forms: ['\hat{t}_{ij}', '\widehat{A}_{ij}']
+    kind: convention
+    definition: >-
+      A hat often implies that the term estimates the quantity below it: an expectation given the
+      pedigree ($\widehat\Theta_{ij}$, $\widehat{f}_i$, $\widehat\pi_{ij}$). It also marks a most
+      recent quantity, where two lineages meet ($\hat{t}_{ij}$, $\widehat{\mathcal{A}}_{ij}$).
+    related: [expected-kinship, mrca]
+
+  - id: calligraphic
+    term: calligraphic font
+    symbol: '\Tinfo'
+    kind: convention
+    definition: >-
+      Objects without an imposed form, such as types of information, use calligraphic font; it is
+      also sometimes used for sets.
+    related: [pedigree, transmission-information]
+
+  - id: tilde
+    term: tilde
+    symbol: '\tilde{x}_{ik}'
+    kind: convention
+    definition: A tilde marks a standardized quantity, as in $\tilde{x}_{ik}$ and $\tilde{\beta}_k$.
+    label: eq:standardized
+    related: [standardized-genotype, standardized-effect-size]
+    review: >-
+      Wording from the STYLE GUIDE \toagent note; the reader-facing list in Section 0 does not
+      state this convention.
+
+  - id: ring
+    term: ring
+    symbol: '\mathring{x}'
+    kind: convention
+    definition: A ring marks a founder allele.
+    label: sec:ibd-transmission
+    related: [founder-allele]
+    review: Wording from the STYLE GUIDE \toagent note ("A ring marks a founder").
+
+  - id: perp
+    term: perpendicular superscript
+    symbol: 'x^{\perp(u)}_{ik}'
+    forms: ['g^{\perp}_i']
+    kind: convention
+    definition: >-
+      $\perp$ marks a residual: the part orthogonal to its expectation. The residual is
+      uncorrelated with what it is a residual of, but not necessarily independent of it.
+    label: eq:allele-transmit-resid
+    related: [segregation-residual, genetic-value-residual]
+    review: >-
+      First sentence from the STYLE GUIDE \toagent note, second from the text after
+      eq:allele-transmit-resid.
+
+  - id: generation-superscript
+    term: generation superscript
+    symbol: 'V_A^{(t)}'
+    forms: ['\rhogt', '\hsqt']
+    kind: convention
+    definition: >-
+      Parameters that vary over time under assortative mating carry a $(t)$ superscript for the
+      generation they belong to ($(0)$ for the base population); on a graph object it is the
+      generation of the source.
+    label: sec:am-dynamics
+    related: [equilibrium-superscript, base-population]
+
+  - id: equilibrium-superscript
+    term: equilibrium superscript
+    symbol: 'V_A^{(\mathrm{eq})}'
+    forms: ['\rhogeq', '\hsqeq', '\mueq']
+    kind: convention
+    definition: The superscript $(\mathrm{eq})$ denotes a parameter's value at equilibrium.
+    label: sec:am-dynamics
+    related: [generation-superscript, intergenerational-equilibrium]
+
+  - id: arrows
+    term: arrows over graph objects
+    symbol: '\Lin, \Mu'
+    kind: convention
+    definition: >-
+      A single-headed arrow marks a chain that runs from a source to a sink, always from older to
+      younger, with the source written first ($\Lin(i,j)$, $\Tchain^{(t)}(a)$). A double-headed
+      arrow marks an object whose two ends play symmetric roles ($\Mu$, $\PedPath$, $\Cpath$).
+    label: app:vocabulary
+    related: [lineal-chain, mating-chain, pedigree-path, transmission-chain, coalescence-path]
+
+  - id: blackboard-t
+    term: plain and blackboard T
+    symbol: '\Tchain, \Tset'
+    kind: convention
+    definition: >-
+      A plain $T$ is one realized object (it depends on transmission and carries the variant
+      index); a blackboard $\mathbb{T}$ is the set of possible ones (it depends on the pedigree
+      only).
+    label: app:vocabulary
+    related: [transmission-chain, possible-transmission-chains, coalescence-path, possible-coalescence-paths]
