@@ -114,6 +114,7 @@ window.PSGW_STRINGS = {
   v_notesBy: 'Written by an agent, not by the author.',
   v_provisional: 'Provisional reading, awaiting the author’s ruling:',
   v_scenario: 'Scenario',
+  v_more: 'more',
   v_sizes: 'Sizes',
   vz_individuals: 'individuals', vz_sites: 'variants', vz_generations: 'generations', vz_replicates: 'replicates',
   v_profile: 'profile {p}',

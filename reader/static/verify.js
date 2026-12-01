@@ -672,9 +672,37 @@
   }
   function itemChips(ids) {
     return el('div', { class: 'v-chips' }, ...ids.map((id) => {
-      const c = el('button', { class: 'v-chip', type: 'button', 'data-vitem': id }, itemGlyph(id), el('span', { class: 'v-chip-id' }, item(id).label));
+      const c = el('button', { class: 'v-chip', type: 'button', 'data-vitem': id, title: item(id).label }, itemGlyph(id), el('span', { class: 'v-chip-id' }, itemName(id)));
       return c;
     }));
+  }
+
+  // A chip's name for an item: the name of the object it is placed at, as its card title says
+  // ("Equation (1.3)", "Table 5"), with the part of the plan's label after a slash; otherwise
+  // the plan's label. The label stays in the chip's tooltip.
+  function itemName(id) {
+    const it = item(id);
+    const label = it.label || id;
+    const pl = it.place && placeOf[it.place];
+    const t = pl && !pl.p.quote && pl.target;
+    if (!t) return label;
+    const obj = reader.objectOf(t);
+    const kind = obj && obj.kind !== 'section' && obj.kind !== 'box' && reader.kinds[obj.kind];
+    const name = kind && kind.title ? kind.title(obj) : null;
+    if (typeof name !== 'string' || !name) return label;
+    const k = label.indexOf('/');
+    return k < 0 ? name : name + ' \u00b7 ' + label.slice(k + 1);
+  }
+
+  // A scenario's description: a long one shows its first sentence and opens to the rest.
+  const DESC_SHORT = 180;
+  function descBlock(text) {
+    if (text.length <= DESC_SHORT) return el('p', { class: 'v-desc' }, text);
+    const m = /^(.{40,220}?[.;:])\s/.exec(text);
+    const head = m ? m[1] : text.slice(0, DESC_SHORT).replace(/\s+\S*$/, '');
+    const rest = text.slice(head.length).trim();
+    return el('details', { class: 'v-desc v-long' },
+      el('summary', {}, head, ' ', el('span', { class: 'v-more' }, S.v_more)), el('p', {}, rest));
   }
 
   function words(list) {
@@ -698,7 +726,7 @@
         if (s) {
           const d = el('details', { class: 'v-inline' }, el('summary', {}, scenarioName(s)));
           const sc = (V().scenarios || {})[s];
-          if (sc && sc.description) d.append(el('p', { class: 'v-desc' }, sc.description));
+          if (sc && sc.description) d.append(descBlock(sc.description));
           li.append(d);
         } else li.append(S.v_noScenario);
       });
@@ -714,7 +742,12 @@
     if (typeof x === 'number') {
       if (Number.isInteger(x)) return String(x);
       const a = Math.abs(x);
-      if (a !== 0 && (a < 1e-3 || a >= 1e5)) return x.toExponential(2).replace('e', '×10^').replace('^+', '^');
+      if (a !== 0 && (a < 1e-3 || a >= 1e5)) {
+        // 1.67e-4 as 1.67×10⁻⁴
+        const [m, e] = x.toExponential(2).split('e');
+        const sup = String(Number(e)).replace(/[-0-9]/g, (c) => '⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)]);
+        return m.replace('-', '\u2212') + '×10' + sup;
+      }
       return String(Number(x.toPrecision(4)));
     }
     if (Array.isArray(x)) {
@@ -742,7 +775,7 @@
     // The scenario: its description and sizes.
     if (r.scenario && !inScenario) {
       const sc = (V().scenarios || {})[r.scenario];
-      if (sc && sc.description) b.append(el('p', { class: 'v-desc' }, sc.description));
+      if (sc && sc.description) b.append(descBlock(sc.description));
       if (sc && sc.sizes) b.append(sizesLine(sc.sizes));
     }
     if (r.reason) b.append(el('p', { class: 'v-reason' }, r.reason));
@@ -776,7 +809,8 @@
     const parts = [];
     ['individuals', 'sites', 'generations', 'replicates'].forEach((k) => {
       if (z[k] === undefined || z[k] === null) return;
-      parts.push(num(z[k]) + ' ' + S['vz_' + k]);
+      // A count by level ({founders: 5, population: 6}) is named first.
+      parts.push(typeof z[k] === 'object' ? S['vz_' + k] + ' ' + num(z[k]) : num(z[k]) + ' ' + S['vz_' + k]);
     });
     if (z.profile) parts.push(fmt('v_profile', { p: z.profile }));
     return el('p', { class: 'v-meta v-sizes' }, parts.join(' · '));

@@ -590,6 +590,11 @@ div.rev { border-left: 2px solid; padding-left: 0.6em; margin: 0.5em 0; }
 .v-meta { color: var(--muted); font-size: 0.92em; margin: 0.15em 0; }
 .v-reason, .v-desc { margin: 0.15em 0; font-size: 0.95em; }
 .v-desc { color: var(--ink-2); }
+.v-long > summary { cursor: pointer; list-style: none; }
+.v-long > summary::-webkit-details-marker { display: none; }
+.v-long[open] .v-more { display: none; }
+.v-more { font: 11.5px/1 var(--sans); color: var(--accent); white-space: nowrap; }
+.v-long > p { margin: 0.2em 0 0; }
 .v-quote { margin: 0; padding: 0.1rem 0 0.1rem 0.7rem; border-left: 2px solid var(--rule-2); }
 .v-quote p { display: inline; margin: 0; }
 .vrec { border: 1px solid var(--rule); border-radius: 6px; margin: 0.3rem 0; padding: 0.2rem 0.5rem; }
