@@ -15,16 +15,17 @@
 #   spec      a path in the complete study spec, for symbols that are simulation parameters.
 #   on        where a psgs quantity is measured; a letter (`t`) is the claim's generation index.
 #   size_of   the symbol is the size of an index set (M is the number of sites).
-#   comment   the inventory's S-number (docs/integration/psgw_v2_inventory.md, Part 1) and kind.
-#   note      readings, clashes and binding status. A symbol with no binding has a note that
-#             starts with one of:
-#               `to_do:`       a numeric symbol popstatgensim cannot compute yet; the note names
-#                              the missing variable or function. (There is no `psgs: to_do`: the
-#                              engine would send it as a variable named `to_do`; an absent binding
-#                              makes a claim `not_applicable` with this reason, as intended.)
-#               `no binding:`  not a number popstatgensim could return (an information set, a
-#                              function, a set, a chain or path, a matrix, a figure label); by
-#                              design, not a gap.
+#   kind      free text: what kind of quantity (individual value, site parameter, ...).
+#   ref       the inventory's S-numbers (docs/integration/psgw_v2_inventory.md, Part 1).
+#   note      readings, clashes and binding status. A symbol with no binding and no `status` has a
+#             note starting `no binding:`: not a number popstatgensim could return (an information
+#             set, a function, a set, a chain or path, a matrix, a figure label); by design.
+#   status    `todo` with a `reason`: a numeric symbol no tool can compute yet; a claim using it is
+#             not_run, naming it.
+#   define    the document's own definition through other symbols (h^2, mu, sigma_beta^2).
+#   centered  true for the symbols the document defines centered (x, g, e, y).
+#   pathmgr   {node: <family>} for values of a person or an allele, {symbol: ..., generation: ...}
+#             for parameters; the pedigree-graph quantities have none on purpose.
 #
 # The user's rulings that bear on bindings are in document.yaml `conventions` (D-0009, D-0018,
 # D-0033 to D-0035, D-0038). Terms with no symbol (S10 variants, S17 breeding value, ...) and
