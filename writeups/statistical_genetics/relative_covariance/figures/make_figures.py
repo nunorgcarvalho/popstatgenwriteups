@@ -1444,6 +1444,451 @@ def check_am_pair() -> int:
 
 
 # ----------------------------------------------------------------------------------------------
+# v2 fig:am-offspring and tab:am-relatives-gen1: v1's Figure 2 and Table 3 redone in the v2
+# notation, with two variants k and l, as in v1. Parents m, p are generation 0, offspring i, j
+# generation 1 (m = m(i) = m(j), as in fig:ibd-one-gen). The two-variant model draws the
+# figure; the table and the generation-1 results are stated for general M, so they are checked
+# on pair_offspring_v2(M) at M = 3.
+# ----------------------------------------------------------------------------------------------
+
+_AMO_WHO = ("m", "p", "i", "j")
+_AMO_FROM = {"m": "m", "p": "p"}        # an offspring's u-allele comes from parent u
+
+
+def _xo(who: str, u: str, k: int | None = None) -> str:
+    return f"xo_{u}_{who}" if k is None else f"xo_{u}_{who}{k}"
+
+
+#: the two variants the figures draw, named as the text names them
+_AMV = ("k", "l")
+
+
+def am_offspring() -> pm.Model:
+    """Mated pair (generation 0) and two offspring, variants k and l, centered alleles."""
+    alleles = [_xo(w, u, v) for w in _AMO_WHO for u in "mp" for v in _AMV]
+    lines = [
+        "latent: " + ", ".join([f"{c}_{w}" for w in _AMO_WHO for c in "ge"] + alleles),
+        "positive: V_E, p_k, p_l",
+        "real: beta_k, beta_l",
+        *[f"label: {_xo(w, u, v)} = $x^{{({u})}}_{{{w}{v}}}$"
+          for w in _AMO_WHO for u in "mp" for v in _AMV],
+        *[f"label: x_{w}{v} = $x_{{{w}{v}}}$" for w in _AMO_WHO for v in _AMV],
+        *[f"label: {c}_{w} = ${c}_{w}$" for w in _AMO_WHO for c in "gey"],
+    ]
+    for w in "mp":
+        lines += [f"{_xo(w, u, v)} ~~ p_{v}*(1 - p_{v})*{_xo(w, u, v)}" for u in "mp" for v in _AMV]
+    for w in "ij":
+        for u, par in _AMO_FROM.items():
+            for v in _AMV:
+                # eq:allele-transmit-resid, and eq:seg-var-allele with D^(0)_{v/v} = 0
+                lines.append(f"{_xo(w, u, v)} ~ 1/2*{_xo(par, 'm', v)} + 1/2*{_xo(par, 'p', v)}")
+                lines.append(f"{_xo(w, u, v)} ~~ p_{v}*(1 - p_{v})/2*{_xo(w, u, v)}")
+    for w in _AMO_WHO:
+        lines += [f"x_{w}{v} ~ {_xo(w, 'm', v)} + {_xo(w, 'p', v)}" for v in _AMV]
+        lines += [
+            f"g_{w} ~ beta_k*x_{w}k + beta_l*x_{w}l",
+            f"y_{w} ~ g_{w} + e_{w}",
+            f"e_{w} ~~ V_E*e_{w}",
+        ]
+    lines.append("y_m -- [rho_y]*y_p")
+    return pm.from_text("\n".join(lines), name="v2 mated pair and two offspring, two variants")
+
+
+# v1's Figure 2 layout (PAIR_OFFSPRING_2V_LAYOUT), with the v2 node names: each parent flows
+# upward so the two allele rows face each other across the generation boundary, and a child's
+# maternal alleles sit under the mother's, its paternal ones under the father's, i offset left
+# and j right. Drawn as a sidewaysfigure, as in v1.
+_AMO_PARENT_X = {"m": (0.0, 2.0, 4.6, 6.6), "p": (14.6, 16.6, 19.2, 21.2)}
+#: wider than v1's 0.85, which the longer 	frac12 p_k q_k loop labels need: at 0.85 one sibling's
+#: loop label sits on the other sibling's allele-to-genotype edge
+_AMO_CHILD_OFFSET = {"i": -1.15, "j": 1.15}
+
+
+def _amo_layout() -> Layout:
+    out = {}
+    for w, (a, b, c, d) in _AMO_PARENT_X.items():
+        mid_k, mid_l = (a + b) / 2, (c + d) / 2
+        centre = (mid_k + mid_l) / 2
+        out.update({
+            _xo(w, "m", "k"): (a, 8.4), _xo(w, "p", "k"): (b, 8.4),
+            _xo(w, "m", "l"): (c, 8.4), _xo(w, "p", "l"): (d, 8.4),
+            f"x_{w}k": (mid_k, 10.0), f"x_{w}l": (mid_l, 10.0),
+            f"g_{w}": (centre, 11.6), f"e_{w}": (centre + 3.6, 11.6), f"y_{w}": (centre, 13.2),
+        })
+    for w, xs in (("i", (5.2, 8.2)), ("j", (13.0, 16.0))):
+        for u, par in _AMO_FROM.items():
+            a, b, c, d = _AMO_PARENT_X[par]
+            for v, (lo, hi) in (("k", (a, b)), ("l", (c, d))):
+                out[_xo(w, u, v)] = ((lo + hi) / 2 + _AMO_CHILD_OFFSET[w], 5.0)
+        out[f"x_{w}k"], out[f"x_{w}l"] = (xs[0], 2.6), (xs[1], 2.6)
+        centre = (xs[0] + xs[1]) / 2
+        out.update({f"g_{w}": (centre, 1.1), f"e_{w}": (centre - 3.4, 1.1),
+                    f"y_{w}": (centre, -0.3)})
+    return Layout(out)
+
+
+AM_OFFSPRING_LAYOUT = _amo_layout()
+
+
+def _pq_names(model: pm.Model) -> dict:
+    out = {}
+    for v in _AMV:
+        p = model.sym(f"p_{v}")
+        out[p * (1 - p)] = f"p_{v} q_{v}"
+        out[p * (1 - p) / 2] = rf"\tfrac12 p_{v} q_{v}"
+    return out
+
+
+def am_offspring_style(model: pm.Model) -> DiagramStyle:
+    # as in v1: the two outermost offspring loops go straight down, which keeps the figure inside
+    # the rotated text block
+    loops = {_xo("i", "m", "k"): (270.0, 6.0), _xo("j", "p", "l"): (270.0, 6.0)}
+    return DiagramStyle(show_variances=True, show_unit_coefficients=False,
+                        latex_names=_pq_names(model), loop_overrides=loops)
+
+
+def am_offspring_tikz() -> str:
+    model = am_offspring()
+    style = am_offspring_style(model)
+    report = diagnose(model, AM_OFFSPRING_LAYOUT, style, max_width=23.0)
+    assert not report.collisions.collisions and not report.collisions.ambiguous, report
+    return to_tikz(model, layout=AM_OFFSPRING_LAYOUT, style=style)
+
+
+def pair_offspring_v2(n_variants: int) -> pm.Model:
+    """am_offspring at arbitrary M, for checking the generation-1 results and the table."""
+    kk = range(1, n_variants + 1)
+    alleles = [_xo(w, u, k) for w in _AMO_WHO for u in "mp" for k in kk]
+    lines = [
+        "latent: " + ", ".join([f"{v}_{w}" for w in _AMO_WHO for v in "ge"] + alleles),
+        "positive: V_E, " + ", ".join(f"p_{k}" for k in kk),
+        "real: " + ", ".join(f"beta_{k}" for k in kk),
+    ]
+    for w in "mp":
+        lines += [f"{_xo(w, u, k)} ~~ p_{k}*(1 - p_{k})*{_xo(w, u, k)}" for u in "mp" for k in kk]
+    for w in "ij":
+        for u, par in _AMO_FROM.items():
+            for k in kk:
+                lines.append(f"{_xo(w, u, k)} ~ 1/2*{_xo(par, 'm', k)} + 1/2*{_xo(par, 'p', k)}")
+                lines.append(f"{_xo(w, u, k)} ~~ p_{k}*(1 - p_{k})/2*{_xo(w, u, k)}")
+    for w in _AMO_WHO:
+        lines += [f"x_{w}{k} ~ {_xo(w, 'm', k)} + {_xo(w, 'p', k)}" for k in kk]
+        lines.append(f"g_{w} ~ " + " + ".join(f"beta_{k}*x_{w}{k}" for k in kk))
+        lines += [f"y_{w} ~ g_{w} + e_{w}", f"e_{w} ~~ V_E*e_{w}"]
+    lines.append("y_m -- [rho_y]*y_p")
+    return pm.from_text("\n".join(lines), name=f"v2 pair + 2 offspring, M={n_variants}")
+
+
+def check_am_offspring(n_variants: int = 3) -> int:
+    """Assert Section 3.2.3: eq:D-gen1 (and its four-chain derivation), eq:gamma-gen1, every
+    entry of tab:am-relatives-gen1, and the parent-offspring phenotype decomposition."""
+    small = am_offspring()
+    assert not [i for i in small.validate() if i.severity == "error"], small.validate()
+    model = pair_offspring_v2(n_variants)
+    e = pm.RAMEngine(model)
+    kk = range(1, n_variants + 1)
+    b = {k: model.sym(f"beta_{k}") for k in kk}
+    pq = {k: model.sym(f"p_{k}") * (1 - model.sym(f"p_{k}")) for k in kk}
+    V_E, rho = model.sym("V_E"), model.sym("rho_y")
+    V_A = sum(2 * pq[k] * b[k] ** 2 for k in kk)
+    V_Y = V_A + V_E
+    rg = rho * V_A / V_Y
+    checked = 0
+
+    def eq(got, want, what):
+        nonlocal checked
+        assert sp.simplify(got - want) == 0, f"{what}: got {sp.factor(got)}, want {sp.factor(want)}"
+        checked += 1
+
+    for k in kk:
+        for u in "mp":
+            eq(e.var(_xo("i", u, k)), pq[k], f"Var[x^({u})_ik]")       # Constant-freq holds
+        for l in kk:
+            # eq:D-gen1, both forms
+            got = e.cov(_xo("i", "m", k), _xo("i", "p", l))
+            eq(got, pq[k] * pq[l] * b[k] * b[l] * rho / V_Y, f"D(1)_{k}/{l}")
+            eq(got, pq[k] * b[k] * pq[l] * b[l] * rg / V_A, f"D(1)_{k}/{l} via rho_g")
+            if l != k:
+                for u in "mp":
+                    eq(e.cov(_xo("i", u, k), _xo("i", u, l)), 0, f"D(1)_{k}{l}")
+            # the four chains of the text, each p_k q_k p_l q_l b_k b_l rho_y / (4 V_Y)
+            d = pm.WrightTracer(model).trace(_xo("i", "m", k), _xo("i", "p", l))
+            assert len(d) == 4, f"text says four chains, tracer found {len(d)}"
+            for chain in d:
+                eq(chain.contribution, pq[k] * pq[l] * b[k] * b[l] * rho / (4 * V_Y), "chain")
+        # eq:gamma-gen1
+        eq(e.cov(_xo("i", "m", k), "y_i") / pq[k], b[k] * (1 + rg / 2), f"gamma(1)_{k}")
+
+    # tab:am-relatives-gen1. Columns: self (i,i), full siblings (i,j), parent-offspring (m,i)
+    for k in kk:
+        kk_rand = 2 * (pq[k] * b[k]) ** 2 * rg / V_A
+        eq(e.var(f"x_i{k}"), 2 * pq[k] + kk_rand, "self, k=l")
+        eq(e.cov(f"x_i{k}", f"x_j{k}"), pq[k] + kk_rand, "sibs, k=l")
+        eq(e.cov(f"x_m{k}", f"x_i{k}"), pq[k] + kk_rand, "PO, k=l")
+        for l in kk:
+            if l == k:
+                continue
+            want = 2 * pq[k] * b[k] * pq[l] * b[l] * rg / V_A
+            eq(e.cov(f"x_i{k}", f"x_i{l}"), want, "self, k!=l")
+            eq(e.cov(f"x_i{k}", f"x_j{l}"), want, "sibs, k!=l")
+            eq(e.cov(f"x_m{k}", f"x_i{l}"), want, "PO, k!=l")
+    eq(e.var("g_i"), V_A * (1 + rg / 2), "self, g")
+    eq(e.cov("g_i", "g_j"), V_A * (1 + rg) / 2, "sibs, g")
+    eq(e.cov("g_m", "g_i"), V_A * (1 + rg) / 2, "PO, g")
+    eq(e.var("y_i"), V_A * (1 + rg / 2) + V_E, "self, y")
+    eq(e.cov("y_i", "y_j"), V_A * (1 + rg) / 2, "sibs, y")
+    eq(e.cov("y_m", "y_i"), V_A * (1 + rho) / 2, "PO, y")
+    # the closing decomposition: the parent-offspring excess is Cov[e_m, g_i]
+    eq(e.cov("g_m", "g_i"), V_A / 2 + rho * V_A**2 / (2 * V_Y), "Cov[g_m, g_i]")
+    eq(e.cov("e_m", "g_i"), rho * V_A * V_E / (2 * V_Y), "Cov[e_m, g_i]")
+    # V_A^(1) through the general formula, eq:VA-from-gamma
+    eq(sum(2 * pq[k] * b[k] * e.cov(_xo("i", "m", k), "y_i") / pq[k] for k in kk),
+       e.var("g_i"), "VA(1) from gamma")
+    return checked
+
+
+# ----------------------------------------------------------------------------------------------
+# v2 fig:am-reduced: v1's Figure 3 in the v2 notation, variants k and l. Two generation-1 mates,
+# whose alleles carry the non-gametic disequilibrium D^(1)_{k/l} of eq:D-gen1 across their two
+# gametes (free symbols D_kk, D_kl, D_ll here) and nothing within a gamete (D^(1)_{kl} = 0), and
+# their generation-2 offspring i, whose alleles carry the segregation variance
+# 1/2(p_v q_v - D^(1)_{v/v}) of eq:seg-var-allele.
+# ----------------------------------------------------------------------------------------------
+
+#: the non-gametic disequilibrium symbol joining x^(m)_{w v1} and x^(p)_{w v2}
+_AMR_D = {("k", "k"): "D_kk", ("k", "l"): "D_kl", ("l", "k"): "D_kl", ("l", "l"): "D_ll"}
+
+
+def am_reduced() -> pm.Model:
+    who = ("m", "p", "i")
+    alleles = [_xo(w, u, v) for w in who for u in "mp" for v in _AMV]
+    lines = [
+        "latent: " + ", ".join([f"{c}_{w}" for w in who for c in "ge"] + alleles),
+        "positive: V_E, p_k, p_l",
+        "real: beta_k, beta_l, D_kk, D_kl, D_ll",
+        *[f"label: {_xo(w, u, v)} = $x^{{({u})}}_{{{w}{v}}}$"
+          for w in who for u in "mp" for v in _AMV],
+        *[f"label: x_{w}{v} = $x_{{{w}{v}}}$" for w in who for v in _AMV],
+        *[f"label: {c}_{w} = ${c}_{w}$" for w in who for c in "gey"],
+    ]
+    for w in "mp":
+        lines += [f"{_xo(w, u, v)} ~~ p_{v}*(1 - p_{v})*{_xo(w, u, v)}" for u in "mp" for v in _AMV]
+        lines += [f"{_xo(w, 'm', v1)} ~~ {_AMR_D[(v1, v2)]}*{_xo(w, 'p', v2)}"
+                  for v1 in _AMV for v2 in _AMV]
+    for u, par in _AMO_FROM.items():
+        for v in _AMV:
+            lines.append(f"{_xo('i', u, v)} ~ 1/2*{_xo(par, 'm', v)} + 1/2*{_xo(par, 'p', v)}")
+            lines.append(f"{_xo('i', u, v)} ~~ (p_{v}*(1 - p_{v}) - D_{v}{v})/2*{_xo('i', u, v)}")
+    for w in who:
+        lines += [f"x_{w}{v} ~ {_xo(w, 'm', v)} + {_xo(w, 'p', v)}" for v in _AMV]
+        lines += [
+            f"g_{w} ~ beta_k*x_{w}k + beta_l*x_{w}l",
+            f"y_{w} ~ g_{w} + e_{w}",
+            f"e_{w} ~~ V_E*e_{w}",
+        ]
+    lines.append("y_m -- [rho_y]*y_p")
+    return pm.from_text("\n".join(lines), name="v2 reduced: generation-1 mates, one offspring")
+
+
+# v1's Figure 3 layout (REDUCED_LAYOUT) with the v2 node names. Sidewaysfigure, as in v1. Each
+# parent's two variants sit 0.6 further apart than in v1: at v1's spacing the inner alleles'
+# p_v q_v loop labels either land on the (unlabeled) D edges or, forced aside, on the edges below.
+def _amr_layout() -> Layout:
+    out = {}
+    for w, dx in (("m", 0.0), ("p", 13.6)):
+        a, b, c, d = dx + 0.0, dx + 2.2, dx + 5.6, dx + 7.8
+        out.update({
+            _xo(w, "m", "k"): (a, 6.2), _xo(w, "p", "k"): (b, 6.2),
+            _xo(w, "m", "l"): (c, 6.2), _xo(w, "p", "l"): (d, 6.2),
+            f"x_{w}k": ((a + b) / 2, 7.7), f"x_{w}l": ((c + d) / 2, 7.7),
+            f"g_{w}": (dx + 3.9, 9.1), f"e_{w}": (dx + 8.8, 9.1), f"y_{w}": (dx + 3.9, 10.5),
+        })
+    out.update({
+        _xo("i", "m", "k"): (1.1, 4.0), _xo("i", "m", "l"): (6.1, 4.0),
+        _xo("i", "p", "k"): (14.1, 4.0), _xo("i", "p", "l"): (19.1, 4.0),
+        # 0.8 lower than v1, so the long allele-to-genotype edges pass clear of the inner
+        # offspring alleles' loop labels
+        "x_ik": (7.6, 1.8), "x_il": (12.6, 1.8),
+        "g_i": (10.1, 0.4), "e_i": (5.6, 0.4), "y_i": (10.1, -1.0),
+    })
+    return Layout(out)
+
+
+AM_REDUCED_LAYOUT = _amr_layout()
+
+#: the parents' D^(1)_{v1/v2} edges, whose labels v1 found cannot all be attributed to the right
+#: edge (four bidirected edges among four collinear nodes have overlapping midpoints)
+_AMR_D_EDGES = frozenset((_xo(w, "m", v1), _xo(w, "p", v2))
+                         for w in "mp" for v1 in _AMV for v2 in _AMV)
+
+
+def am_reduced_style(model: pm.Model, label_d: bool = False) -> DiagramStyle:
+    overrides = {}
+    for v in _AMV:
+        for u in "mp":
+            overrides[(_xo("i", u, v), _xo("i", u, v))] = (
+                rf"\tfrac12\big(p_{v} q_{v} - D^{{(1)}}_{{{v}/{v}}}\big)")
+    if label_d:
+        for w in "mp":
+            for v1 in _AMV:
+                for v2 in _AMV:
+                    overrides[(_xo(w, "m", v1), _xo(w, "p", v2))] = rf"D^{{(1)}}_{{{v1}/{v2}}}"
+    return DiagramStyle(show_variances=True, show_unit_coefficients=False,
+                        latex_names=_pq_names(model), label_overrides=overrides,
+                        suppressed_labels=frozenset() if label_d else _AMR_D_EDGES)
+
+
+def am_reduced_tikz() -> str:
+    model = am_reduced()
+    style = am_reduced_style(model)
+    report = diagnose(model, AM_REDUCED_LAYOUT, style, max_width=23.0)
+    assert not report.collisions.collisions and not report.collisions.ambiguous, report
+    return to_tikz(model, layout=AM_REDUCED_LAYOUT, style=style)
+
+
+def check_am_compounding(n_variants: int = 2) -> int:
+    """Assert Section 3.2.4's recursions one generation on, from a reduced model whose
+    generation-1 parents carry exactly the eq:D-gen1 state (no gametic, all non-gametic):
+    eq:D-nongametic-recursion, eq:D-gametic-recursion, eq:gamma-recursion, and the figure's
+    claim that segregation keeps the offspring allele variance at p_k q_k for any D."""
+    small = am_reduced()
+    assert not [i for i in small.validate() if i.severity == "error"], small.validate()
+    es = pm.RAMEngine(small)
+    checked = 0
+    for v in _AMV:
+        pv = small.sym(f"p_{v}")
+        for u in "mp":
+            assert sp.simplify(es.var(_xo("i", u, v)) - pv * (1 - pv)) == 0
+            checked += 1
+    # the figure's own D^(1)_{k/l} edge turns into gametic disequilibrium D^(2)_{kl} = D_kl / 2
+    for u in "mp":
+        assert sp.simplify(es.cov(_xo("i", u, "k"), _xo("i", u, "l")) - small.sym("D_kl") / 2) == 0
+        checked += 1
+
+    kk = range(1, n_variants + 1)
+    who = ("m", "p", "i")
+    syms = {}
+    lines = [
+        "latent: " + ", ".join([f"{v}_{w}" for w in who for v in "ge"]
+                               + [_xo(w, u, k) for w in who for u in "mp" for k in kk]),
+        "positive: V_E, " + ", ".join(f"p_{k}" for k in kk),
+        "real: " + ", ".join(f"beta_{k}" for k in kk),
+    ]
+    # generation-1 state, eq:D-gen1, written out in the model's own symbols
+    VA0 = " + ".join(f"2*p_{k}*(1-p_{k})*beta_{k}**2" for k in kk)
+    D1 = lambda k, l: (f"p_{k}*(1-p_{k})*p_{l}*(1-p_{l})*beta_{k}*beta_{l}*rho_y/({VA0} + V_E)")
+    for w in "mp":
+        lines += [f"{_xo(w, u, k)} ~~ p_{k}*(1 - p_{k})*{_xo(w, u, k)}" for u in "mp" for k in kk]
+        lines += [f"{_xo(w, 'm', k)} ~~ {D1(k, l)}*{_xo(w, 'p', l)}" for k in kk for l in kk]
+    for u, par in _AMO_FROM.items():
+        for k in kk:
+            lines.append(f"{_xo('i', u, k)} ~ 1/2*{_xo(par, 'm', k)} + 1/2*{_xo(par, 'p', k)}")
+            lines.append(f"{_xo('i', u, k)} ~~ (p_{k}*(1 - p_{k}) - {D1(k, k)})/2*{_xo('i', u, k)}")
+    for w in who:
+        lines += [f"x_{w}{k} ~ {_xo(w, 'm', k)} + {_xo(w, 'p', k)}" for k in kk]
+        lines.append(f"g_{w} ~ " + " + ".join(f"beta_{k}*x_{w}{k}" for k in kk))
+        lines += [f"y_{w} ~ g_{w} + e_{w}", f"e_{w} ~~ V_E*e_{w}"]
+    lines.append("y_m -- [rho_y]*y_p")
+    model = pm.from_text("\n".join(lines), name="v2 reduced, general M")
+    e = pm.RAMEngine(model)
+    b = {k: model.sym(f"beta_{k}") for k in kk}
+    pq = {k: model.sym(f"p_{k}") * (1 - model.sym(f"p_{k}")) for k in kk}
+    V_E, rho = model.sym("V_E"), model.sym("rho_y")
+    V_A0 = sum(2 * pq[k] * b[k] ** 2 for k in kk)
+    rg0 = rho * V_A0 / (V_A0 + V_E)
+    gamma1 = {k: b[k] * (1 + rg0 / 2) for k in kk}
+    D1v = {(k, l): pq[k] * pq[l] * b[k] * b[l] * rho / (V_A0 + V_E) for k in kk for l in kk}
+    V_A1 = sum(2 * pq[k] * b[k] * gamma1[k] for k in kk)
+    V_Y1 = V_A1 + V_E
+
+    def eq(got, want, what):
+        nonlocal checked
+        assert sp.simplify(got - want) == 0, f"{what}: got {sp.factor(got)}, want {sp.factor(want)}"
+        checked += 1
+
+    eq(e.var("g_m"), V_A1, "parents carry V_A^(1)")
+    for k in kk:
+        eq(e.cov(_xo("m", "m", k), "y_m") / pq[k], gamma1[k], "parents carry gamma^(1)")
+        for l in kk:
+            eq(e.cov(_xo("i", "m", k), _xo("i", "p", l)),
+               rho / V_Y1 * pq[k] * gamma1[k] * pq[l] * gamma1[l], f"D(2)_{k}/{l}")
+            if l != k:
+                eq(e.cov(_xo("i", "m", k), _xo("i", "m", l)), (0 + D1v[(k, l)]) / 2, f"D(2)_{k}{l}")
+        rg1 = rho * V_A1 / V_Y1
+        want = (1 + rg1) * gamma1[k] / 2 + b[k] * (1 - D1v[(k, k)] / pq[k]) / 2
+        eq(e.cov(_xo("i", "m", k), "y_i") / pq[k], want, f"gamma(2)_{k}")
+    return checked
+
+
+def check_am_dynamics_numeric(n_variants: int = 6, generations: int = 400) -> int:
+    """Iterate the exact allele-level recursion of a primary-AM population (eq:D-nongametic-
+    recursion and eq:D-gametic-recursion, read straight off the model of fig:am-reduced) and
+    assert every closed form of Sections 3.2.3-3.2.5 against it: eq:gamma-recursion,
+    eq:gamma-closed, eq:gamma-eq (exact), eq:VA-eq-exact, eq:D-eq-gametic, eq:rhog-eq, and that
+    the approximations of eq:gamma-eq-approx, eq:VA-eq and eq:D-eq land within their stated
+    error. Plain floats: the symbolic checks above cover one step, this covers the long run."""
+    import random
+    rnd = random.Random(1)
+    M = n_variants
+    p = [rnd.uniform(0.05, 0.95) for _ in range(M)]
+    pq = [x * (1 - x) for x in p]
+    beta = [rnd.gauss(0, 1) for _ in range(M)]
+    V_E, rho = 30.0, 0.4
+    rng = range(M)
+    D = [[pq[k] if k == l else 0.0 for l in rng] for k in rng]       # gametic, diag p_k q_k
+    N = [[0.0] * M for _ in rng]                                      # non-gametic
+    hist = []
+    for _ in range(generations):
+        C = [[2 * (D[k][l] + N[k][l]) for l in rng] for k in rng]
+        covxy = [sum(C[k][l] * beta[l] for l in rng) for k in rng]
+        gamma = [covxy[k] / (2 * pq[k]) for k in rng]
+        VA = sum(beta[k] * covxy[k] for k in rng)
+        VY = VA + V_E
+        hist.append((D, N, gamma, VA, VY, rho * VA / VY))
+        N = [[covxy[k] * covxy[l] * rho / (4 * VY) for l in rng] for k in rng]
+        D = [[pq[k] if k == l else (D[k][l] + hist[-1][1][k][l]) / 2 for l in rng] for k in rng]
+    checked = 0
+
+    def close(a, b, what, tol=1e-9):
+        nonlocal checked
+        assert abs(a - b) <= tol * abs(b) + 1e-14, f"{what}: {a} vs {b}"
+        checked += 1
+
+    VA0 = sum(2 * pq[k] * beta[k] ** 2 for k in rng)
+    rg0 = hist[0][5]
+    for k in rng:
+        close(hist[1][2][k], beta[k] * (1 + rg0 / 2), "gamma(1)")
+    for t in range(1, 40):
+        _, Nt, gt, VAt, VYt, rgt = hist[t]
+        gp, VYp = hist[t - 1][2], hist[t - 1][4]
+        gn = hist[t + 1][2]
+        for k in rng:
+            close(gn[k], (1 + rgt) * gt[k] / 2 + beta[k] * (1 - Nt[k][k] / pq[k]) / 2, "recursion")
+            closed = (beta[k] / 2 + (1 + rho * VAt / VYt) * gt[k] / 2
+                      - beta[k] * rho * pq[k] * gp[k] ** 2 / (2 * VYp))
+            close(gn[k], closed, "closed form")
+    De, Ne, ge, VAe, VYe, rge = hist[-1]
+    mu = rho / VYe
+    for k in rng:
+        exact = 2 * beta[k] / ((1 - rge) + math.sqrt((1 - rge) ** 2 + 4 * mu * pq[k] * beta[k] ** 2))
+        close(ge[k], exact, "gamma eq exact")
+        for l in rng:
+            if l != k:
+                close(De[k][l], Ne[k][l], "D eq gametic = non-gametic")
+    close(VAe * (1 - rge), VA0 - 2 * sum(beta[k] ** 2 * Ne[k][k] for k in rng), "VA eq exact")
+    h0 = VA0 / (VA0 + V_E)
+    Me = VA0 ** 2 / sum((2 * pq[k] * beta[k] ** 2) ** 2 for k in rng)
+    # the approximations: each within a few times its stated relative error
+    err = rge / (2 * (1 - rge) * Me)
+    close(VAe, VA0 / (1 - rge), "VA eq approx", tol=3 * err)
+    close(rge, (1 - math.sqrt(1 - 4 * rho * h0 * (1 - h0))) / (2 * (1 - h0)), "rho_g eq", tol=3 * err)
+    for k in rng:
+        share = 2 * pq[k] * beta[k] ** 2 / VA0
+        close(ge[k], beta[k] / (1 - rge), "gamma eq approx", tol=2 * rge / (1 - rge) * share + 3 * err)
+    return checked
+
+
+# ----------------------------------------------------------------------------------------------
 # v2 fig:ibd-cousins: full first cousins i and j in an outbred recent pedigree, drawn as
 # fig:ibd-one-gen two generations down. Their fathers p(i) and p(j) are full brothers, so the two
 # most recent common ancestors are the paternal grandparents, m(p(i)) = m(p(j)) and
@@ -3929,6 +4374,9 @@ def main() -> int:
     print(f"IBD cousins:   {check_ibd_cousins()} results agree with pathMgr")
     print(f"path diagram:  {check_path_diagram_example()} results agree with pathMgr")
     print(f"AM pair (v2):  {check_am_pair()} results agree with pathMgr")
+    print(f"AM offspring:  {check_am_offspring(3)} results agree with pathMgr")
+    print(f"AM compounding: {check_am_compounding(2)} results agree with pathMgr")
+    print(f"AM dynamics:   {check_am_dynamics_numeric()} results agree with the exact recursion")
     print(f"genetic degree: {check_genetic_degree()} results agree with the c-path sum")
     print(f"chain formulas: {check_chain_formulas()} results agree with pathMgr")
     print(f"pedigree sets: {check_pedigree_sets()} results agree with pathMgr")
@@ -4106,6 +4554,11 @@ def main() -> int:
     target = HERE / "v2" / "am_pair.tikz"
     target.write_text(am_pair_tikz())
     print(f"wrote {target.relative_to(HERE.parent)}")
+    # v2 fig:am-offspring and fig:am-reduced (each checked by diagnose() inside its *_tikz)
+    for name, make in (("am_offspring", am_offspring_tikz), ("am_reduced", am_reduced_tikz)):
+        target = HERE / "v2" / f"{name}.tikz"
+        target.write_text(make())
+        print(f"wrote {target.relative_to(HERE.parent)}")
 
     # Figure 5: the step-sibling pedigree that the mating-count definition is read off. Same
     # conventions as Figure 4, so the two can be compared directly; the disturbance is relabelled

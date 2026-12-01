@@ -1497,102 +1497,20 @@ The consequences of assortative mating on the subsequent generation's genetics a
 Luckily, a stable equilibrium is eventually reached, which will be the focus of our derivations regarding phenotypic covariance between individuals in Section~\ref{sec:am-rel-values}.
 However, first we must establish how that equilibrium is reached, which we will do by starting with a randomly-mating population that then switches to primary assortative mating at generation $t=0$.
 Parameters that are time-varying due to the dynamics of assortative mating will contain a $(t)$ superscript to denote the generation they belong to, such as $\rho_g^{(t)}$ and $V_A^{(t)}$.
-Note that $\rho_y$ does not change across generations as the \assumptionid{Primary-AM} assumption must hold for a fixed strength.
+Note that $\rho_y$ does not change across generations as the \assumptionid{Primary-AM} assumption must hold for a fixed assortative mating strength.
 We will then solve for equilibrium and denote its respective parameters using the superscript $(\mathrm{eq})$.
 
 We remind the reader of key assumptions we've previously made that are heavily relied on here.
 Namely, we continue to assume that allele frequencies do not change over time (\assumptionid{Constant-freq}) and that variants are transmitted independently of each other (\assumptionid{Independent-assortment}).
 Furthermore, we will heavily rely on path analysis, which is properly introduced in Appendix~\ref{app:path-analysis}.
 
-\subsubsection{First generation of mates under assortative mating}\label{sec:am-first-gen-mates}
-We begin at generation $t=0$, the first generation for which mates are matched on their phenotype.
-Figure~\ref{fig:am-pair} shows the path diagram of such an assortatively-mated pair, with nodes shown for alleles, genotypes, genetic values, environmental values, and phenotypic values.
-For clarity, we temporarily assume there are only two variants in the genome.
-An example chain is traced between two of the mates' alleles, with the implied covariance between them shown below the figure, calculated by multiplying edge coefficients.
-Note the first instance of the \emph{co-path} edge in a path diagram, which is used to convey matching between variables, such as that induced by assortative mating.
-
-\begin{figure}[H]
-    \begin{floatcard}
-        \input{figures/v2/am_pair.tikz}
-        \caption{%
-            Path diagram of a mated pair in generation $t=0$ assorting on the phenotype.
-            One chain between alleles is traced and the product of its coefficients is written underneath.
-            Each centered allele $x^{(u)}_{ik}$ has variance $p_k q_k$.%
-        }
-        \label{fig:am-pair}
-    \end{floatcard}
-\end{figure}
-
-We can trace chains between any two variables in order to obtain their covariance.
-Table~\ref{tab:am-pair-within} confirms that the covariance between two variables belonging to the same individual remains unchanged:
-
-\begin{table}[H]
-    \begin{floatcard}
-    \renewcommand{\arraystretch}{1.4}
-    \begin{tabular}{l|ccccc}
-                 & $x_{i1}$ & $x_{i2}$ & $g_i$ & $e_i$ & $y_i$ \\
-        \hline
-        $x_{i1}$ & $2p_1 q_1$ & $0$ & $2p_1 q_1\beta_1$ & $0$ & $2p_1 q_1\beta_1$ \\
-        $x_{i2}$ & $0$ & $2p_2 q_2$ & $2p_2 q_2\beta_2$ & $0$ & $2p_2 q_2\beta_2$ \\
-        $g_i$    & $2p_1 q_1\beta_1$ & $2p_2 q_2\beta_2$ & $\VAo$ & $0$ & $\VAo$ \\
-        $e_i$    & $0$ & $0$ & $0$ & $V_E$ & $V_E$ \\
-        $y_i$    & $2p_1 q_1\beta_1$ & $2p_2 q_2\beta_2$ & $\VAo$ & $V_E$ & $\VYo$ \\
-    \end{tabular}
-    \caption{%
-        Covariances within one mate $i \in \{m,p\}$ in generation $t=0$, identical for both mates.%
-    }
-    \label{tab:am-pair-within}
-    \end{floatcard}
-\end{table}
-
-Note that the genotype variances and the lack of covariance between genotypes at different variants follow from \assumptionid{Random-mating} (Equation~\eqref{eq:var-x}) and \assumptionid{Independent-assortment}, since the mates are themselves the offspring of random mating.
-Because every chain between a variable $w_m$ of one mate and a variable $z_p$ of the other crosses the co-path edge once, their covariance decomposes into:
-\begin{equation}\label{eq:leg-rule}
-    \Cov[\,w_m,\, z_p\,] \;=\; \Cov[\,w_m,\, y_m\,] \cdot \frac{\rho_y}{\VYo} \cdot \Cov[\,y_p,\, z_p\,]
-\end{equation}
-
-Therefore, the matrix of covariances between cross-mate variables can be computed from the outer product of the last column of Table~\ref{tab:am-pair-within} for the two mates, scaled by $\rho_y / \VYo$ (Table~\ref{tab:am-pair-between}).
-
-\begin{table}[H]
-    \begin{floatcard}
-    \renewcommand{\arraystretch}{1.4}
-    \setlength{\tabcolsep}{4pt}
-    \footnotesize
-    \begin{tabular}{l|cccc}
-        $\times\, \rho_y / \VYo$ & $x_{pl}$ & $g_p$ & $e_p$ & $y_p$ \\
-        \hline
-        $x_{mk}$ & $4p_k q_k\,p_l q_l\,\beta_k\beta_l$ & $2p_k q_k\beta_k\VAo$ & $2p_k q_k\beta_k V_E$ & $2p_k q_k\beta_k\VYo$ \\
-        $g_m$    & $2p_l q_l\beta_l\VAo$ & $(\VAo)^2$ & $\VAo V_E$ & $\VAo\VYo$ \\
-        $e_m$    & $2p_l q_l\beta_l V_E$ & $\VAo V_E$ & $V_E^2$ & $V_E\VYo$ \\
-        $y_m$    & $2p_l q_l\beta_l\VYo$ & $\VAo\VYo$ & $V_E\VYo$ & $(\VYo)^2$ \\
-    \end{tabular}
-    \caption{%
-        Covariances between variables across the two mates in generation $t=0$, where $k, l \in \{1, 2\}$ index the two variants.
-        Every entry should be multiplied by a factor of $\rho_y/\VYo$ (shown in the top-left corner).%
-    }
-    \label{tab:am-pair-between}
-    \end{floatcard}
-\end{table}
-
-Three key results from Table~\ref{tab:am-pair-between} are highlighted here.
-We also generalize from two variants to $M$ variants, meaning $g_i = \sum_{k=1}^{M} \beta_k x_{ik}$.
-
-\begin{enumerate}[nosep]
-    \item $\Cov[\,x_{mk},\, x_{pl}\,] = 4p_k q_k\,p_l q_l\,\beta_k\beta_l\,\rho_y/\VYo \neq 0$, for every pair of variants $k$ and $l$ where $\beta_k , \beta_l \neq 0$ (and if $\rho_y \neq 0$).
-    Genotypes at different variants across mates are correlated, with a sign determined by the product of their effect sizes.
-    \item $\Cov[\,e_m,\, g_p\,] = \VAo V_E \,\rho_y/\VYo \neq 0$.
-    One mate's environment is correlated with the other's genetic value, which breaks \assumptionid{GE-indep-across} and \assumptionid{GE-joint-indep-across}.
-    Despite one mate's genotype not causally affecting the other's environment, the two still become correlated due to the phenotypic matching.
-    Two mates' environments also become correlated, $\Cov[\,e_m,\, e_p\,] = V_E^2\,\rho_y/\VYo$, breaking \assumptionid{Env-indep}.
-    \item\label{item:rhog-hsq} $\rhogo \,=\, \Corr[\,g_m,\, g_p\,] \,=\, \frac{(\VAo)^2 \rho_y/\VYo}{\VAo} \,=\, \rho_y\,\frac{\VAo}{\VYo} \,=\, \rho_y\,\hsqo . $
-    Mates' genetic values are correlated according to the strength of assortative mating and the heritability of the sorting trait.
-    Equivalently, the numerator $\Cov[\,g_m,\, g_p\,]$ is the sum of the first result over all $M^2$ ordered pairs of variants, weighted by their effect sizes: $\sum_{k}\sum_{l}\beta_k\beta_l \cdot 4p_k q_k\,p_l q_l\,\beta_k\beta_l\,\rho_y/\VYo = \big(\sum_k 2p_k q_k\,\beta_k^2\big)^2\rho_y/\VYo = (\VAo)^2\rho_y/\VYo$.
-\end{enumerate}
-
 \subsubsection{Commonly-used terms}
 Before proceeding, we introduce and re-establish notation that clarifies downstream analysis.
 Note that for notational consistency, we should also be attaching a ${(t)}$ superscript to every allele, genotype, etc.
 However, for the sake of clarity, we omit this.
+We will be making use of path analysis for quickly obtaining covariances between variables.
+Note that derivations from path analysis are akin to conditioning on the pedigree, $\Pinfo$, and effect sizes, $\bbeta$, but averaging across genotypes, $\Ginfo$, environments, $\Einfo$, and transmission states, $\Tinfo$.
+Throughout this section, assume all quantities are their expectations conditioned on $\Pinfo$ and $\bbeta$ unless stated otherwise.
 
 \paragraph{Disequilibrium coefficients}
 
@@ -1623,7 +1541,6 @@ We can write the covariance between two genotypes in the same individual, or the
 \end{equation}
 
 The terms and notation used here come from Weir \citep{weir1996book}.
-\question{wait, im unsure and stopped writing, do we need the next sentence, or does our use of the term now match theirs?}
 Note that in their work, both coefficients are only defined for different variants, $k \neq l$, while we extend them to the same variant.
 When $k=l$, the gametic disequilibrium coefficient becomes the variance of a single allele, and the non-gametic disequilibrium coefficient, $D^{(t)}_{k/k} = \Cov\big[x^{(m)}_{ik},\, x^{(p)}_{ik}\big]$, is what they call the \textbf{Hardy--Weinberg disequilibrium coefficient}.
 
@@ -1671,7 +1588,7 @@ Similarly, we define generation-specific heritability as follows:
 \end{equation}
 
 \paragraph{Genetic value correlation between mates}
-We'll also confirm here that $\rho_g^{(t)} = \rho_y V_A^{(t)} / V_Y^{(t)} $ holds for any $t$, rather than just $t=0$ as shown in result~\ref{item:rhog-hsq} of Section~\ref{sec:am-first-gen-mates}.
+We'll also confirm here that $\rho_g^{(t)} = \rho_y V_A^{(t)} / V_Y^{(t)} $ holds for any $t$.
 Per \assumptionid{GE-indep-within}, each mate's genetic value covariance with their phenotype is $\Cov[g_i, y_i] = \Cov[g_i, g_i + e_i] = \Var[g_i] = \VAt$.
 Crossing the mating co-path means multiplying these two covariances by $\rho_y / \VYt$ (the denominator is the variance of the variable being matched on, phenotypes):
 \begin{equation}\label{eq:rhog-t}
@@ -1709,14 +1626,518 @@ We can also derive the segregation residual of genotypes:
 These derivations are a generalization of our earlier result in Equation~\eqref{eq:founder-resid-var} that showed that inbred parents pass on alleles with lower segregation variance.
 The earlier result only considered IBS between possibly-inherited alleles that arises from IBD, while this section's result encompasses any IBS.
 
+\subsubsection{First generation of mates under assortative mating}\label{sec:am-first-gen-mates}
+We begin at the founder generation, $t=0$.
+To rule out correlations between a founder's own alleles, we assume:
+
+\begin{assumption}{Founder-equilibrium}{Founders are in Hardy--Weinberg and linkage equilibrium}
+All founder alleles within an individual $i$ are uncorrelated with each other, within or across variants:
+$$ \Cov\big[x^{(u)}_{ik},\, x^{(v)}_{il}\big] \;=\; 0 \qquad \text{unless } u = v \text{ and } k = l . $$
+\related{Hardy--Weinberg equilibrium (same variant, different gametes) and linkage equilibrium (different variants); founders descend from many generations of random mating.}
+\end{assumption}
+
+In terms of our disequilibrium coefficients, this means:
+\begin{equation}\label{eq:D-gen0}
+    D^{(0)}_{kl} \;=\; 0 \quad (k \neq l) , \qquad D^{(0)}_{k/l} \;=\; 0 \quad \text{for all } k, l
+\end{equation}
+It also follows from Equation~\eqref{eq:gamma-from-D} that alleles' marginal effect sizes equal their effect sizes:
+$$\gamma^{(0)}_k = \beta_k$$
+Our subsequent derivations will show that this is the equilibrium state of the population under random mating ($\rho_y = 0 $).
+
+We then assume the population mates assortatively starting at $t=0$.
+Figure~\ref{fig:am-pair} shows the path diagram of an assortatively-mated pair, with nodes shown for alleles, genotypes, genetic values, environmental values, and phenotypic values.
+An example chain is traced between two of the mates' alleles, with the implied covariance between them shown below the figure, calculated by multiplying edge coefficients.
+Note the first instance of the \emph{co-path} edge in a path diagram, which is used to convey matching between variables, such as that induced by assortative mating.
+
+\begin{figure}[H]
+    \begin{floatcard}
+        \input{figures/v2/am_pair.tikz}
+        \caption{%
+            Path diagram of a mated pair in generation $t=0$ assorting on the phenotype.
+            One chain between alleles is traced and the product of its coefficients is written underneath.
+            Each centered allele $x^{(u)}_{ik}$ has variance $p_k q_k$.
+            For clarity, only two variants are shown.%
+        }
+        \label{fig:am-pair}
+    \end{floatcard}
+\end{figure}
+
+We can trace chains between any two variables in order to obtain their covariance.
+Because every chain between a variable $w_m$ of one mate and a variable $z_p$ of the other crosses the co-path edge once, their covariance decomposes into:
+\begin{equation}\label{eq:leg-rule}
+    \Cov[\,w_m,\, z_p\,] \;=\; \Cov[\,w_m,\, y_m\,] \cdot \frac{\rho_y}{\VYo} \cdot \Cov[\,y_p,\, z_p\,]
+\end{equation}
+Two key results follow from applying Equation~\eqref{eq:leg-rule} to our diagram:
+
+\begin{enumerate}[nosep]
+    \item Causal alleles become correlated across mates.
+    Since $\Cov[\,x^{(u)}_{mk},\, y_m\,] = p_k q_k \gamma^{(0)}_k = p_k q_k \beta_k$, Equation~\eqref{eq:leg-rule} results in $\Cov[\,x^{(u)}_{mk},\, x^{(v)}_{pl}\,] = p_k q_k\,p_l q_l\,\beta_k\beta_l\,\rho_y/\VYo$, which is non-zero for every pair of variants $k$ and $l$ where $\beta_k , \beta_l \neq 0$ (and if $\rho_y \neq 0$), with a sign determined by the product of their effect sizes.
+    \item One mate's environment is correlated with the other's genetic value and environmental value; $\Cov[\,e_m,\, g_p\,] = \VAo V_E \,\rho_y/\VYo$ and $\Cov[\,e_m,\, e_p\,] = V_E^2\,\rho_y/\VYo$.
+    Despite one mate's genotype or environment not causally affecting the other's, the two still become correlated due to the phenotypic matching.
+\end{enumerate}
+
 \subsubsection{First generation of offspring under assortative mating}\label{sec:am-first-gen-offspring}
-We will now produce the first generation of offspring, $t=1$, and derive the consequences of assortative mating on it.
+We now allow the generation-$0$ mates to produce offspring, i.e. generation-$1$.
+We update Figure~\ref{fig:am-pair} to include two offspring.
+Because we previously wrote an offspring's allele as a structural equation, Equation~\eqref{eq:allele-transmit-resid}, we can model transmission by drawing an edge from each parental allele to their respective inherited allele in the offspring and adding an exogenous source of variance, the segregation residual.
+The directed edges have a coefficient of $\tfrac12$ to reflect that the expected inherited allele in the offspring is the average of the two alleles of the parent being inherited from.
+
+\begin{sidewaysfigure}
+    \begin{floatcard}
+        \resizebox{\linewidth}{!}{\input{figures/v2/am_offspring.tikz}}
+        \caption{%
+            One mated pair from generation $t=0$ and two of their offspring, at the allele level, for two variants, $k$ and $l$.
+            Each inherited allele's expected value is the average of the parent's two alleles, per Equation~\eqref{eq:allele-transmit-resid}, hence the $\tfrac12$ coefficient.
+            The self-loop of $\tfrac12 p_k q_k$ on each offspring allele at variant $k$ is its segregation variance, Equation~\eqref{eq:seg-var-allele} evaluated at $D^{(0)}_{k/k} = 0$, and likewise at variant $l$.
+            Unlabeled edges have a coefficient of $1$.%
+        }
+        \label{fig:am-offspring}
+    \end{floatcard}
+\end{sidewaysfigure}
+
+Gametic disequilibrium, $D^{(1)}_{kl}$, is still zero, as two alleles the offspring received from the same generation-$0$ parent at different variants remain uncorrelated, since the parent's alleles at different variants are uncorrelated (Equation~\eqref{eq:D-gen0}) and are transmitted independently (\assumptionid{Independent-assortment}):
+\begin{equation}\label{eq:D-gen1-gametic}
+    D^{(1)}_{kl} \;=\; 0 \qquad (k \neq l)
+\end{equation}
+
+In contrast, non-gametic disequilibrium, $D^{(1)}_{k/l}$, becomes non-zero, for which we can use our path tracing rules to demonstrate and compute (see Figure~\ref{fig:am-offspring}).
+Exactly four chains connect an allele of the offspring to an allele on its other gamete, at variants $k$ and $l$.
+Each traces back from $x^{(m)}_{ik}$ to one of the mother's two alleles at variant $k$, turns around on that allele's variance, runs up through her genotype and phenotype, crosses the co-path, and comes back down the father's side to one of his two alleles at variant $l$ and into $x^{(p)}_{il}$:
+$$
+\begin{aligned}
+    &x^{(m)}_{ik} \leftarrow x^{(u)}_{mk} \leftrightarrow x^{(u)}_{mk} \rightarrow x_{mk} \rightarrow g_m \rightarrow y_m
+    \;\text{---}\;
+    y_p \leftarrow g_p \leftarrow x_{pl} \leftarrow x^{(v)}_{pl} \leftrightarrow x^{(v)}_{pl} \rightarrow x^{(p)}_{il}
+\end{aligned}
+$$
+Multiplying each coefficient along one chain returns:
+$$
+    \underbrace{\tfrac12}_{\text{transmission}} \cdot \underbrace{p_k q_k}_{\Var[x^{(u)}_{mk}]} \cdot \beta_k \cdot \frac{\rho_y}{\VYo} \cdot \beta_l \cdot \underbrace{p_l q_l}_{\Var[x^{(v)}_{pl}]} \cdot \underbrace{\tfrac12}_{\text{transmission}}
+    \;=\; \frac{p_k q_k\, p_l q_l\, \beta_k\beta_l\,\rho_y}{4\,\VYo}
+$$
+
+Summing across the four chains and rearranging Equation~\eqref{eq:rhog-t} to $\rho_y/\VYo = \rhogo/\VAo$ yields:
+\begin{equation}\label{eq:D-gen1}
+    D^{(1)}_{k/l} \;=\; \frac{p_k q_k \beta_k\; p_l q_l \beta_l\; \rho_y}{\VYo}
+    \;=\; p_k q_k\, p_l q_l\,\frac{\beta_k\beta_l}{\VAo}\;\rhogo
+\end{equation}
+
+Feeding Equations~\eqref{eq:D-gen1-gametic} and~\eqref{eq:D-gen1} into Equation~\eqref{eq:gamma-from-D} and using $\sum_l 2 p_l q_l \beta_l^2 = \VAo$ gives the first-generation marginal effect size:
+\begin{equation}\label{eq:gamma-gen1}
+\begin{aligned}
+    \gamma^{(1)}_k
+    \;&=\; \beta_k + \frac{1}{p_k q_k}\Big(\sum_{l \neq k} \beta_l\, D^{(1)}_{kl} + \sum_{l=1}^{M} \beta_l\, D^{(1)}_{k/l}\Big) \\
+    \;&=\; \beta_k \;+\; \frac{1}{p_k q_k} \sum_{l} \beta_l\, p_k q_k\, p_l q_l\,\frac{\beta_k\beta_l}{\VAo}\;\rhogo \\
+    \;&=\; \beta_k\left(1 + \frac{\rhogo}{\VAo} \sum_{l} p_l q_l \beta_l^2\right) \\
+    \;&=\; \beta_k\big(1 + \tfrac12\rhogo\big)
+\end{aligned}
+\end{equation}
+Every variant's marginal effect size is inflated above its effect size by the same factor.
+
+Table~\ref{tab:am-relatives-gen1} shows the covariance between pairs of offspring and/or parents.
+Every entry there turns out to be its random-mating value plus a term proportional to $\rhogo$ (or $\rho_y$).
+
+\begin{table}[H]
+    \begin{floatcard}
+    \renewcommand{\arraystretch}{1.9}
+    \setlength{\tabcolsep}{3pt}
+    \footnotesize
+    \begin{tabular}{l|ccc}
+            & self
+            & full siblings
+            & parent--offspring \\
+        \hline
+        genotypes, $k = l$
+            & $2p_k q_k + \dfrac{2(p_k q_k\beta_k)^2}{\VAo}\rhogo$
+            & $p_k q_k + \dfrac{2(p_k q_k\beta_k)^2}{\VAo}\rhogo$
+            & $p_k q_k + \dfrac{2(p_k q_k\beta_k)^2}{\VAo}\rhogo$ \\
+        genotypes, $k \neq l$
+            & $\dfrac{2\,p_k q_k\beta_k\; p_l q_l\beta_l}{\VAo}\rhogo$
+            & $\dfrac{2\,p_k q_k\beta_k\; p_l q_l\beta_l}{\VAo}\rhogo$
+            & $\dfrac{2\,p_k q_k\beta_k\; p_l q_l\beta_l}{\VAo}\rhogo$ \\
+        genetic values
+            & $\VAo\big(1 + \tfrac12\rhogo\big)$
+            & $\tfrac12\VAo\big(1 + \rhogo\big)$
+            & $\tfrac12\VAo\big(1 + \rhogo\big)$ \\
+        phenotypes
+            & $\VAo\big(1 + \tfrac12\rhogo\big) + V_E$
+            & $\tfrac12\VAo\big(1 + \rhogo\big)$
+            & $\tfrac12\VAo\big(1 + \rho_y\big)$ \\
+    \end{tabular}
+    \caption{%
+        Covariances between individuals in a nuclear family after one generation of assortative mating.
+        The ``self'' column is the pair $(i, i)$, ``full siblings'' is $(i, j)$, and ``parent--offspring'' is $(m, i)$.
+        Note that the first row under ``self'' is just the variance of a genotype.%
+    }
+    \label{tab:am-relatives-gen1}
+    \end{floatcard}
+\end{table}
+
+Note that covariances for parent-offspring vs full-siblings pairs only differ at the phenotypic level due to one extra non-zero term that emerges for direct descendants:
+$$
+\begin{aligned}
+    \Cov[\,y_m, y_i\,]
+    \;&=\; \Cov[\,g_m, g_i\,] \;+\; \Cov[\,e_m, g_i\,] \\
+    \;&=\; \tfrac12\VAo \,+\, \frac{\rho_y (\VAo)^2}{2\,\VYo} \;+\; \frac{\rho_y\,\VAo V_E}{2\,\VYo} \\
+    \;&=\; \tfrac12\VAo \;+\; \frac{\rho_y\,\VAo\big(\VAo + V_E\big)}{2\,\VYo}
+    \;=\; \tfrac12\VAo\big(1+\rho_y\big) ,
+\end{aligned}
+$$
+where the last step uses $\VYo = \VAo + V_E$.
+Our earlier result that genetic and environmental values become correlated across mates causes the same genetic-environmental value correlation to appear in parent-offspring pairs, since the focal parent's environmental value is correlated with the other parent's genetic value that gets transmitted down to the offspring.
+
+\toself{I haven't fully revised the next two sections}
 
 \subsubsection{Compounding across generations}\label{sec:am-compounding}
-% Recursions for D_{k/l} (v1's a), D_{kl} (v1's s), b. v1: "Compounding across generations".
+If we now produce a second generation of offspring, the effects of another generation of assortative mating compound on the existing effects of past assortative mating.
+Namely, unlike before, the two alleles that a parent carries are now correlated according to their effect size.
+
+It would be unwieldy to make a diagram for three generations.
+Instead we summarize the base population by its impact on the covariance of generation-1 alleles.
+
+\begin{sidewaysfigure}
+    \begin{floatcard}
+        \resizebox{\linewidth}{!}{\input{figures/v2/am_reduced.tikz}}
+        \caption{%
+            Two generation-1 individuals mating to produce one generation-2 offspring\add{, for two variants, $k$ and $l$}.
+            Unlike Figure~\ref{fig:am-offspring}, each parent's alleles are correlated\add{: the bidirected edge between $x^{(m)}_{mk}$ and $x^{(p)}_{ml}$ carries $D^{(1)}_{k/l}$ (Equation~\eqref{eq:D-gen1}), and likewise for the other pairs across the parent's two gametes, left unlabeled for legibility}.
+            No bidirected edge joins two alleles on the same gamete because \add{$D^{(1)}_{kl} = 0$ by Equation~\eqref{eq:D-gen1-gametic}}.
+            The co-path still carries the correlation $\rho_y$, but contributes $\rho_y/V_Y^{(1)}$, since $V_Y$ has grown.%
+        }
+        \label{fig:am-reduced}
+    \end{floatcard}
+\end{sidewaysfigure}
+
+\paragraph{Covariance across gametes.}
+We still think in terms of the four chains described \remove{in}\add{above} Equation~\eqref{eq:D-gen1}, but now any chain connecting a parent's allele up to its own phenotype is no longer just $p_k q_k \beta_k$: the parent's alleles are correlated now, so a chain leaving $x^{(u)}_{mk}$ can reach the phenotype through \emph{any} other allele the parent carries.
+Every such route is already collected in $p_k q_k \gamma^{(t)}_k$, which Equation~\eqref{eq:gamma-def} defined as exactly that covariance\add{ (divided by $p_k q_k$)}.
+The four chains then contribute $p_k q_k \gamma^{(t)}_k \cdot \rho_y/\VYt \cdot p_l q_l \gamma^{(t)}_l$ in total, so
+\begin{equation}\label{eq:D-nongametic-recursion}
+    D^{(t+1)}_{k/l} \;=\; \frac{\rho_y}{\VYt}\; p_k q_k \gamma^{(t)}_k\; p_l q_l \gamma^{(t)}_l
+\end{equation}
+Setting $t=0$ recovers Equation~\eqref{eq:D-gen1}, since $\gamma^{(0)}_k = \beta_k$.
+
+\paragraph{Covariance within a gamete.}
+\begin{removed}
+To make derivations easier, we also assume that which chromosome in the parent an inherited allele is from is independent across variants.
+
+\begin{assumption}{Unlinked}{Variants are independently segregated}
+The transmission indicators of different variants are independent: for $k \neq l$, $B^{(m)}_{ok} \perp B^{(m)}_{ol}$, and likewise on the paternal side.
+Equivalently, every pair of causal variants recombines with probability $\tfrac12$ in every meiosis.
+\related{free recombination, no physical linkage}
+\end{assumption}
+\end{removed}
+
+Under \assumptionid{Independent-assortment}, \add{for $k \neq l$,}
+\begin{equation}\label{eq:D-gametic-recursion}
+    D^{(t+1)}_{kl} \;=\; \tfrac14 \Cov[\,x_{ik},\, x_{il}\,] \;=\; \tfrac12\Big(D^{(t)}_{kl} + D^{(t)}_{k/l}\Big) \qquad (k \neq l)
+\end{equation}
+using Equation~\eqref{eq:x-from-D} for the parent's genotype covariance\add{, where $i$ is the generation-$t$ parent}.
+In other words, when picking two alleles from the same gamete in an offspring, they are equally likely to have been from the same vs different gamete in the parent.
+Therefore, the covariance between the two offspring's alleles is the average of the across- vs same-gamete covariance in the parent generation.
+\add{The recursion only holds for $k \neq l$: when $k = l$, the two alleles are one and the same, which is always transmitted from a single gamete of the parent, so $D^{(t)}_{kk}$ stays fixed at $p_k q_k$ (Equation~\eqref{eq:D-gametic}).}
+
+While $D^{(1)}_{kl} = 0$, the second generation is where gametic disequilibrium becomes non-zero: $D^{(2)}_{kl} = \tfrac12 D^{(1)}_{k/l} = p_k q_k\, p_l q_l\, \beta_k\beta_l\,\rho_y/(2\VYo)$.
+
+\paragraph{Covariance between an allele and the phenotype.}
+We rewrite the formula for $\gamma$ from Equation~\eqref{eq:gamma-from-D}, one generation later, as two separate sums:
+\begin{equation}\label{eq:gamma-split}
+    p_k q_k\, \gamma^{(t+1)}_k \;=\; \sum_{l=1}^{M} \beta_l\Big(D^{(t+1)}_{kl} + D^{(t+1)}_{k/l}\Big)
+    \;=\; \underbrace{\sum_{l} \beta_l\,D^{(t+1)}_{k/l}}_{\text{across gametes}}
+    \;+\; \underbrace{\sum_{l} \beta_l\,D^{(t+1)}_{kl}}_{\text{same gamete}}
+\end{equation}
+The across-gamete part can be written in terms of the previous generation's $\gamma$ by Equation~\eqref{eq:D-nongametic-recursion}.
+After pulling out common terms, we are left with a summation that can be simplified according to Equation~\eqref{eq:VA-from-gamma}, which leaves $\rho_y\VAt/\VYt$\remove{---}\add{,} and that is $\rhogt$ by Equation~\eqref{eq:rhog-t}:
+\begin{equation}\label{eq:gamma-part-across}
+\begin{aligned}
+    \sum_{l} \beta_l\,D^{(t+1)}_{k/l}
+    \;&=\; \frac{\rho_y}{\VYt}\, p_k q_k \gamma^{(t)}_k \underbrace{\sum_{l} \beta_l\, p_l q_l \gamma^{(t)}_l}_{\VAt/2} \\
+    \;&=\; \tfrac12\,\rhogt\, p_k q_k \gamma^{(t)}_k
+\end{aligned}
+\end{equation}
+
+For the same-gamete part we fill in the recursive expression for $D^{(t+1)}_{kl}$ according to Equation~\eqref{eq:D-gametic-recursion}, which lets us write it in terms of $\gamma^{(t)}_k$ according to Equation~\eqref{eq:gamma-from-D}.
+However, we must be careful to replace the $k=l$ case with its fixed value of $D^{(t+1)}_{kk} = p_k q_k$:
+\begin{equation}\label{eq:gamma-part-same}
+\begin{aligned}
+    \sum_{l} \beta_l\,D^{(t+1)}_{kl}
+    &\;=\; \tfrac12 \underbrace{ \sum_{l} \beta_l\big(D^{(t)}_{kl} + D^{(t)}_{k/l}\big)}_{p_k q_k \gamma^{(t)}_k}
+    \;+\; \beta_k\bigg[\underbrace{p_k q_k}_{D^{(t+1)}_{kk}} \;-\; \underbrace{\tfrac12\big(p_k q_k + D^{(t)}_{k/k}\big)}_{\text{what Equation~\eqref{eq:D-gametic-recursion} would give for } k=l}\bigg] \\[4pt]
+    &\;=\; \tfrac12\,p_k q_k \gamma^{(t)}_k \;+\; \tfrac12\,\beta_k\big(p_k q_k - D^{(t)}_{k/k}\big)
+\end{aligned}
+\end{equation}
+The bracket is the correction for the one term the recursion does not govern.
+
+We now add the two halves.
+Note that $\rhogt$ appears in only one of them: it enters through Equation~\eqref{eq:gamma-part-across}, because that is the half whose chains cross the co-path between the parents, and it is absent from Equation~\eqref{eq:gamma-part-same}, whose chains stay inside one parent.
+What the two halves share is a factor of $\tfrac12 p_k q_k \gamma^{(t)}_k$, and collecting that factor is what puts $\rhogt$ next to a $1$\add{; we then divide by $p_k q_k$}:
+\begin{equation}\label{eq:gamma-recursion}
+\begin{aligned}
+    p_k q_k\, \gamma^{(t+1)}_k \;&=\;
+    \underbrace{\tfrac12\,\rhogt\, p_k q_k \gamma^{(t)}_k}_{\text{across gametes, Eq.~\eqref{eq:gamma-part-across}}}
+    \;+\; \underbrace{\tfrac12\, p_k q_k \gamma^{(t)}_k \;+\; \tfrac12\,\beta_k\big(p_k q_k - D^{(t)}_{k/k}\big)}_{\text{same gamete, Eq.~\eqref{eq:gamma-part-same}}} \\[4pt]
+    \gamma^{(t+1)}_k \;&=\; \underbrace{\tfrac12\big(1 + \rhogt\big)\, \gamma^{(t)}_k}_{\text{inherited}}
+    \;+\; \frac{\beta_k}{p_k q_k} \underbrace{\tfrac12\big(p_k q_k - D^{(t)}_{k/k}\big)}_{\Var[x^{\perp(u)\;(t+1)}_{ik}]}
+\end{aligned}
+\end{equation}
+So the $1$ is the allele the offspring actually received, and the $\rhogt$ beside it is the extra covariance that allele picked up because the parent it came from was chosen to resemble the other parent.
+Under random mating $\rhogt = 0$ and only the $1$ remains.
+We can notice that the segregation variance \add{of} Equation~\eqref{eq:seg-var-allele} naturally emerges from our formula and brings with it a satisfying interpretation.
+We have previously thought of offspring alleles as having a directly-inherited component from the parent (equivalent to half the parent's genotype) plus segregation deviation that is uncorrelated with the parent's genotype.
+The former contributes half the covariance present in the parent generation, but amplified slightly due to assortative mating predicting the total covariance of correlated variants coming from the other parent.
+The latter contributes additional variance directly proportional to that variant's effect size.
+
+We can expand out the terms of Equation~\eqref{eq:gamma-recursion} such that they only rely on the starting parameters\remove{---}\add{, namely} the effect sizes $\beta_k$, \add{the allele frequencies $p_k$,} the phenotypic correlation between mates $\rho_y$, and the environmental variance $V_E$\remove{---}\add{,} and previous states of $\gamma$.
+Substituting $\rhogt = \rho_y\VAt/\VYt$, then $\VAt = \sum_j 2 p_j q_j \beta_j \gamma^{(t)}_j$ and $\VYt = \VAt + V_E$, and finally $D^{(t)}_{k/k} = \big(\rho_y/V_Y^{(t-1)}\big)\big(p_k q_k\gamma^{(t-1)}_k\big)^2$ leaves
+\begin{equation}\label{eq:gamma-closed}
+\begin{aligned}
+    \gamma^{(t+1)}_k \;&=\; \tfrac12\beta_k
+    \;+\; \tfrac12\left(1 + \frac{\rho_y\sum_j 2 p_j q_j \beta_j \gamma^{(t)}_j}{\sum_j 2 p_j q_j \beta_j \gamma^{(t)}_j + V_E}\right) \gamma^{(t)}_k \\
+    &\qquad -\; \frac{\rho_y\, p_k q_k\,\beta_k}{2\left(\sum_j 2 p_j q_j \beta_j \gamma^{(t-1)}_j + V_E\right)} \big(\gamma^{(t-1)}_k\big)^2 ,
+\end{aligned}
+\end{equation}
+with $\gamma^{(t)}_k = \beta_k$ for every $t \leq 0$, the base population having been reached without assortment.
+
+This reveals that the covariances in this population follow an \emph{autonomous second-order difference equation}: autonomous because the update rule is the same at every generation, and second-order because it reaches back two of them.
+The $M$ variants form one coupled system rather than $M$ separate equations, since each variant's update reads all the others through $\VAt$.
+It is also \emph{nonlinear}\remove{---}\add{:} $\gamma^{(t-1)}_k$ appears squared, and $\gamma^{(t)}$ appears inside a denominator\remove{---}\add{,} so the usual closed-form solutions for linear recursions do not apply, and we look instead for a \emph{fixed point}: a $\gamma$ that the update leaves unchanged.
+The leading factor $\tfrac12\big(1 + \rhogt\big)$ is less than one whenever $\rhogt < 1$, which makes the update a contraction near such a point, so the approach to it is geometric rather than oscillatory or divergent: the remaining distance falls by a roughly constant fraction each generation.
+
+\begin{table}[H]
+    \begin{floatcard}
+    \renewcommand{\arraystretch}{2.1}
+    \setlength{\tabcolsep}{2pt}
+    \footnotesize
+    \begin{tabular}{>{\raggedright\arraybackslash}p{1.75cm}l|ccc}
+            & & $t \leq 0$ \ \footnotesize base pop. & $t = 1$ & general $(t)$ \\
+        \hline
+        marginal effect size & $\gamma^{(t)}_k$
+            & $\beta_k$
+            & $\beta_k\big(1 + \tfrac12\rhogo\big)$
+            & $\begin{aligned}[c]
+                   \tfrac12&\big(1 + \rho_g^{(t-1)}\big) \gamma^{(t-1)}_k \\[-2pt]
+                   &+\; \tfrac12\beta_k\Big(1 - D^{(t-1)}_{k/k}\big/p_k q_k\Big)
+               \end{aligned}$ \\
+        non-gametic & $D^{(t)}_{k/l}$
+            & $0$
+            & $\dfrac{p_k q_k\beta_k\; p_l q_l\beta_l}{\VAo}\rhogo$
+            & $\dfrac{\rho_y}{V_Y^{(t-1)}}\, p_k q_k \gamma^{(t-1)}_k\, p_l q_l \gamma^{(t-1)}_l$ \\
+        gametic & $D^{(t)}_{kl}$, $k \neq l$
+            & $0$
+            & $0$
+            & $\tfrac12\big(D^{(t-1)}_{kl} + D^{(t-1)}_{k/l}\big)$ \\
+        \hline
+        genotype variance & $\Var[x_{ik}]$
+            & $2 p_k q_k$
+            & $2 p_k q_k + \dfrac{2(p_k q_k\beta_k)^2}{\VAo}\rhogo$
+            & $2 p_k q_k + 2\,D^{(t)}_{k/k}$ \\
+        segregation variance & $\Var\big[x^{\perp(u)\;(t+1)}_{ik}\big]$
+            & $\tfrac12 p_k q_k$
+            & $\tfrac12 p_k q_k - \dfrac{(p_k q_k\beta_k)^2}{2\,\VAo}\rhogo$
+            & $\tfrac12\big(p_k q_k - D^{(t)}_{k/k}\big)$ \\
+        additive variance & $\VAt$
+            & $\VAo$
+            & $\VAo\big(1 + \tfrac12\rhogo\big)$
+            & $\sum_k 2 p_k q_k \beta_k \gamma^{(t)}_k$ \\
+        phenotypic variance & $\VYt$
+            & $\VAo + V_E$
+            & $V_A^{(1)} + V_E$
+            & $\VAt + V_E$ \\
+        heritability & $\hsqt$
+            & $\VAo/\VYo$
+            & $V_A^{(1)}/V_Y^{(1)}$
+            & $\VAt/\VYt$ \\
+        genetic correlation & $\rhogt$
+            & $\rho_y\,\hsqo$
+            & $\rho_y\,h^2_{(1)}$
+            & $\rho_y\,\hsqt$ \\
+    \end{tabular}
+    \caption{%
+        Every quantity derived in this section, from the base population forward, for a trait with $M$ variants.
+        Every column gives that generation's own value, the left-hand side always being the quantity named in the second column.
+        The three recursions therefore reach back to $t-1$ in the last column, while the rest are evaluated at $t$ directly.
+        The first block are the three \add{within-individual} allele \add{quantities}, of which only $\gamma$ is a recursion the others do not feed: \add{the two disequilibrium coefficients} are read off it, and $D^{(t)}_{kk} = p_k q_k$.
+        The second block is read off the same generation's $\gamma$, and involves no recursion at all.
+        The base-population column is written $t \leq 0$ because nothing has happened yet: its ancestors mated at random, so $\gamma$ and both disequilibrium coefficients take these values at every $t \leq 0$, which is what lets the second-order Equation~\eqref{eq:gamma-closed} start.
+        Assortment begins with the generation-0 pairing, so $\rhogt$ in that column is the one governing the step to $t=1$.%
+    }
+    \label{tab:am-recursion}
+    \end{floatcard}
+\end{table}
 
 \subsubsection{Equilibrium}\label{sec:am-equilibrium}
-% v1: "Equilibrium".
+Our next goal is to solve for the values that lead to an equilibrium state in the recursive covariance formulas we expressed above.
+An equilibrium is a state the update in Equation~\eqref{eq:gamma-recursion} leaves unchanged, so we look for a $\gamma$ satisfying $\gamma^{(t+1)}_k = \gamma^{(t)}_k = \gamma^{(t-1)}_k$, which we write $\gamma^{(\mathrm{eq})}_k$.
+
+\begin{assumption}{AM-equilibrium}{Intergenerational equilibrium}
+Assortment has been operating at the same strength for long enough that the covariances have stopped changing from one generation to the next.
+\related{equilibrium assortative mating; reached after roughly six to ten generations \citep{Sunde2024NatComm}.}
+\end{assumption}
+
+\add{We write $\mueq := \rho_y/\VYeq$ for the co-path coefficient at equilibrium, so that $\rhogeq = \mueq\,\VAeq$ by Equation~\eqref{eq:rhog-t}.}
+Under equilibrium, we fill in the same value, $\gamma_k^{(\mathrm{eq})}$, for all states of $\gamma_k$ in Equation~\eqref{eq:gamma-recursion} after replacing $D^{(\mathrm{eq})}_{k/k} = \mueq\big(p_k q_k \gamma^{(\mathrm{eq})}_k\big)^2$.
+\begin{equation}\label{eq:gamma-eq-quadratic}
+\begin{aligned}
+    \gamma^{(\mathrm{eq})}_k \;&=\; \tfrac12\big(1+\rhogeq\big)\gamma^{(\mathrm{eq})}_k
+    \;+\; \tfrac12\beta_k\Big(1 - \mueq\, p_k q_k \big(\gamma^{(\mathrm{eq})}_k\big)^2\Big) \\[4pt]
+    \tfrac12\big(1-\rhogeq\big)\,\gamma^{(\mathrm{eq})}_k \;&=\; \tfrac12\beta_k
+    \;-\; \tfrac12\,\mueq\, p_k q_k\,\beta_k \big(\gamma^{(\mathrm{eq})}_k\big)^2 \\[4pt]
+    0 \;&=\; \mueq\, p_k q_k\,\beta_k \big(\gamma^{(\mathrm{eq})}_k\big)^2
+    + \big(1-\rhogeq\big) \gamma^{(\mathrm{eq})}_k - \beta_k
+\end{aligned}
+\end{equation}
+\begin{equation}\label{eq:gamma-eq}
+\begin{aligned}
+    \gamma^{(\mathrm{eq})}_k \;&=\; \frac{-\big(1-\rhogeq\big) \pm \sqrt{\big(1-\rhogeq\big)^2 + 4\,\mueq\, p_k q_k\,\beta_k^2}}{2\,\mueq\, p_k q_k\,\beta_k} \\[8pt]
+    \;&=\; \frac{2\beta_k}{\big(1-\rhogeq\big) + \sqrt{\big(1-\rhogeq\big)^2 + 4\,\mueq\, p_k q_k\,\beta_k^2}}
+\end{aligned}
+\end{equation}
+Only the positive root is admissible: the negative root gives a $\gamma^{(\mathrm{eq})}_k$ of the opposite sign to $\beta_k$, and does not reduce to the base-population value when assortment is switched off.
+
+However, we still have the problem that $\mueq$ and $\rhogeq$ depend on $\VAeq$, which itself depends on the sum of $\gamma^{(\mathrm{eq})}_k$ for all $k$, which are quantities we are solving for.
+Summing Equation~\eqref{eq:gamma-eq} over variants does not resolve this, because each variant carries its own square root containing its own $4\mueq p_k q_k \beta_k^2$, so the $M$ terms cannot be cleanly gathered into one.
+To make obtaining a closed form solution manageable, we need to apply an approximation that is justified by the following assumptions:
+
+\begin{assumption}{Large-Me}{The additive variance is spread across many variants}
+Taking inspiration from \citet{OConnor2019AJHG}, define the \emph{effective number of variants} as
+\begin{equation}\label{eq:Me-def}
+    M_e \;:=\; \frac{\big(\VAo\big)^2}{\sum_k \big(2 p_k q_k \beta_k^2\big)^2} \;=\; \frac{\big(\sum_k 2 p_k q_k \beta_k^2\big)^2}{\sum_k \big(2 p_k q_k \beta_k^2\big)^2}
+\end{equation}
+This is closely related to the same quantity defined in \citet{OConnor2019AJHG}, albeit ours is smaller by a factor of three because we are aiming for the property that $M_e = M$ when all variants \remove{have the same effect size}\add{explain the same share of the additive variance}, rather than when all variants have the same \emph{Gaussian prior}.
+
+Specifically, we assume that the effective number of variants is large:
+$$M_e \;\gg\; 1 .$$
+
+Equivalently, no single variant explains an appreciable share of the additive variance.
+Since $\sum_j \big(2 p_j q_j \beta_j^2\big)^2 \geq \big(2 p_k q_k \beta_k^2\big)^2$ for any single $k$, rearranging Equation~\eqref{eq:Me-def} gives
+\begin{equation}\label{eq:Me-bound}
+    \frac{2 p_k q_k \beta_k^2}{\VAo} \;\leq\; \frac{1}{\sqrt{M_e}} \qquad \text{for every } k ,
+\end{equation}
+so $M_e \gg 1$ forces every variance share below $M_e^{-1/2} \ll 1$.
+\related{the polygenic, or infinitesimal, model with large $M$; $M_e$ is estimable from summary statistics \citep{OConnor2019AJHG}.}
+\end{assumption}
+
+\begin{assumption}{Moderate-AM}{Assortment is not maximal}
+The genetic correlation between mates stays bounded away from its ceiling, $\rhogeq < 1$, so that $1 - \rhogeq$ is not close to zero.
+\related{any trait that is not both highly heritable and highly assorted.}
+\end{assumption}
+
+\begin{approximation}{Uniform-inflation}{Assortment inflates every variant's marginal effect size alike}
+\begin{equation}\label{eq:gamma-eq-approx}
+\begin{aligned}
+    \gamma^{(\mathrm{eq})}_k \;&=\; \frac{2\beta_k}{\big(1-\rhogeq\big)
+    + \sqrt{\big(1-\rhogeq\big)^2 + \underbrace{4\,\mueq\, p_k q_k\,\beta_k^2}_{\text{negligible}}}} \\[8pt]
+    \;&\approx\; \frac{\beta_k}{1-\rhogeq}
+\end{aligned}
+\end{equation}
+Every variant is therefore inflated above its base-population value $\beta_k$ by the same factor $1/(1-\rhogeq)$, whatever its effect size.
+\justification{The neglected term, relative to the one it sits beside, is
+$$\frac{4\,\mueq\, p_k q_k\,\beta_k^2}{\big(1-\rhogeq\big)^2}
+\;=\; \underbrace{\frac{2\,\rhogeq}{1-\rhogeq}}_{\text{\assumptionid{Moderate-AM}}} \cdot \underbrace{\frac{2 p_k q_k \beta_k^2}{\VAo}}_{\text{\assumptionid{Large-Me}}} ,$$
+using $\mueq = \rhogeq/\VAeq$ together with the $\VAeq = \VAo/(1-\rhogeq)$ that this approximation itself yields below in Equation~\eqref{eq:VA-eq}.
+The first factor is bounded by \assumptionid{Moderate-AM} and the second is small by \assumptionid{Large-Me} via Equation~\eqref{eq:Me-bound}, so neither alone suffices.
+All that's required is that the product of the two is close to 0.}
+\end{approximation}
+
+We'll make use of this approximation to obtain a clean formula for $\VAeq$, but first, we derive the exact formula.
+Expanding $\Var[g_i]$ over all pairs of variants, every off-diagonal covariance is $4D^{(\mathrm{eq})}_{k/l}$\remove{---}\add{, which is} Equation~\eqref{eq:x-from-D} with $D^{(\mathrm{eq})}_{kl} = D^{(\mathrm{eq})}_{k/l}$, the fixed point of Equation~\eqref{eq:D-gametic-recursion}\remove{---}\add{,} while the diagonal is instead $2 p_k q_k + 2D^{(\mathrm{eq})}_{k/k}$.
+We apply the off-diagonal rule to every pair and then correct the one term it does not govern, using
+$D^{(\mathrm{eq})}_{k/l} = \mueq\, p_k q_k \gamma^{(\mathrm{eq})}_k\, p_l q_l \gamma^{(\mathrm{eq})}_l$ from Equation~\eqref{eq:D-nongametic-recursion},
+$\mueq\VAeq = \rhogeq$ from Equation~\eqref{eq:rhog-t},
+and $\sum_k \beta_k\, p_k q_k \gamma^{(\mathrm{eq})}_k = \tfrac12\VAeq$ from Equation~\eqref{eq:VA-from-gamma}:
+\begin{equation}\label{eq:VA-eq-exact}
+\begin{aligned}
+    \VAeq \;&=\; \sum_k\sum_l \beta_k\beta_l \Cov[\,x_{ik},\, x_{il}\,] \\[4pt]
+    \;&=\; \underbrace{\sum_k\sum_l \beta_k\beta_l\,4D^{(\mathrm{eq})}_{k/l}}_{\text{one rule for every pair}}
+    \;+\; \underbrace{\sum_k \beta_k^2\Big[\big(2 p_k q_k + 2D^{(\mathrm{eq})}_{k/k}\big) - 4D^{(\mathrm{eq})}_{k/k}\Big]}_{\text{diagonal correction}} \\[4pt]
+    \;&=\; 4\,\mueq\Big(\sum_k \beta_k\, p_k q_k \gamma^{(\mathrm{eq})}_k\Big)^{\!2}
+    \;+\; \sum_k \beta_k^2\big(2 p_k q_k - 2D^{(\mathrm{eq})}_{k/k}\big) \\[4pt]
+    \;&=\; \underbrace{\mueq\big(\VAeq\big)^2}_{\rhogeq\,\VAeq}
+    \;+\; \VAo \;-\; 2\sum_k \beta_k^2 D^{(\mathrm{eq})}_{k/k} \\[4pt]
+    \;&=\; \frac{\VAo - 2\sum_k \beta_k^2\, D^{(\mathrm{eq})}_{k/k}}{1-\rhogeq}
+\end{aligned}
+\end{equation}
+
+We'll see in a later section that half of this numerator, $\tfrac12\big(\VAo - 2\sum_k \beta_k^2 D^{(\mathrm{eq})}_{k/k}\big)$, will come up again as the variance of the deviation of offspring genetic values from their parents' average.
+We use Equation~\eqref{eq:D-nongametic-recursion} to write $D^{(\mathrm{eq})}_{k/k}$ in terms of $\gamma$ and then plug in the approximated formula for $\gamma$ from Equation~\eqref{eq:gamma-eq-approx}:
+\begin{equation}\label{eq:VA-eq-drag}
+\begin{aligned}
+    2\sum_k \beta_k^2\, D^{(\mathrm{eq})}_{k/k}
+    \;&=\; 2\,\mueq \sum_k \beta_k^2 \big(p_k q_k \gamma^{(\mathrm{eq})}_k\big)^2
+    \;\approx\; 2\,\mueq \sum_k \beta_k^2\,\frac{\big(p_k q_k\beta_k\big)^2}{\big(1-\rhogeq\big)^2} \\[4pt]
+    \;&=\; \frac{\mueq}{2\big(1-\rhogeq\big)^2}\sum_k \big(2 p_k q_k \beta_k^2\big)^2 \\[4pt]
+    \;&=\; \frac{\rhogeq}{2\,\VAo\big(1-\rhogeq\big)}\sum_k \big(2 p_k q_k \beta_k^2\big)^2 ,
+\end{aligned}
+\end{equation}
+the last step using $\mueq = \rhogeq\big(1-\rhogeq\big)/\VAo$, which is the exact $\mueq = \rhogeq/\VAeq$ with $\VAeq$ replaced by the very approximation we are in the middle of deriving.
+This \add{is} justified because this value of $\VAeq$ is used only to \emph{measure the size} of a term we are about to discard, and the error in this discarded term is guaranteed to be smaller than the error in the term we are approximating.
+
+Substituting that back into Equation~\eqref{eq:VA-eq-exact} and factoring out $\VAo/\big(1-\rhogeq\big)$,
+\begin{equation}\label{eq:VA-eq-correction}
+    \VAeq \;\approx\; \frac{\VAo}{1-\rhogeq}\left[1 \;-\; \frac{\rhogeq}{2\big(1-\rhogeq\big)} \cdot \frac{\sum_k \big(2 p_k q_k \beta_k^2\big)^2}{\big(\VAo\big)^2}\right]
+\end{equation}
+The last factor of Equation~\eqref{eq:VA-eq-correction} is exactly $1/M_e$ by Equation~\eqref{eq:Me-def}, so the whole correction is $\rhogeq/\big[2(1-\rhogeq)M_e\big]$\remove{---}\add{:} an error controlled by the effective number of variants rather than by any individual effect size.
+
+\begin{approximation}{VA-inflation}{The additive variance inflates by a single factor}
+The bracketed correction in Equation~\eqref{eq:VA-eq-correction} is negligible, leaving the additive variance at equilibrium as the base-population value scaled by one factor that depends on nothing but the genetic correlation between mates:
+\begin{equation}\label{eq:VA-eq}
+    \VAeq \;=\; \frac{\VAo}{1-\rhogeq}
+\end{equation}
+\justification{Written with Equation~\eqref{eq:Me-def}, the neglected term is a relative error in $\VAeq$ of
+$$\frac{\rhogeq}{2\big(1-\rhogeq\big)} \cdot \frac{1}{M_e} ,$$
+small by \assumptionid{Large-Me} and bounded by \assumptionid{Moderate-AM}.
+The error is signed: dropping the term \emph{overstates} $\VAeq$, since a variant's own departure from Hardy--Weinberg drags its contribution down.}
+\end{approximation}
+
+We can also write a formula for the equilibrium heritability:
+\begin{equation}\label{eq:hsq-eq}
+\begin{aligned}
+    \hsqeq \;&=\; \frac{\VAeq}{\VYeq} \;=\; \frac{\VAeq}{\VAeq + V_E}
+    \;=\; \frac{\VAo/\big(1-\rhogeq\big)}{\VAo/\big(1-\rhogeq\big) + V_E} \\[8pt]
+    \;&=\; \frac{\VAo}{\VAo + \big(1-\rhogeq\big)V_E}
+    \;=\; \frac{\hsqo}{\hsqo + \big(1-\rhogeq\big)\big(1-\hsqo\big)} \\[8pt]
+    \;&=\; \frac{\hsqo}{1 - \rhogeq\big(1-\hsqo\big)}
+\end{aligned}
+\end{equation}
+
+These formulas for $\VAeq$ and $\hsqeq$ are easily interpretable, but $\rhogeq$ still relies on either $\VAeq$ or $\hsqeq$ through Equation~\eqref{eq:rhog-t}.
+We can define $\rhogeq$ purely in terms of the starting parameters to resolve the circularity.
+
+\begin{equation}\label{eq:rhog-quadratic}
+\begin{aligned}
+    \rhogeq \;&=\; \rho_y\,\hsqeq \;=\; \frac{\rho_y\,\hsqo}{1 - \rhogeq\big(1-\hsqo\big)} \\[4pt]
+    \rhogeq \;-\; \big(\rhogeq\big)^2\big(1-\hsqo\big) \;&=\; \rho_y\,\hsqo \\[4pt]
+    \big(1 - \hsqo\big)\big(\rhogeq\big)^2 \;-\; \rhogeq \;+\; \rho_y\,\hsqo \;&=\; 0
+\end{aligned}
+\end{equation}
+\begin{equation}\label{eq:rhog-eq}
+    \rhogeq \;=\; \frac{1 - \sqrt{1 - 4\,\rho_y\,\hsqo\big(1-\hsqo\big)}}{2\big(1-\hsqo\big)}
+\end{equation}
+The negative root is the admissible one and the discriminant is never negative.
+Finally, we'll return to obtaining expressions for $D_{k/l}^{(\mathrm{eq})}$ and $D_{kl}^{(\mathrm{eq})}$.
+We can quickly determine that the two equilibrium values are actually equivalent by making use of the general formula for $D_{kl}^{(t)}$ \remove{we wrote in the table above}\add{in Equation~\eqref{eq:D-gametic-recursion}}:
+\begin{equation}\label{eq:D-eq-gametic}
+\begin{aligned}
+    D^{(\mathrm{eq})}_{kl} \;&=\; \tfrac12\big(D^{(\mathrm{eq})}_{kl} + D^{(\mathrm{eq})}_{k/l}\big) \\[4pt]
+    \tfrac12\,D^{(\mathrm{eq})}_{kl} \;&=\; \tfrac12\,D^{(\mathrm{eq})}_{k/l} \\[4pt]
+    D^{(\mathrm{eq})}_{kl} \;&=\; D^{(\mathrm{eq})}_{k/l} \qquad (k \neq l)
+\end{aligned}
+\end{equation}
+This states that at equilibrium, the covariance between alleles on the same gamete vs opposite gametes is the same, with the exception of the trivial case $k=l$.
+Then, we can use the general formula for $D_{k/l}^{(t)}$ and the approximate equilibrium formula for $\gamma_k^{(\mathrm{eq})}$ we obtained in Equation~\eqref{eq:gamma-eq-approx} to obtain $D_{k/l}^{(\mathrm{eq})}$:
+\begin{equation}\label{eq:D-eq}
+\begin{aligned}
+    D^{(\mathrm{eq})}_{k/l} \;&=\; \mueq\, p_k q_k \gamma^{(\mathrm{eq})}_k\, p_l q_l \gamma^{(\mathrm{eq})}_l
+    \;\approx\; \mueq\,\frac{p_k q_k\beta_k\; p_l q_l\beta_l}{\big(1-\rhogeq\big)^2} \\[4pt]
+    \;&=\; \frac{\rhogeq}{\VAeq} \cdot \frac{p_k q_k\beta_k\; p_l q_l\beta_l}{\big(1-\rhogeq\big)^2} \\[4pt]
+    \;&=\; \frac{p_k q_k\beta_k\; p_l q_l\beta_l}{\VAo} \cdot \frac{\rhogeq}{1-\rhogeq}
+\end{aligned}
+\end{equation}
+using $\mueq = \rhogeq/\VAeq$ from Equation~\eqref{eq:rhog-t} and then $\VAeq = \VAo/\big(1-\rhogeq\big)$ from Equation~\eqref{eq:VA-eq}, which cancels one of the two factors of $1-\rhogeq$.
+Since $D^{(\mathrm{eq})}_{kl} = D^{(\mathrm{eq})}_{k/l}$, Equation~\eqref{eq:x-from-D} collapses to a single term, and the covariance between the genotypes at two distinct variants is
+\begin{equation}\label{eq:covx-eq}
+    \Cov\big[\,x_{ik},\, x_{il}\,\big] \;=\; 4\,D^{(\mathrm{eq})}_{k/l} \;=\; \frac{4\, p_k q_k\beta_k\; p_l q_l\beta_l}{\VAo} \cdot \frac{\rhogeq}{1-\rhogeq} \qquad (k \neq l)
+\end{equation}
 
 \subsection{Covariance between relatives at the level of genetic values and phenotypes}\label{sec:am-rel-values}
 

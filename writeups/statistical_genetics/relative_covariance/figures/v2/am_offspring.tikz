@@ -1,0 +1,133 @@
+\definecolor{pmCB03A2E}{HTML}{B03A2E}
+\begin{tikzpicture}[
+  every node/.style={font=\small},
+  pmObserved/.style={draw=black, fill=white, rectangle, inner sep=0.06cm, minimum width=0.38cm, minimum height=0.34cm},
+  pmLatent/.style={draw=black, fill=white, ellipse, inner xsep=0.07cm, inner ysep=0.13cm, minimum width=0.38cm, minimum height=0.34cm},
+  pmDirected/.style={-{Stealth[length=2mm]}, line width=0.7pt},
+  pmBidirected/.style={{Stealth[length=2mm]}-{Stealth[length=2mm]}, line width=0.7pt},
+  pmCopath/.style={line width=1.6pt},
+  pmLabel/.style={midway, fill=white, inner sep=1pt},
+  pmLabelAt/.style={fill=white, inner sep=1pt},
+]
+  \node[pmLatent] (g_m) at (3.300,11.600) {$g_m$};
+  \node[pmLatent] (e_m) at (6.900,11.600) {$e_m$};
+  \node[pmLatent] (g_p) at (17.900,11.600) {$g_p$};
+  \node[pmLatent] (e_p) at (21.500,11.600) {$e_p$};
+  \node[pmLatent] (g_i) at (6.700,1.100) {$g_i$};
+  \node[pmLatent] (e_i) at (3.300,1.100) {$e_i$};
+  \node[pmLatent] (g_j) at (14.500,1.100) {$g_j$};
+  \node[pmLatent] (e_j) at (11.100,1.100) {$e_j$};
+  \node[pmLatent] (xo_m_mk) at (0.000,8.400) {$x^{(m)}_{mk}$};
+  \node[pmLatent] (xo_m_ml) at (4.600,8.400) {$x^{(m)}_{ml}$};
+  \node[pmLatent] (xo_p_mk) at (2.000,8.400) {$x^{(p)}_{mk}$};
+  \node[pmLatent] (xo_p_ml) at (6.600,8.400) {$x^{(p)}_{ml}$};
+  \node[pmLatent] (xo_m_pk) at (14.600,8.400) {$x^{(m)}_{pk}$};
+  \node[pmLatent] (xo_m_pl) at (19.200,8.400) {$x^{(m)}_{pl}$};
+  \node[pmLatent] (xo_p_pk) at (16.600,8.400) {$x^{(p)}_{pk}$};
+  \node[pmLatent] (xo_p_pl) at (21.200,8.400) {$x^{(p)}_{pl}$};
+  \node[pmLatent] (xo_m_ik) at (-0.150,5.000) {$x^{(m)}_{ik}$};
+  \node[pmLatent] (xo_m_il) at (4.450,5.000) {$x^{(m)}_{il}$};
+  \node[pmLatent] (xo_p_ik) at (14.450,5.000) {$x^{(p)}_{ik}$};
+  \node[pmLatent] (xo_p_il) at (19.050,5.000) {$x^{(p)}_{il}$};
+  \node[pmLatent] (xo_m_jk) at (2.150,5.000) {$x^{(m)}_{jk}$};
+  \node[pmLatent] (xo_m_jl) at (6.750,5.000) {$x^{(m)}_{jl}$};
+  \node[pmLatent] (xo_p_jk) at (16.750,5.000) {$x^{(p)}_{jk}$};
+  \node[pmLatent] (xo_p_jl) at (21.350,5.000) {$x^{(p)}_{jl}$};
+  \node[pmObserved] (x_mk) at (1.000,10.000) {$x_{mk}$};
+  \node[pmObserved] (x_ml) at (5.600,10.000) {$x_{ml}$};
+  \node[pmObserved] (y_m) at (3.300,13.200) {$y_m$};
+  \node[pmObserved] (x_pk) at (15.600,10.000) {$x_{pk}$};
+  \node[pmObserved] (x_pl) at (20.200,10.000) {$x_{pl}$};
+  \node[pmObserved] (y_p) at (17.900,13.200) {$y_p$};
+  \node[pmObserved] (x_ik) at (5.200,2.600) {$x_{ik}$};
+  \node[pmObserved] (x_il) at (8.200,2.600) {$x_{il}$};
+  \node[pmObserved] (y_i) at (6.700,-0.300) {$y_i$};
+  \node[pmObserved] (x_jk) at (13.000,2.600) {$x_{jk}$};
+  \node[pmObserved] (x_jl) at (16.000,2.600) {$x_{jl}$};
+  \node[pmObserved] (y_j) at (14.500,-0.300) {$y_j$};
+  \draw[pmDirected, draw=black] (xo_m_mk) -- node[pmLabel] {$\frac{1}{2}$} (xo_m_ik);
+  \draw[pmDirected, draw=black] (xo_p_mk) -- node[pmLabel, pos=0.620] {$\frac{1}{2}$} (xo_m_ik);
+  \draw[pmDirected, draw=black] (xo_m_ml) -- node[pmLabel] {$\frac{1}{2}$} (xo_m_il);
+  \draw[pmDirected, draw=black] (xo_p_ml) -- node[pmLabel, pos=0.620] {$\frac{1}{2}$} (xo_m_il);
+  \draw[pmDirected, draw=black] (xo_m_pk) -- node[pmLabel] {$\frac{1}{2}$} (xo_p_ik);
+  \draw[pmDirected, draw=black] (xo_p_pk) -- node[pmLabel, pos=0.620] {$\frac{1}{2}$} (xo_p_ik);
+  \draw[pmDirected, draw=black] (xo_m_pl) -- node[pmLabel] {$\frac{1}{2}$} (xo_p_il);
+  \draw[pmDirected, draw=black] (xo_p_pl) -- node[pmLabel, pos=0.620] {$\frac{1}{2}$} (xo_p_il);
+  \draw[pmDirected, draw=black] (xo_m_mk) -- node[pmLabel, pos=0.620] {$\frac{1}{2}$} (xo_m_jk);
+  \draw[pmDirected, draw=black] (xo_p_mk) -- node[pmLabel] {$\frac{1}{2}$} (xo_m_jk);
+  \draw[pmDirected, draw=black] (xo_m_ml) -- node[pmLabel, pos=0.620] {$\frac{1}{2}$} (xo_m_jl);
+  \draw[pmDirected, draw=black] (xo_p_ml) -- node[pmLabel] {$\frac{1}{2}$} (xo_m_jl);
+  \draw[pmDirected, draw=black] (xo_m_pk) -- node[pmLabel, pos=0.620] {$\frac{1}{2}$} (xo_p_jk);
+  \draw[pmDirected, draw=black] (xo_p_pk) -- node[pmLabel] {$\frac{1}{2}$} (xo_p_jk);
+  \draw[pmDirected, draw=black] (xo_m_pl) -- node[pmLabel, pos=0.620] {$\frac{1}{2}$} (xo_p_jl);
+  \draw[pmDirected, draw=black] (xo_p_pl) -- node[pmLabel] {$\frac{1}{2}$} (xo_p_jl);
+  \draw[pmDirected, draw=black] (xo_m_mk) -- (x_mk);
+  \draw[pmDirected, draw=black] (xo_p_mk) -- (x_mk);
+  \draw[pmDirected, draw=black] (xo_m_ml) -- (x_ml);
+  \draw[pmDirected, draw=black] (xo_p_ml) -- (x_ml);
+  \draw[pmDirected, draw=black] (x_mk) -- node[pmLabel] {$\beta_{k}$} (g_m);
+  \draw[pmDirected, draw=black] (x_ml) -- node[pmLabel] {$\beta_{l}$} (g_m);
+  \draw[pmDirected, draw=black] (g_m) -- (y_m);
+  \draw[pmDirected, draw=black] (e_m) -- (y_m);
+  \draw[pmDirected, draw=black] (xo_m_pk) -- (x_pk);
+  \draw[pmDirected, draw=black] (xo_p_pk) -- (x_pk);
+  \draw[pmDirected, draw=black] (xo_m_pl) -- (x_pl);
+  \draw[pmDirected, draw=black] (xo_p_pl) -- (x_pl);
+  \draw[pmDirected, draw=black] (x_pk) -- node[pmLabel] {$\beta_{k}$} (g_p);
+  \draw[pmDirected, draw=black] (x_pl) -- node[pmLabel] {$\beta_{l}$} (g_p);
+  \draw[pmDirected, draw=black] (g_p) -- (y_p);
+  \draw[pmDirected, draw=black] (e_p) -- (y_p);
+  \draw[pmDirected, draw=black] (xo_m_ik) -- (x_ik);
+  \draw[pmDirected, draw=black] (xo_p_ik) -- (x_ik);
+  \draw[pmDirected, draw=black] (xo_m_il) -- (x_il);
+  \draw[pmDirected, draw=black] (xo_p_il) to[bend left=10] (x_il);
+  \draw[pmDirected, draw=black] (x_ik) -- node[pmLabel] {$\beta_{k}$} (g_i);
+  \draw[pmDirected, draw=black] (x_il) -- node[pmLabel] {$\beta_{l}$} (g_i);
+  \draw[pmDirected, draw=black] (g_i) -- (y_i);
+  \draw[pmDirected, draw=black] (e_i) -- (y_i);
+  \draw[pmDirected, draw=black] (xo_m_jk) to[bend right=10] (x_jk);
+  \draw[pmDirected, draw=black] (xo_p_jk) -- (x_jk);
+  \draw[pmDirected, draw=black] (xo_m_jl) -- (x_jl);
+  \draw[pmDirected, draw=black] (xo_p_jl) -- (x_jl);
+  \draw[pmDirected, draw=black] (x_jk) -- node[pmLabel] {$\beta_{k}$} (g_j);
+  \draw[pmDirected, draw=black] (x_jl) -- node[pmLabel] {$\beta_{l}$} (g_j);
+  \draw[pmDirected, draw=black] (g_j) -- (y_j);
+  \draw[pmDirected, draw=black] (e_j) -- (y_j);
+  \draw[pmBidirected, draw=black] (xo_m_mk) to[loop, looseness=6, in=210, out=150] (xo_m_mk);
+  \node[pmLabelAt] at (-1.139,8.400) {$p_k q_k$};
+  \draw[pmBidirected, draw=black] (xo_m_ml) to[loop, looseness=6, in=210, out=150] (xo_m_ml);
+  \node[pmLabelAt] at (3.461,8.400) {$p_l q_l$};
+  \draw[pmBidirected, draw=black] (xo_p_mk) to[loop, looseness=6, in=75, out=15] (xo_p_mk);
+  \node[pmLabelAt] at (2.816,9.136) {$p_k q_k$};
+  \draw[pmBidirected, draw=black] (xo_p_ml) to[loop, looseness=6, in=30, out=330] (xo_p_ml);
+  \node[pmLabelAt] at (7.739,8.400) {$p_l q_l$};
+  \draw[pmBidirected, draw=black] (xo_m_pk) to[loop, looseness=6, in=210, out=150] (xo_m_pk);
+  \node[pmLabelAt] at (13.461,8.400) {$p_k q_k$};
+  \draw[pmBidirected, draw=black] (xo_m_pl) to[loop, looseness=6, in=210, out=150] (xo_m_pl);
+  \node[pmLabelAt] at (18.061,8.400) {$p_l q_l$};
+  \draw[pmBidirected, draw=black] (xo_p_pk) to[loop, looseness=6, in=75, out=15] (xo_p_pk);
+  \node[pmLabelAt] at (17.416,9.136) {$p_k q_k$};
+  \draw[pmBidirected, draw=black] (xo_p_pl) to[loop, looseness=6, in=30, out=330] (xo_p_pl);
+  \node[pmLabelAt] at (22.339,8.400) {$p_l q_l$};
+  \draw[pmBidirected, draw=black] (xo_m_ik) to[loop, looseness=6, in=300, out=240] (xo_m_ik);
+  \node[pmLabelAt] at (-0.150,4.242) {$\tfrac12 p_k q_k$};
+  \draw[pmBidirected, draw=black] (xo_m_il) to[loop, looseness=6, in=165, out=105] (xo_m_il);
+  \node[pmLabelAt] at (3.500,5.870) {$\tfrac12 p_l q_l$};
+  \draw[pmBidirected, draw=black] (xo_p_ik) to[loop, looseness=6, in=165, out=105] (xo_p_ik);
+  \node[pmLabelAt] at (13.500,5.870) {$\tfrac12 p_k q_k$};
+  \draw[pmBidirected, draw=black] (xo_p_il) to[loop, looseness=6, in=165, out=105] (xo_p_il);
+  \node[pmLabelAt] at (18.100,5.870) {$\tfrac12 p_l q_l$};
+  \draw[pmBidirected, draw=black] (xo_m_jk) to[loop, looseness=6, in=345, out=285] (xo_m_jk);
+  \node[pmLabelAt] at (2.966,4.264) {$\tfrac12 p_k q_k$};
+  \draw[pmBidirected, draw=black] (xo_m_jl) to[loop, looseness=6, in=75, out=15] (xo_m_jl);
+  \node[pmLabelAt] at (7.700,5.870) {$\tfrac12 p_l q_l$};
+  \draw[pmBidirected, draw=black] (xo_p_jk) to[loop, looseness=6, in=300, out=240] (xo_p_jk);
+  \node[pmLabelAt] at (16.750,4.107) {$\tfrac12 p_k q_k$};
+  \draw[pmBidirected, draw=black] (xo_p_jl) to[loop, looseness=6, in=300, out=240] (xo_p_jl);
+  \node[pmLabelAt] at (21.350,4.242) {$\tfrac12 p_l q_l$};
+  \draw[pmBidirected, draw=black] (e_m) to[loop above, looseness=6, in=120, out=60] node[pmLabel] {$V_{E}$} (e_m);
+  \draw[pmBidirected, draw=black] (e_p) to[loop above, looseness=6, in=120, out=60] node[pmLabel] {$V_{E}$} (e_p);
+  \draw[pmBidirected, draw=black] (e_i) to[loop above, looseness=6, in=120, out=60] node[pmLabel] {$V_{E}$} (e_i);
+  \draw[pmBidirected, draw=black] (e_j) to[loop above, looseness=6, in=120, out=60] node[pmLabel] {$V_{E}$} (e_j);
+  \draw[pmCopath, draw=pmCB03A2E] (y_m) -- node[pmLabel] {$\left[\rho_{y}\right]$} (y_p);
+\end{tikzpicture}
