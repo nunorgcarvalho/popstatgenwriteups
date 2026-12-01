@@ -688,7 +688,13 @@
       parameter: {population.genome.n_sites: [20, 50, 100, 200, 2000]}
       driver: 'M_e'
       replicates: 4
-      scenarios: [am_from_rm]
+      status: todo
+      reason: >-
+        Waits for the equilibrium window (G19, P4): its targets are the derived checks of
+        Uniform-inflation and VA-inflation, which are todo until then, so the sweep would run
+        populations that judge nothing. The engine has no block-level status, so `scenarios` is
+        empty to plan nothing; restore `scenarios: [am_from_rm]` when the window lands.
+      scenarios: []
       targets: [Uniform-inflation.derived, VA-inflation.derived]
   note: >-
     The derived check reports the scenario's M_e (psgs M_e, eq:Me-def, standardized at the
@@ -714,7 +720,13 @@
       parameter: {'population.schedule[-1].mating.assortment.r': [0.2, 0.5, 0.8, 0.95]}
       driver: 'corr(g[i], g[j]; pairs=mates, members=parents)'
       replicates: 4
-      scenarios: [am_from_rm]
+      status: todo
+      reason: >-
+        Waits for the equilibrium window (G19, P4): its targets are the derived checks of
+        Uniform-inflation and VA-inflation, which are todo until then, so the sweep would run
+        populations that judge nothing. The engine has no block-level status, so `scenarios` is
+        empty to plan nothing; restore `scenarios: [am_from_rm]` when the window lands.
+      scenarios: []
       targets: [Uniform-inflation.derived, VA-inflation.derived]
   note: >-
     The derived check reports the mates' genetic correlation of the latest generation, standing
@@ -835,17 +847,21 @@
   checks:
     path_model: assumed
     derived:
-      - lhs: {expr: 'var(y[i]; pairs=mates, members=parents)'}
-        rhs: {expr: 'var(y[j]; pairs=mates, members=parents)'}
+      - lhs: {expr: 'beta*(cov(x_m, h_p; by=site) - cov(x_p, h_m; by=site))'}
+        rhs: {expr: '0'}
+        aggregate: mean
+        tolerance: {of: 'mean(beta**2*p*q; over=sites)'}
       - lhs: {expr: 'var(h_m)'}
         rhs: {expr: 'var(h_p)'}
   note: >-
     psgs's assortment is asymmetric by construction (females ranked by the index, males by r
     times the index plus noise), so no predicate guarantees it. Measured as equal phenotypic
-    variances of mothers and fathers among mates, and equal variances of the genetic values of
-    the maternal and paternal haplotypes. Not checked yet: Cov[x^{(m)}_{ik}, x^{(p)}_{il}]
-    against Cov[x^{(p)}_{ik}, x^{(m)}_{il}]. Missing: a reduced form of the non-gametic
-    disequilibrium by parent of origin.
+    variances of the genetic values of the maternal and paternal haplotypes, and, per site, the
+    effect-weighted cross-gamete covariance of the maternal allele with the paternal haplotype
+    value against that of the paternal allele with the maternal haplotype value (the reduced form
+    of Cov[x^{(m)}_{ik}, x^{(p)}_{il}] against Cov[x^{(p)}_{ik}, x^{(m)}_{il}]). The first toy
+    run's equal-variance check of mothers and fathers lowered both sides to one request (the
+    pair's members pooled), so it was replaced by the asymmetric cross-gamete check.
 
 - implicit: I7
   quote: 'Note that $\rho_y$ does not change across generations'
@@ -954,6 +970,9 @@
     f0d1518 stated it with the removed table ("the covariance between two variables belonging to
     the same individual remains unchanged"); 4bfcd8a uses it without saying so, at L1674 (the
     mates' Cov[x^(u)_mk, y_m] = p_k q_k gamma^(0)_k) and L1812-L1814 (the parents' gamma^(t)).
+    Under monogamous matching with balanced sexes every individual mates, so the mates' variances
+    equal the generation's by construction (the first toy run's two sides agreed to rounding): the
+    derived checks can fail only where some individuals do not mate, e.g. the non-monogamy presets.
     Structural: no fertility selection (every individual mates under the scenarios' monogamous
     matching with balanced sexes). Derived: the genetic and phenotypic variances of the mates of
     the parents' generation against that whole generation. Not checked yet: gamma and D among the

@@ -544,10 +544,9 @@ claims:
     methods: [self]
     rests_on: [Outbred-founders, Unrelated-mates, Max-MRCAs]
     note: >-
-      psgs computes d_deg as -log2(pi_hat) (Appendix A's general definition, inventory C6), so
-      this identity holds in psgs by construction; the content of the claim is that the
-      path-length definition eq:genetic-degree gives the same value, which needs the MRCA
-      machinery (gap G3). The textbook degrees per class (self 0, parent-offspring 1, ...,
+      psgs's d_deg follows the path-length definition eq:genetic-degree (not -log2(pi_hat), which
+      is d_deg_kinship, inventory C6), so this is a real check of the kinship formula against the
+      path lengths, on well-behaved pairs. The textbook degrees per class (self 0, parent-offspring 1, ...,
       second cousins 5) are the same statement class by class.
 
   - label: 'eq:degree-kinship'
@@ -563,20 +562,25 @@ claims:
     quote: 'Four such possible coalescence paths exist, each of length 4.'
     lhs: {expr: 'mean(n_cpaths; pairs=first_cousins)'}
     rhs: {expr: '4'}
-    scenarios: [rm, fig_ibd_cousins]
-    methods: [self, pedigree]
+    scenarios: [fig_ibd_cousins]
+    methods: [pedigree]
     rests_on: [Outbred-founders, Unrelated-mates, Max-MRCAs]
     note: >-
       Prose (escape hatch). Exact on fig_ibd_cousins, whose only first cousins are i and j. A
       count of coalescence paths is not path analysis, so no path model is listed (design 7).
+      Pedigree only: "four paths, each of length 4" holds for well-behaved first cousins
+      (Unrelated-mates, Max-MRCAs), which a simulated population satisfies only approximately
+      (the first toy run's mean count over its first cousins was above 4), so it is not a `self`
+      identity on a simulated population.
 
   - id: R26/length
     quote: 'Four such possible coalescence paths exist, each of length 4.'
     lhs: {expr: 'mean(cpath_length; pairs=first_cousins)'}
     rhs: {expr: '4'}
-    scenarios: [rm, fig_ibd_cousins]
-    methods: [self, pedigree]
+    scenarios: [fig_ibd_cousins]
+    methods: [pedigree]
     rests_on: [Outbred-founders, Unrelated-mates, Max-MRCAs]
+    note: 'Pedigree only, as R26: the length 4 is for well-behaved first cousins.'
 
   - id: 'fig:ibd-cousins'
     label: 'fig:ibd-cousins'
@@ -991,16 +995,19 @@ claims:
   # R48: the Primary-AM statement.
   - id: R48
     quote: '\Corr[\,y_m, y_p\,] = \rho_y'
-    lhs: '\Corr[\,y_m, y_p\,]'
-    rhs: '\rho_y'
-    for: {'(m, p)': mates, t: generations}
+    lhs: {expr: 'rho_y'}
+    rhs: {expr: 'rho_y_spec'}
+    for: {t: generations}
     scenarios: [am_from_rm]
     methods: [simulation]
     rests_on: [Primary-AM, I7]
     note: >-
-      Under the convention rho_y: measured (D-0009) both sides are the same measurement, so this
-      holds by construction; its content is the nominal value beside it (the spec's r) and I7
-      (constant across generations), which is that implicit assumption's own check.
+      The measured mates' correlation of each generation against the spec's requested r (the
+      nominal value). Under the convention rho_y: measured (D-0009) the symbol rho_y is the
+      measured correlation, so with it on both sides the claim compared a measurement with
+      itself; the right side is therefore the spec's r (symbol rho_y_spec). Rank matching reaches
+      r only approximately (see Primary-AM), which this check measures. I7 (constant across
+      generations) is judged in generations by this same per-generation comparison.
 
   # R50: the leg rule, for one instance of its metavariables (w = g of the mother, z = e of the
   # father); the full rank-one statement is implicit I5's check.
@@ -1112,9 +1119,9 @@ claims:
 
   # R57: the allelic marginal effect from the disequilibrium coefficients.
   - label: 'eq:gamma-from-D'
-    lhs: '\gamma^{(t)}_k'
+    lhs: {expr: 'gamma'}
     rhs: {expr: 'beta + (cov(x_m, h_m; by=site) - beta*p*q + cov(x_m, h_p; by=site)) / (p*q)'}
-    for: {t: generations, k: sites}
+    for: {t: generations}
     aggregate: regression
     scenarios: [am_from_rm]
     methods: [simulation]

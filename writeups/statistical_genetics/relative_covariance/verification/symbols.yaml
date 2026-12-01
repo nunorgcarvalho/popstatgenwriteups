@@ -787,9 +787,12 @@ symbols:
     kind: 'pair, pedigree'
     ref: [S91]
     note: >-
-      psgs computes -log2(\widehat\pi_{ij}), Appendix A's general definition (C6). eq:genetic-degree
-      (a path length) agrees with it on well-behaved pedigrees, which D-0033 makes the whole
-      document's setting. A bare \ddeg names no pair.
+      psgs `d_deg` follows eq:genetic-degree: the coalescence-path length, minus 1 for full
+      relatives, and infinity when unrelated. The kinship form, -log2(\widehat\pi_{ij}) (Appendix
+      A's general definition, C6), is psgs `d_deg_kinship`; bind it only where a claim means the
+      kinship form. The two agree on well-behaved pedigrees (D-0033 makes that the whole
+      document's setting), which is what eq:kinship-degree and eq:degree-kinship check. A bare
+      \ddeg names no pair.
 
   - tex: '\widehat\pi_{ij}'
     id: pi_hat
@@ -909,8 +912,11 @@ symbols:
     id: kappa
     kind: 'population parameter'
     ref: [S103]
-    psgs: kappa
-    note: 'E[\tilde\beta_k^4] / sigma_beta^4, the kurtosis of the standardized effects (psgs `kappa`; 3 for normal effects).'
+    psgs: kappa_theory
+    note: >-
+      E[\tilde\beta_k^4] / sigma_beta^4, the kurtosis of the standardized effects: the theoretical
+      kurtosis of the trait's effect distribution read from the spec (psgs `kappa_theory`: 3 for
+      normal effects, 6 for Laplace), not the realized kurtosis of one draw.
 
   - tex: '\bar{\ell}'
     id: mean_ld_score
@@ -937,6 +943,15 @@ symbols:
       by=round separates matching rounds (D-0014). The spec path exists only in assortative
       scenarios. Clash 6: L1482 says rho_y "is often written as \mu or r in the literature";
       \mu here is the co-path coefficient (S118), as the same sentence says.
+
+  - tex: '\rho_y^{\mathrm{spec}}'
+    id: rho_y_spec
+    spec: 'population.schedule[-1].mating.assortment.r'
+    kind: 'simulation parameter'
+    ref: []
+    note: >-
+      Not a symbol of the document: the assortment strength r requested in the spec (the nominal
+      value of rho_y, which is measured under D-0009), for R48.
 
   - tex: '\rho_g'
     id: rho_g

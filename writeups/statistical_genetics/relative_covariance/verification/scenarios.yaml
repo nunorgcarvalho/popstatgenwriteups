@@ -69,7 +69,7 @@ rm:
           traits:
           - name: y
             components:
-            - {kind: additive, name: additive, var: 0.5, alpha: -1.0}
+            - {kind: additive, name: additive, var: 0.5, alpha: -1.0, calibrate: 'none'}
             - {kind: noise, name: noise, var: 0.5}
         seed: {project: 101}
         schedule:
@@ -83,7 +83,7 @@ rm:
           traits:
           - name: y
             components:
-            - {kind: additive, name: additive, var: 0.5, alpha: -1.0}
+            - {kind: additive, name: additive, var: 0.5, alpha: -1.0, calibrate: 'none'}
             - {kind: noise, name: noise, var: 0.5}
         seed: {project: 101}
         schedule:
