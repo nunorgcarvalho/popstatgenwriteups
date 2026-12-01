@@ -23,7 +23,7 @@ The `.tex` is input only. Nothing here edits it; anything found wrong in it is r
 Every scenario has a `title:` (a short plain name, such as "Assortative mating from random mating") and
 each `sensitivity` block a `title:` for its sweep (such as "Founder count"). The report, the web reader
 and the dashboard sidecars show them beside the ids, which never change; a title is for reading and
-does not enter the digest of the item it sits in.
+a sweep's title does not enter the digest of its assumption, so a rename does not make records stale.
 
 Every entry is tied to the `.tex` by an anchor (a box id, a label, or a quoted fragment), never
 by a line number, so the translation survives edits that do not change what it quotes.
