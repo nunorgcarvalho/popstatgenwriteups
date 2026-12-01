@@ -21,6 +21,17 @@ conventions:
   random_mating: sex_stratified   # V4, D-0035: random pairing of females with males counts as Random-mating
   genetic_value: own_genotype     # D-0038: g is the value of the own genotype (dominance, GxG included)
   environmental_value: remainder  # D-0038: e = y - g, indirect genetic effects included
+  # Readings of the 4bfcd8a revision (inventory Part 6.6.2), not yet ruled by the user: each is the
+  # inventory's default, and the entries that depend on one say `provisional`.
+  document_time: founders         # V16 (a): the document's t = 0 is psgs's founder generation, which
+                                  # mates assortatively from the start (scenarios.yaml
+                                  # generation_origin); option b keeps a random-mating burn-in
+  approx_after_approximation: approx  # V20, C10: a display that follows from Uniform-inflation or
+                                      # VA-inflation but writes `=` is judged as `≈`
+  section3_expectation: within_population  # V17: "Throughout this section, assume all quantities
+                                           # are their expectations conditioned on P and beta"
+                                           # (implicit I14, scoped to the end of sec:am); read as
+                                           # moments over the individuals of one population
 
 # D-0032: exact claims beyond 2% of the prediction, predicted zeros beyond 0.01 absolute,
 # approximations beyond 5%, decisions at 3 standard errors. Any entry may override.
@@ -33,6 +44,9 @@ relation_sets:
   # degree 0, 1, 1, 2, 2, 2, 3, 4, 5.
   degree_classes: [self, parent_offspring, full_siblings, half_siblings, grandparent_grandchild,
                    avuncular, first_cousins, half_first_cousins, second_cousins]
+  # The columns of tab:am-relatives-gen1 (self (i, i), full siblings (i, j), parent-offspring
+  # (m, i)). psgs's nuclear_family is not used because it is not exactly these three.
+  nuclear_family_gen1: [self, full_siblings, parent_offspring]
 
 # What the report prints beside an item ({item id: text}); conventions that a reader of the
 # report should see where they apply.
@@ -51,6 +65,12 @@ notes:
     Unrelated-mates (approximately); Unrelated-mates itself holds for the whole document,
     including under assortative mating, where this approximation is not relevant (D-0033).
   Env-indep: >-
-    Revoked for mate pairs at the sentence that says assortative mating breaks it (D-0034); the
-    user indicated that the mates' ancestors are likely meant too, which the entry does not yet
-    say.
+    Revoked for mate pairs (D-0034), provisionally (V18): at 4bfcd8a the sentence that said
+    assortative mating breaks it is gone, and the entry anchors the revocation at the sentence that
+    still states the mates' environmental covariance. The user indicated that the mates' ancestors
+    are likely meant too, which the entry does not yet say.
+  Founder-equilibrium: >-
+    psgs's founders are drawn independently per site and per allele, on an unlinked genome, so they
+    are in Hardy-Weinberg and linkage equilibrium by construction (founders.in_equilibrium,
+    genome.is_unlinked). Under reading V16 (a) the document's t = 0 is that founder generation; the
+    derived checks at t = 0 measure the remaining finite-sample disequilibrium.

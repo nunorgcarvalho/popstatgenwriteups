@@ -183,6 +183,9 @@ symbols:
       Convention p_k: reference_frequency (design V1): psgs's reference frequency, the realized
       founder frequency (pop.p0), fixed for the whole run. Clash: p is also the literal paternal
       origin and the father of a mating pair; those occur only in index slots, never as a base.
+      Clash 11 (inventory 6.2): in eq:gamma-closed and "\VAt = \sum_j 2 p_j q_j \beta_j
+      \gamma^{(t)}_j" (L1891) j is a site; the template types a letter by its slot, so p_j there is
+      a site, and a claim that binds j in `for` as an individual cannot also use it as a site.
 
   - tex: 'q_{k}'
     id: q
@@ -209,7 +212,11 @@ symbols:
     centered: true
     kind: 'genotype value'
     ref: [S21]
-    note: 'G - 2p at the reference frequency. x_{mk}, x_{pl}: the mates'' genotypes (literals).'
+    note: >-
+      G - 2p at the reference frequency. x_{mk}, x_{pl}: the mates' genotypes (literals). Clash 12
+      (inventory 6.2): in eq:D-gametic-recursion, x_{ik} is the genotype of the generation-t parent
+      ("where i is the generation-t parent"), while the left side belongs to the offspring; the
+      claim declares i as the parent.
 
   - tex: '\tilde{x}^{(u)}_{ik}'
     id: x_allele_std
@@ -632,6 +639,7 @@ symbols:
     kind: 'allele value'
     ref: [S78]
     psgs: 'x_{u}'
+    pathmgr: {node: x_allele}
     note: >-
       In psgs an allele is the founder allele it descends from (no mutation is a capability), so
       the founder allele is x_u (x_m, x_p). The claims that use it rest on the founder alleles
@@ -650,9 +658,13 @@ symbols:
     kind: 'allele value'
     ref: [S78]
     psgs: 'x_perp_{u}'
+    pathmgr: {node: x_perp_allele}
     note: >-
       The segregation residual of the founder alleles, bound to x_perp_u (x_perp_m, x_perp_p) as
-      x_founder is bound to x_u; the claims that use it rest on I3.
+      x_founder is bound to x_u; the claims that use it rest on I3. pathMgr: the allele families
+      of its shared vocabulary (x_allele, x_perp_allele); pm_one_gen_alleles names its founder
+      allele nodes under x_allele and has no residual nodes, so a claim on the residual is
+      not_applicable there rather than evaluated on the wrong node.
 
   - tex: '\widehat\Theta^{(uv)}_{ij}'
     id: Theta_uv_hat
@@ -928,10 +940,32 @@ symbols:
     ref: [S107]
     status: todo
     reason: >-
-      not yet in the v2 text (macro only). No psgs notion of "at equilibrium"; missing a
-      convention for it (for example the mean over the last generations of a long run).
+      Waiting for the equilibrium window (inventory G19, Part 7 P4): a scenario's `equilibrium:
+      {from: t}` and `on: {generation: eq}`, which popstatgensim does not implement yet. In the
+      text since 4bfcd8a (sec:am-equilibrium, L1977-L2140). Once P4 lands this entry goes, and the
+      template \rhogt matches \rho_g^{(\mathrm{eq})} with on: {generation: eq}.
 
   # S106 "convergence": a term (psgs values are fixed at birth).
+
+  - tex: '\mueq'
+    id: mu_eq
+    kind: 'equilibrium value (co-path coefficient)'
+    ref: [S124]
+    define: '\frac{\rho_y}{\VYeq}'
+    note: >-
+      "We write \mueq := \rho_y/\VYeq for the co-path coefficient at equilibrium" (L1977, inside
+      \add{}): the co-path coefficient \mu (S118) at equilibrium. Through \VYeq it waits for the
+      equilibrium window (G19, P4).
+
+  - tex: 'M_e'
+    id: M_e
+    psgs: M_e
+    kind: 'population parameter'
+    ref: [S125]
+    note: >-
+      The effective number of variants (eq:Me-def, inside the Large-Me box): psgs's registered
+      M_e, standardized at the reference frequencies over the causal sites, which is
+      (\VAo)^2 / \sum_k (2 p_k q_k \beta_k^2)^2. A longer template than M, so M_e never reads as M.
 
   - tex: '\VAt'
     id: V_A_t
@@ -950,16 +984,19 @@ symbols:
     kind: 'population parameter'
     ref: [S108]
     note: >-
-      Convention V_A0: genic (D-0018, design V3, C5): the sum the text gives at L1661, at the
+      Convention V_A0: genic (D-0018, design V3, C5): the sum the text gives at L1578, at the
       reference frequencies. It equals the realized Var[g] at t = 0 only under Hardy-Weinberg and
-      linkage equilibrium (implicit I2), which the assumption entries check.
+      linkage equilibrium (Founder-equilibrium, which replaced the implicit I2 at 4bfcd8a), which
+      that entry checks.
 
   - tex: '\VAeq'
     id: V_A_eq
     kind: 'equilibrium value'
     ref: [S107]
     status: todo
-    reason: 'macro only, not yet in the v2 text; no equilibrium convention in psgs (see rho_g_eq).'
+    reason: >-
+      Waiting for the equilibrium window (G19, P4; see rho_g_eq). In the text since 4bfcd8a
+      (eq:VA-eq-exact, eq:VA-eq and onward). Once P4 lands this entry goes and \VAt matches it.
 
   - tex: '\VYt'
     id: V_Y_t
@@ -979,14 +1016,16 @@ symbols:
     ref: [S108]
     note: >-
       Realized Var[y] at t = 0. Under the genic V_A0 this is not exactly V_A0 + V_E; the
-      difference is the same base-generation disequilibrium that I2 checks.
+      difference is the same base-generation disequilibrium that Founder-equilibrium checks.
 
   - tex: '\VYeq'
     id: V_Y_eq
     kind: 'equilibrium value'
     ref: [S107]
     status: todo
-    reason: 'macro only, not yet in the v2 text; no equilibrium convention in psgs (see rho_g_eq).'
+    reason: >-
+      Waiting for the equilibrium window (G19, P4; see rho_g_eq). In the text since 4bfcd8a (\mueq,
+      eq:hsq-eq). Once P4 lands this entry goes and \VYt matches it.
 
   - tex: '\hsqt'
     id: h2_t
@@ -1006,7 +1045,9 @@ symbols:
     kind: 'equilibrium value'
     ref: [S107]
     status: todo
-    reason: 'macro only, not yet in the v2 text; missing `h2` and an equilibrium convention.'
+    reason: >-
+      Waiting for the equilibrium window (G19, P4; see rho_g_eq). In the text since 4bfcd8a
+      (eq:hsq-eq). Once P4 lands this entry is replaced by the define of \hsqt at eq.
 
   # S109 "co-path": a path-diagram edge (pathMgr).
 
@@ -1054,7 +1095,14 @@ symbols:
     ref: [S113]
     note: >-
       Allelic marginal effect, Cov[x^(u)_k, y] / Var[x^(u)_k], pooled over u (gamma_m and
-      gamma_p separately); \gamma_{k}^{(t)} is the same template.
+      gamma_p separately); \gamma_{k}^{(t)} is the same template. Generations (here and for the
+      four D entries): the template's t also matches the literal generations 0, 1, 2 of Section 3
+      (a number selects that generation) and the offsets t+1, t-1 (they shift). Both act on the
+      generation dimension, which the symbol has only where it is measured at every generation:
+      a claim that uses them gives `on_symbol: {gamma: {generation: t}}` (design 5.8), so the
+      symbol table keeps no `on` and the Section 3 claims written for the latest generation are
+      unchanged. The literal \mathrm{eq} waits for the equilibrium window (G19, P4).
+      Clash 11: in eq:gamma-closed the site letter is j.
 
   # S115: the (t+1)-labeled segregation residuals are entries of Section 1.4 above.
 
