@@ -564,40 +564,75 @@ claims:
     methods: [pedigree, symbolic]
     rests_on: [Outbred-founders, Unrelated-mates, Max-MRCAs]
 
-  # R24: kinship in a well-behaved pedigree from the number and length of coalescence paths.
+  # R24, R25 and eq:degree-kinship: kinship and genetic degree in a well-behaved pedigree. The
+  # text derives them "under these constraints" (L1023-1029: Following from Max-MRCAs, ...;
+  # L2286 names Unrelated-mates and Max-MRCAs together), so each holds for the pairs whose
+  # pedigree is well-behaved, not for every pair of a simulated population. Like R26 they are
+  # not `self` identities over all pairs (the second toy run violated them on relatives_rm_uk).
+  # Unlike R26 they stay `self` claims, restricted with `where`, because the claim is about the
+  # pairs of each class and the restriction is the document's own. Two clauses select the pairs:
+  #   max_mrcas_violated == 0   Max-MRCAs (the pair-level measure of the check in assumptions.yaml);
+  #   n_cpaths == 2*n_mrca      the document's own consequence of Unrelated-mates and Max-MRCAs,
+  #                             "the possible coalescence paths correspond one-to-one to the alleles
+  #                             of the MRCAs" (L2286; also L1023-1027, |Cset| = 2 or 4). It is the
+  #                             pair-level form of Unrelated-mates, which has no pair variable: a
+  #                             pair with a related couple in its recent ancestry has more paths.
+  #                             Max-MRCAs alone does not exclude it (first toy run with the first
+  #                             clause only: all three still violated, by pairs with 4 to 10 paths).
+  # The `where` is one comparison against 0 of a sum of non-negative terms (the expression
+  # grammar has no `and`): each term is 0 exactly when its clause holds.
+  # What stays checked is the equal length of the paths (eq:cpath-length) and the kinship formula
+  # against the path sum. They are written as the maximum, over the pairs kept in each class, of
+  # the difference of the two sides (zero), because the identity form of a claim does not take
+  # `where`; the classes are those of degree_classes, written out because an expression's
+  # `pairs=` does not read the document's relation sets. Every variable uses base_generation=1,
+  # the provisional reading of the Max-MRCAs check (assumptions.yaml), so the pairs kept, the
+  # MRCAs and the kinship are relative to the same founders.
   - label: 'eq:kinship-well-behaved'
-    lhs: '\widehat\Theta_{ij}'
-    rhs: '\frac14 \, |\Cset(i,j)| \; 2^{- |\Cpath(i,j)|}'
-    for: {'(i, j)': degree_classes}
+    lhs: {expr: 'max(abs(Theta_hat - 0.25 * n_cpaths * 2**(-cpath_length)); pairs=self+parent_offspring+full_siblings+half_siblings+grandparent_grandchild+avuncular+first_cousins+half_first_cousins+second_cousins, where=max_mrcas_violated + abs(n_cpaths - 2*n_mrca) == 0, members=anchored, base_generation=1)'}
+    rhs: {expr: '0'}
+    relation: '='
+    tolerance: {rel: 1.0e-9, of: '1'}
     scenarios: [relatives_rm_uk]
     methods: [self]
     rests_on: [Outbred-founders, Unrelated-mates, Max-MRCAs]
     note: >-
-      Exact on the simulated pedigree (an identity over the pairs of each class). Also the text
-      before it: |Cset(i,j)| is 0, 2 or 4 (the classes give 2 for half and lineal relatives, 4
-      for full relatives).
+      Restricted to the well-behaved pairs (Max-MRCAs, and |Cset| = 2|A|; L1023-1029: "Following from Max-MRCAs ...", "Under these constraints"),
+      the largest difference of the two sides of eq:kinship-well-behaved, with
+      Theta_hat the pedigree kinship, |Cset| = n_cpaths and |Cpath| = cpath_length. Exact on
+      those pairs (an identity over the pairs of each class). Also the text before it:
+      |Cset(i,j)| is 0, 2 or 4 (the classes give 2 for half and lineal relatives, 4 for full
+      relatives).
 
   # R25: kinship and genetic degree.
   - label: 'eq:kinship-degree'
-    lhs: '\widehat\Theta_{ij}'
-    rhs: '\tfrac12\, 2^{-\ddeg_{ij}}'
-    for: {'(i, j)': degree_classes}
+    lhs: {expr: 'max(abs(Theta_hat - 0.5 * 2**(-d_deg)); pairs=self+parent_offspring+full_siblings+half_siblings+grandparent_grandchild+avuncular+first_cousins+half_first_cousins+second_cousins, where=max_mrcas_violated + abs(n_cpaths - 2*n_mrca) == 0, members=anchored, base_generation=1)'}
+    rhs: {expr: '0'}
+    relation: '='
+    tolerance: {rel: 1.0e-9, of: '1'}
     scenarios: [relatives_rm_uk]
     methods: [self]
     rests_on: [Outbred-founders, Unrelated-mates, Max-MRCAs]
     note: >-
-      psgs's d_deg follows the path-length definition eq:genetic-degree (not -log2(pi_hat), which
-      is d_deg_kinship, inventory C6), so this is a real check of the kinship formula against the
-      path lengths, on well-behaved pairs. The textbook degrees per class (self 0, parent-offspring 1, ...,
-      second cousins 5) are the same statement class by class.
+      Restricted to the well-behaved pairs, as eq:kinship-well-behaved (L1046: "in a well-behaved pedigree"). psgs's
+      d_deg follows the path-length definition eq:genetic-degree (not -log2(pi_hat), which is
+      d_deg_kinship, inventory C6), so this is a real check of the kinship formula against the
+      path lengths, on well-behaved pairs. The textbook degrees per class (self 0,
+      parent-offspring 1, ..., second cousins 5) are the same statement class by class.
 
   - label: 'eq:degree-kinship'
-    latex: '\ddeg_{ij} \;=\; -\log_2\!\big(\widehat\Theta_{ij}\big) - 1 \;=\; -\log_2 (\widehat\pi_{ij})'
-    sides: [0, 1]
-    for: {'(i, j)': degree_classes}
+    lhs: {expr: 'max(abs(d_deg - (-log2(Theta_hat) - 1)); pairs=self+parent_offspring+full_siblings+half_siblings+grandparent_grandchild+avuncular+first_cousins+half_first_cousins+second_cousins, where=max_mrcas_violated + abs(n_cpaths - 2*n_mrca) + abs(n_mrca - 1) * abs(n_mrca - 2) == 0, members=anchored, base_generation=1)'}
+    rhs: {expr: '0'}
+    relation: '='
+    tolerance: {rel: 1.0e-9, of: '1'}
     scenarios: [relatives_rm_uk]
     methods: [self]
     rests_on: [Outbred-founders, Unrelated-mates, Max-MRCAs]
+    note: >-
+      The inverse of eq:kinship-degree, so restricted in the same way (L1050-1053, the same
+      "well-behaved pedigree"): d_deg, the path-length definition, against -log2(Theta_hat) - 1,
+      on the well-behaved pairs that have a recent common ancestor (abs(n_mrca - 1) * abs(n_mrca - 2) is 0 exactly for one or two MRCAs: for an unrelated pair both sides are infinite, by the text's convention -log2 0 = infinity, which a difference cannot compare). The definition of the genetic degree itself
+      (eq:genetic-degree, L1036-1044) is a definition and not restricted.
 
   # R26: fig:ibd-cousins and the text before it.
   - id: R26
