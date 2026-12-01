@@ -99,6 +99,8 @@
       });
       menu.append(el('div', { class: 'vm-row' }, el('div', { class: 'vm-label' }, label), group));
     });
+    // Other layers add panels below the switches (verify.js: the key to the markers).
+    (reader.menuExtras || []).forEach((make) => { const x = make(); if (x) menu.append(x); });
     document.body.append(menu);
     syncMenu();
     document.addEventListener('click', (e) => {
@@ -112,6 +114,9 @@
       g.querySelectorAll('.seg-opt').forEach((b) => b.setAttribute('aria-checked', String(b.getAttribute('data-value') === v)));
     });
   }
+
+  reader.menuExtras = reader.menuExtras || [];
+  reader.openMenu = function () { toggleMenu(true); return menu; };
 
   function toggleMenu(force) {
     const show = force === undefined ? menu.hidden : force;

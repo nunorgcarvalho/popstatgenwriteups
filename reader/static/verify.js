@@ -509,7 +509,7 @@
     methods.forEach((m) => {
       const g = block(S['vm_' + m] || m);
       if (m === 'self') g.append(el('p', { class: 'v-meta' }, S.vm_selfNote));
-      recs.filter((r) => r.method === m).forEach((r) => g.append(recordBlock(r, it, false, recs.length === 1)));
+      recs.filter((r) => r.method === m).forEach((r) => g.append(recordBlock(r, it, false, recs.length === 1, data)));
       box.append(g);
     });
     // What has not run (the plan's expected checks without a record).
@@ -551,7 +551,14 @@
     (data.expected || []).forEach((x) => { if (x.scenario) scen.add(x.scenario); });
     if (scen.size) {
       const list = el('div', { class: 'v-scens' });
-      [...scen].sort().forEach((s) => {
+      // Simulations first; path models and pedigrees where the assumption is simply taken as
+      // given fold into one closed line (design 7.4).
+      const kindOf = (s) => ((V().scenarios || {})[s] || {}).kind;
+      const plain = (s) => kindOf(s) !== 'simulation' && (structural[s] || {}).verdict === 'assumed' &&
+        !recs.some((r) => r.scenario === s) && !(data.expected || []).some((x) => x.scenario === s && x.check !== 'structural');
+      const order = [...scen].sort((a, b) => (kindOf(a) === 'simulation' ? 0 : 1) - (kindOf(b) === 'simulation' ? 0 : 1) || (a < b ? -1 : 1));
+      const folded = order.filter(plain);
+      order.filter((s) => !plain(s)).forEach((s) => {
         const sv = structural[s] || {};
         const row = el('div', { class: 'v-scen' });
         const head = el('div', { class: 'v-scen-head' }, scenarioName(s));
@@ -572,15 +579,19 @@
         row.append(head);
         const because = (sv.because || []).map((b) => b && b.reason).filter(Boolean);
         if (because.length) row.append(el('ul', { class: 'v-because' }, ...because.map((b) => el('li', {}, b))));
-        measured.forEach((r) => row.append(recordBlock(r, it, true)));
+        measured.forEach((r) => row.append(recordBlock(r, it, true, false, data)));
         list.append(row);
       });
+      if (folded.length) {
+        list.append(el('details', { class: 'v-sub v-folded' }, el('summary', {}, fmt('v_assumedIn', { n: folded.length })),
+          el('div', { class: 'v-chips' }, ...folded.map((s) => scenarioName(s)))));
+      }
       box.append(block(S.v_byScenario, list));
     }
     const noScen = recs.filter((r) => !r.scenario);
     if (noScen.length) {
       const g = block(S.v_noScenario);
-      noScen.forEach((r) => g.append(recordBlock(r, it)));
+      noScen.forEach((r) => g.append(recordBlock(r, it, false, false, data)));
       box.append(g);
     }
     // Needed by, and what an approximation justifies.
@@ -694,15 +705,10 @@
     return k < 0 ? name : name + ' \u00b7 ' + label.slice(k + 1);
   }
 
-  // A scenario's description: a long one shows its first sentence and opens to the rest.
-  const DESC_SHORT = 180;
+  // A scenario's description is the translation's (agent-written): closed, and labeled so
+  // (design 7.3).
   function descBlock(text) {
-    if (text.length <= DESC_SHORT) return el('p', { class: 'v-desc' }, text);
-    const m = /^(.{40,220}?[.;:])\s/.exec(text);
-    const head = m ? m[1] : text.slice(0, DESC_SHORT).replace(/\s+\S*$/, '');
-    const rest = text.slice(head.length).trim();
-    return el('details', { class: 'v-desc v-long' },
-      el('summary', {}, head, ' ', el('span', { class: 'v-more' }, S.v_more)), el('p', {}, rest));
+    return el('details', { class: 'v-sub v-about' }, el('summary', {}, S.v_aboutScenario), el('p', { class: 'v-desc' }, text));
   }
 
   function words(list) {
@@ -726,7 +732,7 @@
         if (s) {
           const d = el('details', { class: 'v-inline' }, el('summary', {}, scenarioName(s)));
           const sc = (V().scenarios || {})[s];
-          if (sc && sc.description) d.append(descBlock(sc.description));
+          if (sc && sc.description) d.append(el('p', { class: 'v-desc' }, el('span', { class: 'v-k' }, S.v_aboutScenario + ':'), ' ', sc.description));
           li.append(d);
         } else li.append(S.v_noScenario);
       });
@@ -759,7 +765,7 @@
   }
 
   // solo: the item's only record, whose assumptions and diagnosis the card itself shows.
-  function recordBlock(r, it, inScenario, solo) {
+  function recordBlock(r, it, inScenario, solo, data) {
     const toy = !isEvidence(r);
     const intended = r.verdict === 'violated' && r.scenario && (it.expect || {})[r.scenario] === 'violated';
     const sum = el('summary', { class: 'vrec-head' },
@@ -775,8 +781,8 @@
     // The scenario: its description and sizes.
     if (r.scenario && !inScenario) {
       const sc = (V().scenarios || {})[r.scenario];
-      if (sc && sc.description) b.append(descBlock(sc.description));
       if (sc && sc.sizes) b.append(sizesLine(sc.sizes));
+      if (sc && sc.description) b.append(descBlock(sc.description));
     }
     if (r.reason) b.append(el('p', { class: 'v-reason' }, r.reason));
     // A check that did not run or failed to run says why in its messages: shown, not in details.
@@ -784,8 +790,7 @@
       (r.messages || []).filter((m) => typeof m === 'string').forEach((m) => b.append(el('p', { class: 'v-reason' }, m)));
     }
     // What was compared.
-    const cmp = compareLine(r);
-    if (cmp) b.append(cmp);
+    compareLines(r, data).forEach((x) => b.append(x));
     if (r.method === 'symbolic') b.append(el('p', { class: 'v-meta' }, S.vm_symbolicNote));
     // The record's figure, drawn by psgs.
     if (r.svg) {
@@ -816,30 +821,46 @@
     return el('p', { class: 'v-meta v-sizes' }, parts.join(' · '));
   }
 
-  function compareLine(r) {
-    const bits = [];
+  // What was compared (design 7.3), from the record's own fields: a regression row says
+  // "slope 1.001 against 1 across 200 variants"; where the plan says what quantity is measured
+  // (measured_as), that comes first and the numbers are its two values; "left" and "right" only
+  // when the check is the statement's two sides as written.
+  function compareLines(r, data) {
+    const out = [];
     const has = (v) => v !== null && v !== undefined;
-    if (has(r.lhs) || has(r.rhs)) {
-      const p = el('p', { class: 'v-compare' });
-      if (r.relation) p.append(el('span', { class: 'v-rel' }, S.v_left + ' ' + r.relation + ' ' + S.v_right), ': ');
-      const side = (v) => (typeof v === 'string' ? el('code', {}, v) : num(v));
-      p.append(S.v_left + ' ', side(r.lhs), ', ' + S.v_right + ' ', side(r.rhs));
-      if (has(r.deviation)) {
-        bits.push(fmt('v_deviation', { d: num(r.deviation) }));
-        const rows = r.table || [];
-        if (rows.length === 1 && Array.isArray(rows[0].interval)) bits.push(fmt('v_interval', { lo: num(rows[0].interval[0]), hi: num(rows[0].interval[1]) }));
+    const ma = data && data.measured_as;
+    const rows = (r.table || []).filter((x) => x && typeof x === 'object');
+    const row = rows.length === 1 ? rows[0] : null;
+    const side = (v) => (typeof v === 'string' ? el('code', {}, v) : num(v));
+    if (ma && (ma.lhs || ma.rhs) && r.check !== 'sensitivity') {
+      out.push(el('p', { class: 'v-measured' }, el('span', { class: 'v-k' }, S.v_measuredAs), ' ',
+        el('code', {}, String(ma.lhs || '')), ' ' + S.v_against + ' ', el('code', {}, String(ma.rhs || ''))));
+    }
+    const bits = [];
+    let head = null;
+    if (row && row.coefficient && has(row.value)) {
+      const sc = r.scenario && (V().scenarios || {})[r.scenario];
+      const n = !row.pairs_by_relation && sc && sc.sizes && typeof sc.sizes.sites === 'number' ? sc.sizes.sites : null;
+      head = fmt(n ? 'v_regressionN' : 'v_regression', { coef: row.coefficient, value: num(row.value), target: num(row.target), n: num(n) });
+    } else if (has(r.lhs) || has(r.rhs)) {
+      head = el('span');
+      if (ma) head.append(side(r.lhs), ' ' + S.v_against + ' ', side(r.rhs));
+      else {
+        if (r.relation) head.append(el('span', { class: 'v-rel' }, S.v_left + ' ' + r.relation + ' ' + S.v_right), ': ');
+        head.append(S.v_left + ' ', side(r.lhs), ', ' + S.v_right + ' ', side(r.rhs));
       }
-      if (has(r.band)) bits.push(fmt('v_band', { b: num(r.band) }));
-      if (bits.length) p.append('; ' + bits.join(', '));
+    }
+    if (has(r.deviation) && (head || has(r.band))) bits.push(fmt('v_deviation', { d: num(r.deviation) }));
+    if (row && Array.isArray(row.interval)) bits.push(fmt('v_interval', { lo: num(row.interval[0]), hi: num(row.interval[1]) }));
+    if (has(r.band)) bits.push(fmt('v_band', { b: num(r.band) }));
+    if (head || bits.length) {
+      const p = el('p', { class: 'v-compare' });
+      if (head) p.append(head);
+      if (bits.length) p.append((head ? '; ' : '') + bits.join(', '));
       p.append('.');
-      return p;
+      out.push(p);
     }
-    if (has(r.deviation) || has(r.band)) {
-      if (has(r.deviation)) bits.push(fmt('v_deviation', { d: num(r.deviation) }));
-      if (has(r.band)) bits.push(fmt('v_band', { b: num(r.band) }));
-      return el('p', { class: 'v-compare' }, bits.join(', ') + '.');
-    }
-    return null;
+    return out;
   }
 
   function sweepList(sw) {
@@ -926,12 +947,38 @@
     if (!bar) return;
     const space = bar.querySelector('.tb-space');
     if (!V().run.evidential) {
-      bar.insertBefore(el('span', { class: 'tb-note tb-toy', title: S.v_toyRunTitle }, S.v_toyRun), space.nextSibling);
+      // The notice opens the key to the markers, which says what a toy run is.
+      const b = el('button', { class: 'tb-note tb-toy', type: 'button', title: S.v_toyRunTitle }, S.v_toyRun);
+      b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const menu = reader.openMenu();
+        const key = menu && menu.querySelector('.vm-legend');
+        if (key) key.open = true;
+      });
+      bar.insertBefore(b, space.nextSibling);
     }
     if (V().document && V().document.matches === false) {
       bar.insertBefore(el('span', { class: 'tb-note', title: S.v_otherVersionTitle },
         fmt('v_otherVersion', { commit: V().document.commit || '?' })), space.nextSibling);
     }
+  }
+
+  // ---- the key to the markers (7.2), a panel of the view menu ------------------------------------
+
+  function legend() {
+    const rows = [
+      ['confirmed', 'lg_confirmed'], ['partly', 'lg_partly'], ['inconclusive', 'lg_inconclusive'],
+      ['discrepancy', 'lg_discrepancy'], ['error', 'lg_error'], ['not_run', 'lg_not_run'],
+      ['not_checkable', 'lg_not_checkable'], ['definition', 'lg_definition'],
+    ].map(([st, k]) => el('li', {}, glyph(st), el('span', {}, S[k])));
+    rows.push(el('li', {}, glyph('confirmed', { square: true }), el('span', {}, S.lg_square)));
+    rows.push(el('li', {}, glyph('confirmed', { toy: true }), el('span', {}, S.lg_toy)));
+    rows.push(el('li', {}, glyph('confirmed', { stale: true }), el('span', {}, S.lg_stale)));
+    rows.push(el('li', {}, el('span', { class: 'lg-n' }, '2'), el('span', {}, S.lg_count)));
+    const d = el('details', { class: 'vm-legend' }, el('summary', {}, S.lg_title));
+    if (!V().run.evidential) d.append(el('p', { class: 'lg-toyrun' }, S.lg_toyRun));
+    d.append(el('ul', { class: 'lg-list' }, ...rows));
+    return d;
   }
 
   // ---- start ----------------------------------------------------------------------------------
@@ -943,6 +990,7 @@
     }
     document.documentElement.classList.add('has-verification');
     locatePlaces();
+    reader.menuExtras.push(legend);
     topbarLines();
     buildMarkers();
     reader.cardSections.push(section);

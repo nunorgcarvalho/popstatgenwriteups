@@ -168,7 +168,8 @@ try {
     assert(await rec.locator('.v-fig svg').count() === 1, 'figure');
     const cmp = await rec.locator('.v-compare').innerText();
     assert(cmp.includes('1.001') && cmp.includes(fill('v_interval', { lo: '-0.003', hi: '0.0054' })), 'comparison: ' + cmp);
-    assert((await rec.locator('.v-desc').innerText()).startsWith('Synthetic random mating'), 'scenario description');
+    assert(await rec.locator('details.v-about > summary', { hasText: S.v_aboutScenario }).count() === 1, 'scenario description closed and labeled');
+    assert((await rec.locator('.v-about .v-desc').textContent()).startsWith('Synthetic random mating'), 'scenario description');
     assert(await it.locator('.vblock-title', { hasText: S.v_restsOn }).count() === 1, 'rests on');
     assert(await it.locator('summary', { hasText: fill('v_inForce', { n: 2 }) }).count() === 1, 'in force, closed');
     assert(await it.locator('.v-diag', { hasText: S.vd_confirmed }).count() >= 1, 'diagnosis');
@@ -365,9 +366,14 @@ try {
   page = await open('toy');
   await check('toy: the top bar says so; nothing is shown as confirmed', async () => {
     assert((await page.locator('.tb-note.tb-toy').innerText()) === S.v_toyRun, 'top bar');
+    // (the key to the markers, in the view menu, draws every shape, solid ones included)
     const solid = await page.evaluate(() => [...document.querySelectorAll('svg.vglyph')]
-      .filter((g) => ['confirmed', 'partly'].includes(g.dataset.state) && !g.hasAttribute('data-toy')).length);
+      .filter((g) => !g.closest('.vm-legend') && ['confirmed', 'partly'].includes(g.dataset.state) && !g.hasAttribute('data-toy')).length);
     assert(solid === 0, solid + ' solid confirmed markers');
+    await page.locator('.tb-note.tb-toy').click();
+    assert(await page.locator('.view-menu:not([hidden]) details.vm-legend[open] .lg-toyrun').count() === 1, 'the notice opens the key, which says what a toy run is');
+    await page.keyboard.press('Escape');
+    await page.mouse.click(5, 500);
     assert(await page.locator('.vmark[data-state="confirmed"][data-toy]').count() >= 1, 'a toy confirmation is drawn in outline');
     await page.screenshot({ path: path.join(shots, 'toy-page.png') });
   });
