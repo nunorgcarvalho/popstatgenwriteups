@@ -20,6 +20,11 @@ The `.tex` is input only. Nothing here edits it; anything found wrong in it is r
 | `Makefile` | the commands below |
 | `report/` | the generated report (`index.html`, `results.json`), committed with its provenance (D-0037) |
 
+Every scenario has a `title:` (a short plain name, such as "Assortative mating from random mating") and
+each `sensitivity` block a `title:` for its sweep (such as "Founder count"). The report, the web reader
+and the dashboard sidecars show them beside the ids, which never change; a title is for reading and
+does not enter the digest of the item it sits in.
+
 Every entry is tied to the `.tex` by an anchor (a box id, a label, or a quoted fragment), never
 by a line number, so the translation survives edits that do not change what it quotes.
 
