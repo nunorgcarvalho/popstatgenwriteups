@@ -1,0 +1,314 @@
+<!doctype html>
+<!--
+  Hand-made fixture page for the reader interface (design section 5.6, the page contract).
+
+  Synthetic: textbook material written for this fixture. No text here is taken from any writeup.
+
+  This file is the page as the converter would emit it, except for the math: every formula is
+  written as `data-fixture-tex` and typeset by `build.mjs` with KaTeX, which also sets
+  `data-tex` on inline math (the TeX without the reader's wrappers). Shorthands used only here:
+  \gl{<entry id>}{<tex>} is the converter's symbol wrapper, \htmlData{gloss=<id>}{<tex>}.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Covariance of Additive Values in a Toy Pedigree</title>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/reader.css">
+<script src="assets/strings.js"></script>
+<script src="assets/state.js"></script>
+</head>
+<body>
+<article id="doc" class="doc">
+
+<header class="doc-head">
+  <h1 class="doc-title">Covariance of Additive Values in a Toy Pedigree</h1>
+  <p class="doc-date">A synthetic fixture for the reader</p>
+</header>
+
+<section id="sec:about" data-type="section" data-number="0">
+<h2><span class="secnum">0</span> About this fixture</h2>
+<p>This page is written by hand to exercise every object of the page contract once. Its
+mathematics is standard material on the additive model and on the resemblance between relatives
+<a class="ref" href="#cite:fisher1918" data-ref="cite:fisher1918" data-ref-type="cite">[1]</a>,
+and its prose is deliberately plain. <span class="note todo">Check that every object of the
+contract appears at least once.</span> <span class="note question">Should the fixture also hold a
+table with a long caption?</span> <span class="note toself">The derivations below are kept
+short on purpose.</span></p>
+<p>The fixture has three kinds of content that the interface must treat differently:</p>
+<ul>
+  <li>objects that can be pointed at and pinned: equations, boxes, figures, tables and entries
+  of the reference list;</li>
+  <li>symbols inside formulas and terms in prose, which open glossary cards;</li>
+  <li>references to sections, which navigate.</li>
+</ul>
+</section>
+
+<section id="sec:model" data-type="section" data-number="1">
+<h2><span class="secnum">1</span> The additive model</h2>
+<p>We write the model in three steps: genotypes, standardized genotypes, and the additive
+genetic value that sums over variants. Section
+<a class="ref" href="#sec:relatives" data-ref="sec:relatives" data-ref-type="section">2</a>
+then compares the genetic values of relatives.</p>
+
+<section id="sec:variants" data-type="section" data-number="1.1">
+<h3><span class="secnum">1.1</span> Variants and genotypes</h3>
+<p>Consider <span class="math" data-fixture-tex="\gl{n-variants}{M}"></span>
+<strong><span class="term home" data-gloss="biallelic">biallelic variants</span></strong>, indexed
+by <span class="math" data-fixture-tex="k = 1, \dots, \gl{n-variants}{M}"></span>, and
+individuals indexed by <span class="math" data-fixture-tex="i"></span>. The genotype
+<span class="math" data-fixture-tex="\gl{genotype}{G_{ik}} \in \{0, 1, 2\}"></span> counts the
+copies of the reference allele that individual <span class="math" data-fixture-tex="i"></span>
+carries at variant <span class="math" data-fixture-tex="k"></span>. The
+<strong><span class="term home" data-gloss="allele-frequency">allele frequency</span></strong> of
+variant <span class="math" data-fixture-tex="k"></span> is half the expected genotype,</p>
+<div class="display" id="eq:allele-freq" data-type="equation" data-number="1.1"
+  data-fixture-tex="\gl{allele-frequency}{p_k} := \tfrac{1}{2}\, \E\big[\gl{genotype}{G_{ik}}\big], \tag{1.1}"></div>
+<p class="cont">where the expectation is over individuals drawn at random from the population.
+<span class="vq" data-item="claim:fixture-q1" data-edge="start"></span>Under random union of
+gametes, the two alleles an individual carries are independent draws with the
+<span class="term" data-gloss="allele-frequency">allele frequency</span> as the probability of
+the reference allele.<span class="vq" data-item="claim:fixture-q1" data-edge="end"></span></p>
+
+<aside class="box assumption" id="assumption.HWE" data-type="box" data-box="HWE">
+  <div class="box-head"><span class="box-id">[HWE]</span> <span class="box-name">Hardy&ndash;Weinberg proportions</span></div>
+  <div class="box-body">
+    <p>At every variant, genotypes occur in Hardy&ndash;Weinberg proportions, so that</p>
+    <div class="display" id="eq:hwe" data-type="equation" data-number="1.2"
+      data-fixture-tex="\Var\big(\gl{genotype}{G_{ik}}\big) = 2\, \gl{allele-frequency}{p_k} \big(1 - \gl{allele-frequency}{p_k}\big). \tag{1.2}"></div>
+  </div>
+  <div class="box-related"><em>Related:</em> follows from random union of gametes; used
+  together with <a class="ref" href="#assumption.Unlinked" data-ref="assumption.Unlinked" data-ref-type="box">[Unlinked]</a>
+  in Section <a class="ref" href="#sec:variance" data-ref="sec:variance" data-ref-type="section">1.2.1</a>.</div>
+</aside>
+</section>
+
+<section id="sec:values" data-type="section" data-number="1.2">
+<h3><span class="secnum">1.2</span> Standardized genotypes and genetic values</h3>
+<p>The <strong><span class="term home" data-gloss="std-genotype">standardized genotype</span></strong>
+centers each genotype on its mean and scales it by its standard deviation,</p>
+<div class="display" id="eq:std" data-type="equation" data-number="1.3"
+  data-fixture-tex="\gl{std-genotype}{X_{ik}} := \frac{\gl{genotype}{G_{ik}} - 2\gl{allele-frequency}{p_k}}{\sqrt{2\gl{allele-frequency}{p_k}\big(1 - \gl{allele-frequency}{p_k}\big)}}, \tag{1.3}"></div>
+<p class="cont">which has mean zero by <a class="ref" href="#eq:allele-freq" data-ref="eq:allele-freq" data-ref-type="equation">(1.1)</a>
+and unit variance under <a class="ref" href="#assumption.HWE" data-ref="assumption.HWE" data-ref-type="box">[HWE]</a>.
+The <strong><span class="term home" data-gloss="genetic-value">additive genetic value</span></strong>
+of individual <span class="math" data-fixture-tex="i"></span> is
+<span class="math" data-fixture-tex="\gl{genetic-value}{g_i} = \sum_k \gl{effect}{\beta_k} \gl{std-genotype}{X_{ik}}"></span>,
+where <span class="math" data-fixture-tex="\gl{effect}{\beta_k}"></span> is the
+<em><span class="term home" data-gloss="effect">additive effect</span></em> of variant
+<span class="math" data-fixture-tex="k"></span>. Because every
+<span class="term" data-gloss="std-genotype">standardized genotype</span> has mean zero, so does
+the genetic value, and the <span class="term" data-gloss="allele-frequency">allele frequencies</span>
+enter only through the scaling.</p>
+
+<section id="sec:variance" data-type="section" data-number="1.2.1">
+<h4><span class="secnum">1.2.1</span> Variance of the genetic value</h4>
+<p>To compute the variance of the genetic value we need one more assumption.</p>
+
+<aside class="box assumption" id="assumption.Unlinked" data-type="box" data-box="Unlinked">
+  <div class="box-head"><span class="box-id">[Unlinked]</span> <span class="box-name">Unlinked variants</span></div>
+  <div class="box-body">
+    <p>Standardized genotypes at different variants are uncorrelated:
+    <span class="math" data-fixture-tex="\Cov(\gl{std-genotype}{X_{ik}}, \gl{std-genotype}{X_{il}}) = 0"></span>
+    for <span class="math" data-fixture-tex="k \neq l"></span>.</p>
+  </div>
+  <div class="box-related"><em>Related:</em> stronger than needed; linkage equilibrium among
+  the causal variants suffices.</div>
+</aside>
+
+<p>Expanding the variance of a sum, and then applying
+<a class="ref" href="#assumption.Unlinked" data-ref="assumption.Unlinked" data-ref-type="box">[Unlinked]</a>,</p>
+<div class="display" data-type="equation"
+  data-fixture-tex="\begin{align} \Var(\gl{genetic-value}{g_i}) &amp;= \sum_k \sum_l \gl{effect}{\beta_k} \gl{effect}{\beta_l} \Cov(\gl{std-genotype}{X_{ik}}, \gl{std-genotype}{X_{il}}) \tag{\htmlId{eq:var-sum}{1.4}} \\ &amp;= \sum_k \gl{effect}{\beta_k}^2 . \tag{\htmlId{eq:var-g}{1.5}} \end{align}"></div>
+<p class="cont">The second line also uses the unit variance that follows from
+<a class="ref" href="#eq:std" data-ref="eq:std" data-ref-type="equation">(1.3)</a>. We give the
+result its own name,</p>
+<div class="display" id="eq:sigma-g" data-type="equation" data-number="1.6"
+  data-fixture-tex="\gl{genetic-variance}{\sigma^2_g} := \Var(\gl{genetic-value}{g_i}) = \underbrace{\textstyle\sum_k \gl{effect}{\beta_k}^2}_{\text{by } \htmlData{ref=eq:var-g, ref-type=equation}{\text{(1.5)}}}, \tag{1.6}"></div>
+<p class="cont">the <strong><span class="term home" data-gloss="genetic-variance">additive genetic variance</span></strong>.
+The mean of the genetic value follows the same steps, set out in one block:</p>
+<div class="display" id="eq:mean-g" data-type="equation" data-number="1.7"
+  data-fixture-tex="\begin{aligned} \E[\gl{genetic-value}{g_i}] &amp;= \sum_k \gl{effect}{\beta_k}\, \E[\gl{std-genotype}{X_{ik}}] \\ &amp;= 0. \end{aligned} \tag{1.7}"></div>
+
+<aside class="box approximation" id="approximation.Many-variants" data-type="box" data-box="Many-variants">
+  <div class="box-head"><span class="box-id">[Many-variants]</span> <span class="box-name">Infinitesimal limit</span></div>
+  <div class="box-body">
+    <p>Each variant explains a vanishing share of the variance:
+    <span class="math" data-fixture-tex="\gl{effect}{\beta_k}^2 / \gl{genetic-variance}{\sigma^2_g} \to 0"></span>
+    as <span class="math" data-fixture-tex="\gl{n-variants}{M} \to \infty"></span>, so that the genetic value is
+    approximately normal by <a class="ref" href="#eq:var-g" data-ref="eq:var-g" data-ref-type="equation">(1.5)</a>
+    and a central limit theorem.</p>
+  </div>
+  <div class="box-justification"><em>Justification:</em> polygenic traits are influenced by
+  thousands of variants of small effect, so no single term dominates the sum.</div>
+</aside>
+</section>
+</section>
+
+<section id="sec:relatives" data-type="section" data-number="2">
+<h2><span class="secnum">2</span> Pairs of relatives</h2>
+<p>Relatives share alleles that descend from common ancestors. The
+<strong><span class="term home" data-gloss="kinship">kinship coefficient</span></strong>
+<span class="math" data-fixture-tex="\gl{kinship}{\phi_{ij}}"></span> of individuals
+<span class="math" data-fixture-tex="i"></span> and <span class="math" data-fixture-tex="j"></span>
+is the probability that two alleles at the same variant, one drawn at random from each, are
+identical by descent <a class="ref" href="#cite:wright1922" data-ref="cite:wright1922" data-ref-type="cite">[2]</a>.
+Figure <a class="ref" href="#fig:pedigree" data-ref="fig:pedigree" data-ref-type="figure">1</a>
+shows the smallest pedigree in which it is positive, and
+Table <a class="ref" href="#tab:kinship" data-ref="tab:kinship" data-ref-type="table">1</a>
+lists the <span class="term" data-gloss="kinship">kinship coefficient</span> of common pairs.
+Repeated mentions of the <span class="term" data-gloss="kinship">kinship coefficient</span>
+within one section are marked once.</p>
+
+<figure id="fig:pedigree" data-type="figure" data-number="1">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 150" width="320" height="150" role="img" aria-label="pedigree">
+    <g fill="none" stroke="#222" stroke-width="1.4">
+      <rect x="70" y="20" width="34" height="34"/>
+      <circle cx="233" cy="37" r="17"/>
+      <line x1="104" y1="37" x2="216" y2="37"/>
+      <line x1="160" y1="37" x2="160" y2="80"/>
+      <line x1="110" y1="80" x2="210" y2="80"/>
+      <line x1="110" y1="80" x2="110" y2="98"/>
+      <line x1="210" y1="80" x2="210" y2="98"/>
+      <rect x="93" y="98" width="34" height="34"/>
+      <circle cx="210" cy="115" r="17"/>
+    </g>
+    <g font-family="KaTeX_Math, serif" font-style="italic" font-size="16" fill="#222">
+      <text x="110" y="146" text-anchor="middle">i</text>
+      <text x="210" y="148" text-anchor="middle">j</text>
+    </g>
+  </svg>
+  <figcaption><strong>Figure 1:</strong> Two full siblings, <span class="math" data-fixture-tex="i"></span>
+  and <span class="math" data-fixture-tex="j"></span>, and their parents. Squares are males and
+  circles females; the horizontal line joins mates.</figcaption>
+</figure>
+
+<p><span class="vq" data-item="claim:eq:cov-rel" data-edge="start"></span>The covariance of the
+genetic values of two relatives is twice their kinship times the genetic variance,<span class="vq" data-item="claim:eq:cov-rel" data-edge="end"></span></p>
+<div class="display" id="eq:cov-rel" data-type="equation" data-number="2.1"
+  data-fixture-tex="\Cov(\gl{genetic-value}{g_i}, \gl{genetic-value}{g_j}) = 2\, \gl{kinship}{\phi_{ij}}\, \gl{genetic-variance}{\sigma^2_g}, \tag{2.1}"></div>
+<p class="cont">a result that goes back to <a class="ref" href="#cite:fisher1918" data-ref="cite:fisher1918" data-ref-type="cite">[1]</a>
+and is derived in Appendix <a class="ref" href="#sec:derivation" data-ref="sec:derivation" data-ref-type="section">A</a>.
+It needs <a class="ref" href="#assumption.HWE" data-ref="assumption.HWE" data-ref-type="box">[HWE]</a>
+and <a class="ref" href="#assumption.Unlinked" data-ref="assumption.Unlinked" data-ref-type="box">[Unlinked]</a>,
+and with <a class="ref" href="#approximation.Many-variants" data-ref="approximation.Many-variants" data-ref-type="box">[Many-variants]</a>
+the pair of genetic values is approximately bivariate normal.</p>
+
+<figure id="tab:kinship" data-type="table" data-number="1">
+  <figcaption><strong>Table 1:</strong> Kinship coefficients and genetic correlations of common
+  pairs of relatives in an outbred population.</figcaption>
+  <table>
+    <thead><tr><th class="l">relationship</th><th class="c"><span class="math" data-fixture-tex="\gl{kinship}{\phi_{ij}}"></span></th><th class="c">correlation <span class="math" data-fixture-tex="2\gl{kinship}{\phi_{ij}}"></span></th></tr></thead>
+    <tbody>
+      <tr><td class="l">parent and offspring</td><td class="c"><span class="math" data-fixture-tex="1/4"></span></td><td class="c"><span class="math" data-fixture-tex="1/2"></span></td></tr>
+      <tr><td class="l">full siblings</td><td class="c"><span class="math" data-fixture-tex="1/4"></span></td><td class="c"><span class="math" data-fixture-tex="1/2"></span></td></tr>
+      <tr><td class="l">half siblings</td><td class="c"><span class="math" data-fixture-tex="1/8"></span></td><td class="c"><span class="math" data-fixture-tex="1/4"></span></td></tr>
+      <tr><td class="l">first cousins</td><td class="c"><span class="math" data-fixture-tex="1/16"></span></td><td class="c"><span class="math" data-fixture-tex="1/8"></span></td></tr>
+    </tbody>
+  </table>
+</figure>
+
+<section id="sec:wide" data-type="section" data-number="2.1">
+<h3><span class="secnum">2.1</span> Long expressions</h3>
+<p>Wide displays exercise the fitting rules: the first extends into the gutter, the second is
+scaled down, and the third is wide enough to scroll inside its own block.</p>
+<div class="display" id="eq:wide-gutter" data-type="equation" data-number="2.2"
+  data-fixture-tex="\Cov(\gl{genetic-value}{g_i}, \gl{genetic-value}{g_j}) = \sum_k \sum_l \gl{effect}{\beta_k} \gl{effect}{\beta_l} \Cov(\gl{std-genotype}{X_{ik}}, \gl{std-genotype}{X_{jl}}) = \sum_k \gl{effect}{\beta_k}^2\, \Cov(\gl{std-genotype}{X_{ik}}, \gl{std-genotype}{X_{jk}}) \tag{2.2}"></div>
+<div class="display" id="eq:wide-scale" data-type="equation" data-number="2.3"
+  data-fixture-tex="\Cov(\gl{std-genotype}{X_{ik}}, \gl{std-genotype}{X_{jk}}) = \frac{\Cov(\gl{genotype}{G_{ik}}, \gl{genotype}{G_{jk}})}{2\gl{allele-frequency}{p_k}(1-\gl{allele-frequency}{p_k})} = \frac{4\gl{kinship}{\phi_{ij}}\, \gl{allele-frequency}{p_k}(1-\gl{allele-frequency}{p_k})}{2\gl{allele-frequency}{p_k}(1-\gl{allele-frequency}{p_k})} = 2\gl{kinship}{\phi_{ij}} \quad\text{for every variant } k \tag{2.3}"></div>
+<div class="display" id="eq:wide-scroll" data-type="equation" data-number="2.4"
+  data-fixture-tex="\Var(\gl{genetic-value}{g_i} + \gl{genetic-value}{g_j}) = \Var(\gl{genetic-value}{g_i}) + \Var(\gl{genetic-value}{g_j}) + 2\Cov(\gl{genetic-value}{g_i}, \gl{genetic-value}{g_j}) = \sum_k \gl{effect}{\beta_k}^2 + \sum_k \gl{effect}{\beta_k}^2 + 2 \sum_k \sum_l \gl{effect}{\beta_k} \gl{effect}{\beta_l} \Cov(\gl{std-genotype}{X_{ik}}, \gl{std-genotype}{X_{jl}}) = 2\gl{genetic-variance}{\sigma^2_g} + 4 \gl{kinship}{\phi_{ij}} \gl{genetic-variance}{\sigma^2_g} = 2\big(1 + 2\gl{kinship}{\phi_{ij}}\big)\gl{genetic-variance}{\sigma^2_g} \tag{2.4}"></div>
+<p>The last line of <a class="ref" href="#eq:wide-scroll" data-ref="eq:wide-scroll" data-ref-type="equation">(2.4)</a>
+reduces to <span class="math" data-fixture-tex="2\gl{genetic-variance}{\sigma^2_g}"></span> for
+unrelated individuals, as it should.</p>
+</section>
+
+<section id="sec:revisions" data-type="section" data-number="2.2">
+<h3><span class="secnum">2.2</span> Notes and revisions</h3>
+<p>A revision in progress shows what it adds and what it removes. The covariance of relatives
+is <ins class="rev">proportional to their kinship</ins> <del class="rev">equal to their
+relatedness</del>, and the constant of proportionality is
+<span class="math" data-fixture-tex="2\gl{genetic-variance}{\sigma^2_g}"></span>.</p>
+<div class="rev added">
+<p>An added paragraph is marked by a rule in the margin. It may hold a display:</p>
+<div class="display" id="eq:added" data-type="equation" data-number="2.5"
+  data-fixture-tex="\operatorname{Corr}(\gl{genetic-value}{g_i}, \gl{genetic-value}{g_j}) = 2\gl{kinship}{\phi_{ij}}. \tag{2.5}"></div>
+</div>
+<div class="rev removed">
+<p>A removed paragraph is marked the same way in another color.</p>
+</div>
+<ol>
+  <li>A first numbered item, with a reference to <a class="ref" href="#eq:var-sum" data-ref="eq:var-sum" data-ref-type="equation">(1.4)</a>.</li>
+  <li>A second numbered item, with a reference to <a class="ref" href="#tab:kinship" data-ref="tab:kinship" data-ref-type="table">Table 1</a>.</li>
+</ol>
+</section>
+</section>
+
+<section id="sec:remarks" data-type="section" data-number="3">
+<h2><span class="secnum">3</span> Remarks</h2>
+<p>The additive model ignores dominance and epistasis, so the covariance in
+<a class="ref" href="#eq:cov-rel" data-ref="eq:cov-rel" data-ref-type="equation">(2.1)</a> is only
+the first of several terms in the full decomposition
+<a class="ref" href="#cite:falconer1996" data-ref="cite:falconer1996" data-ref-type="cite">[3]</a>.
+For full siblings a dominance term adds a quarter of the dominance variance; for parent and
+offspring it adds nothing.</p>
+<p>Inbreeding changes the picture in two ways. It raises the kinship of an individual with
+itself above one half, and it breaks the Hardy&ndash;Weinberg proportions on which
+<a class="ref" href="#eq:hwe" data-ref="eq:hwe" data-ref-type="equation">(1.2)</a> relies, so that
+the <span class="term" data-gloss="std-genotype">standardized genotype</span> no longer has unit
+variance.</p>
+<p>Assortative mating induces correlations between variants and between the genetic values
+of mates, against <a class="ref" href="#assumption.Unlinked" data-ref="assumption.Unlinked" data-ref-type="box">[Unlinked]</a>.
+The variance in <a class="ref" href="#eq:var-g" data-ref="eq:var-g" data-ref-type="equation">(1.5)</a>
+then gains a term from the covariances between variants, and the
+<span class="term" data-gloss="kinship">kinship coefficient</span> alone no longer determines the
+covariance of relatives.</p>
+<p>Finally, the <span class="term" data-gloss="allele-frequency">allele frequency</span> was
+treated as fixed. In a finite population it drifts from one generation to the next, and the
+standardization in <a class="ref" href="#eq:std" data-ref="eq:std" data-ref-type="equation">(1.3)</a>
+then depends on the generation at which it is taken.</p>
+</section>
+
+<section id="sec:derivation" data-type="section" data-number="A">
+<h2><span class="secnum">Appendix A:</span> A short derivation</h2>
+<p>We derive <a class="ref" href="#eq:cov-rel" data-ref="eq:cov-rel" data-ref-type="equation">(2.1)</a>.
+By bilinearity of the covariance and
+<a class="ref" href="#assumption.Unlinked" data-ref="assumption.Unlinked" data-ref-type="box">[Unlinked]</a>,
+only the terms with <span class="math" data-fixture-tex="k = l"></span> remain:</p>
+<div class="display" id="eq:app-cov" data-type="equation" data-number="A1"
+  data-fixture-tex="\begin{aligned} \Cov(\gl{genetic-value}{g_i}, \gl{genetic-value}{g_j}) &amp;= \sum_k \gl{effect}{\beta_k}^2 \Cov(\gl{std-genotype}{X_{ik}}, \gl{std-genotype}{X_{jk}}) \\ &amp;= \sum_k \gl{effect}{\beta_k}^2 \cdot 2\gl{kinship}{\phi_{ij}} \\ &amp;= 2\gl{kinship}{\phi_{ij}}\, \gl{genetic-variance}{\sigma^2_g}. \end{aligned} \tag{A1}"></div>
+<p class="cont">The second line uses <a class="ref" href="#eq:wide-scale" data-ref="eq:wide-scale" data-ref-type="equation">(2.3)</a>
+and the third <a class="ref" href="#eq:sigma-g" data-ref="eq:sigma-g" data-ref-type="equation">(1.6)</a>.</p>
+
+<section id="sec:derivation-check" data-type="section" data-number="A.1">
+<h3><span class="secnum">A.1</span> A check on full siblings</h3>
+<p>For full siblings <span class="math" data-fixture-tex="\gl{kinship}{\phi_{ij}} = 1/4"></span>
+by Table <a class="ref" href="#tab:kinship" data-ref="tab:kinship" data-ref-type="table">1</a>,
+and <a class="ref" href="#eq:app-cov" data-ref="eq:app-cov" data-ref-type="equation">(A1)</a>
+gives half the additive genetic variance, the textbook value.</p>
+</section>
+</section>
+
+<section id="sec:references" data-type="section" class="references">
+<h2>References</h2>
+<ol class="bibliography">
+  <li id="cite:fisher1918" data-number="1">R. A. Fisher. The correlation between relatives on the
+  supposition of Mendelian inheritance. <em>Transactions of the Royal Society of Edinburgh</em>,
+  52:399&ndash;433, 1918.</li>
+  <li id="cite:wright1922" data-number="2">S. Wright. Coefficients of inbreeding and
+  relationship. <em>The American Naturalist</em>, 56:330&ndash;338, 1922.</li>
+  <li id="cite:falconer1996" data-number="3">D. S. Falconer and T. F. C. Mackay.
+  <em>Introduction to Quantitative Genetics</em>. Longman, fourth edition, 1996.</li>
+</ol>
+</section>
+
+</article>
+<script src="data/glossary.js"></script>
+<script src="assets/popover.js"></script>
+<script src="assets/cards.js"></script>
+<script src="assets/outline.js"></script>
+<script src="assets/glossary.js"></script>
+<script src="assets/reader.js"></script>
+</body>
+</html>

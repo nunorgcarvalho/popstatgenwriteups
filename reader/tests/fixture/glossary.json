@@ -1,0 +1,33 @@
+{
+  "_comment": "Synthetic glossary for the interface fixture. TeX in symbol, forms and domain is math; in definition, $...$ marks math. build.mjs typesets it into data/glossary.js.",
+  "entries": [
+    {"id": "n-variants", "term": "number of variants", "symbol": "M", "kind": "variable",
+     "definition": "The number of biallelic variants that contribute to the trait.",
+     "home": "sec:variants"},
+    {"id": "biallelic", "term": "biallelic variant", "symbol": null, "kind": "vocabulary",
+     "definition": "A position in the genome at which exactly two alleles occur in the population, one of them called the reference allele.",
+     "related": ["genotype"]},
+    {"id": "genotype", "term": "genotype", "symbol": "G_{ik}", "kind": "variable",
+     "definition": "The number of copies of the reference allele that individual $i$ carries at variant $k$.",
+     "domain": "\\{0, 1, 2\\}", "forms": ["G_{jk}", "G_{il}"],
+     "related": ["allele-frequency", "std-genotype"], "home": "sec:variants"},
+    {"id": "allele-frequency", "term": "allele frequency", "symbol": "p_k", "kind": "variable",
+     "definition": "The probability that an allele drawn at random from the population at variant $k$ is the reference allele; half the expected genotype.",
+     "domain": "(0, 1)", "related": ["genotype"]},
+    {"id": "std-genotype", "term": "standardized genotype", "symbol": "X_{ik}", "kind": "variable",
+     "definition": "The genotype centered on its mean $2p_k$ and divided by its standard deviation, so that it has mean zero and, under Hardy–Weinberg proportions, unit variance.",
+     "forms": ["X_{jk}", "X_{il}", "X_{jl}"], "related": ["genotype", "allele-frequency"]},
+    {"id": "effect", "term": "additive effect", "symbol": "\\beta_k", "kind": "variable", "draft": true,
+     "definition": "The change in the genetic value per unit of standardized genotype at variant $k$.",
+     "forms": ["\\beta_l"], "related": ["genetic-value"]},
+    {"id": "genetic-value", "term": "additive genetic value", "symbol": "g_i", "kind": "variable",
+     "definition": "The sum over variants of each additive effect times the standardized genotype of individual $i$.",
+     "forms": ["g_j"], "related": ["effect", "genetic-variance"]},
+    {"id": "genetic-variance", "term": "additive genetic variance", "symbol": "\\sigma^2_g", "kind": "variable",
+     "definition": "The variance of the additive genetic value in the population; the sum of the squared additive effects under the assumptions of Section 1.",
+     "related": ["genetic-value"], "home": "eq:sigma-g"},
+    {"id": "kinship", "term": "kinship coefficient", "symbol": "\\phi_{ij}", "kind": "variable",
+     "definition": "The probability that two alleles at the same variant, one drawn at random from individual $i$ and one from individual $j$, are identical by descent.",
+     "domain": "[0, 1]", "related": ["genetic-value"]}
+  ]
+}
