@@ -1,0 +1,168 @@
+\documentclass[12pt]{article}
+% A synthetic document with one or more of every construct in reader_design.md 4.2.
+\makeatletter
+\def\input@path{{../../../tex/}}
+\makeatother
+\usepackage{config}
+\usepackage{macros}
+\usepackage{array}
+\usepackage{longtable}
+\numberwithin{equation}{section}
+
+\title{Synthetic Fixture}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\setcounter{section}{-1}
+\section{Opening}\label{sec:opening}
+Plain text with \textbf{bold}, \emph{emphasis}, \texttt{code}, a~tie, an en dash 1--2, ``double'' and `single' quotes, 50\% and a control\ space.
+A second line of the same paragraph. % a comment that is not rendered
+\toagent{An instruction for agents, not rendered.}
+
+\subsection{Lists}\label{sec:lists}
+\begin{itemize}[nosep]
+\item first item with $x_i$
+\item second item
+\end{itemize}
+\begin{enumerate}
+    \item one
+    \item two
+\end{enumerate}
+
+\subsubsection{Deep}
+\paragraph{Run-in} Text after a run-in heading.
+
+\section{Math}\label{sec:math}
+Inline $\E[x] = 0$ and a display that is unnumbered:
+$$ \Var[y] \;=\; \VAo + V_E $$
+then a numbered one
+\begin{equation}\label{eq:one}
+    y_i \;:=\; g_i + e_i
+\end{equation}
+continued text after the display.
+
+\begin{equation}\label{eq:aligned}
+\begin{aligned}
+    a \;&=\; b \\[4pt]
+    \;&=\; \begin{cases} 1 & \text{if } i = j \\ 0 & \text{otherwise} \end{cases}
+\end{aligned}
+\end{equation}
+
+\begin{subequations}\label{eq:group}
+\begin{align}
+    x \;&:=\; 1 \label{eq:group-x} \\
+    z \;&:=\; 2 \notag \\
+    w \;&:=\; 3 \label{eq:group-w}
+\end{align}
+\end{subequations}
+
+\begin{subequations}\label{eq:pair}
+\begin{equation}\label{eq:pair-a}
+    m \;=\; n
+\end{equation}
+where text sits between the two equations,
+\begin{equation}\label{eq:pair-b}
+    \underbrace{m}_{\text{from Equation~\eqref{eq:one}}} \;=\; \adds{n} + \add{k} - \remove{j}
+\end{equation}
+\end{subequations}
+
+\section{Boxes and references}\label{sec:boxes}
+\begin{assumption}{Synth-A}{A synthetic assumption}
+The statement, with a display:
+$$ g_i \perp e_j $$
+\related{see \approximationid{Synth-B} and Section~\ref{sec:math}.}
+\end{assumption}
+
+\begin{approximation}{Synth-B}{A synthetic approximation}
+An approximate statement $a \approx b$.
+\justification{Because of Equation~\eqref{eq:one} and \assumptionid{Synth-A}.}
+\bundles{a bundle.}
+\end{approximation}
+
+See Equations~\eqref{eq:group-x} and~\eqref{eq:pair}, Section~\ref{sec:opening}, Figure~\ref{fig:square}, Table~\ref{tab:demo}, \citep{Alpha2001, Gamma1999, Delta2010} and \citet{Gamma1999}.
+\todo{A todo note.} \question{A question?} \toself{A note to self.} \unsure{An older question.} \comment{An older comment.}
+\add{Added words} and \remove{removed words} in prose.
+
+\begin{added}
+An added paragraph.
+\end{added}
+\begin{removed}
+A removed paragraph.
+\end{removed}
+
+\clearpage
+\section{Floats}\label{sec:floats}
+\begin{figure}[H]
+    \begin{floatcard}
+        \makebox[\linewidth][l]{\textbf{(A)}}
+        \input{figures/square.tikz}
+        \vspace{1.0em}
+        \caption{%
+            A square with $a$ inside.
+        }\label{fig:square}
+    \end{floatcard}
+\end{figure}
+
+\begin{sidewaysfigure}
+    \begin{floatcard}
+        \resizebox{\linewidth}{!}{\begin{tikzpicture}
+            \draw (0,0) -- (2,0);
+        \end{tikzpicture}}
+        \caption{A line.}\label{fig:line}
+    \end{floatcard}
+\end{sidewaysfigure}
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.8}
+    \setlength{\tabcolsep}{4pt}
+    \footnotesize
+    \newcommand{\twoline}[3]{{\renewcommand{\arraystretch}{1.2}\begin{tabular}[#1]{@{}c@{}}#2\\ #3\end{tabular}}}
+    \begin{floatcard}
+    \begin{tabular}{>{\raggedright\arraybackslash}p{3cm} c|r l}
+        \textbf{Name} & \twoline{b}{\textbf{Two}}{\textbf{lines}} & $n$ & text \\
+        \hline
+        first & $\tfrac12$ & 1 & a \ \footnotesize small \\
+        second & $1$ & 2 & b \\
+    \end{tabular}
+    \caption{A demonstration table.}\label{tab:demo}
+    \end{floatcard}
+\end{table}
+
+\appendixsections
+\section{Appendix one}\label{app:one}
+\begin{equation}\label{eq:app}
+    q \;=\; r
+\end{equation}
+\paragraph{Long table}
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.0cm} l}
+    \textbf{Term} & \textbf{Symbol} \\
+    \hline
+    \endhead
+    alpha & $\alpha$ \\
+    beta & $\beta$ \\
+\end{longtable}
+\endgroup
+
+\section{Appendix two}\label{app:two}
+\begin{figure}[H]
+    \begin{floatcard}
+        \input{figures/square.tikz}
+        \caption{An appendix figure.}\label{fig:app}
+    \end{floatcard}
+\end{figure}
+\begin{equation}\label{eq:app-two}
+    s \;=\; t
+\end{equation}
+
+\bibliographystyle{unsrtnat}
+\bibliography{synthetic}
+
+\end{document}

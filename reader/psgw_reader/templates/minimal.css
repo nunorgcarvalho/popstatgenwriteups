@@ -29,7 +29,7 @@ a.ref { color: var(--link); text-decoration: none; }
 .doc-title { font-weight: normal; font-size: 1.8em; margin: 0; }
 section h2, section h3, section h4 { font-weight: bold; margin: 1.6em 0 0.4em; }
 section h2 { font-size: 1.35em; } section h3 { font-size: 1.15em; } section h4 { font-size: 1em; }
-section h5 { display: inline; font-size: 1em; margin: 0; }
+section h5 { display: inline; font-size: 1em; margin: 0 0.6em 0 0; }
 section h5 + p { display: inline; }
 .secnum { margin-right: 0.6em; }
 .secnum[data-prefix]::before { content: attr(data-prefix) " "; }
