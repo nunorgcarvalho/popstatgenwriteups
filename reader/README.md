@@ -307,7 +307,11 @@ A card's verification section has one row per item, made of these parts:
 - details, with a link to the item in the full report;
 - the translation's notes, closed and labeled as written by an agent.
 
-An assumption card has its scope instead, with live links to where it is revoked, and its
+The view menu holds a key to the markers (added through `reader.menuExtras`), which the top
+bar's toy-run notice opens. Text from records and from the translation is set in the interface's
+sans-serif face, and only copies of the document keep its serif (design 1.2). What a record
+compared is said from its own fields: the item's `measured_as` first, then a regression row's
+coefficient against its target, or the two values, with the tolerance. An assumption card has its scope instead, with live links to where it is revoked, and its
 status by scenario: the design's verdict, its reasons, and the measured checks. The
 verification layer computes no state. Every phrase it shows is in `strings.js` under the `v`
 keys.

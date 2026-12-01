@@ -1,5 +1,10 @@
 # The reader: what to look at in the critique build
 
+**This build uses toy data.** The verification results come from small toy simulations that test
+the machinery; they say nothing about the document. That is why red discrepancy triangles appear.
+For example, the one on V_A ≈ E[V_A] in Section 2.3.2 is expected at toy size: the coefficient of
+variation is 0.11 on 200 variants.
+
 This is the first web view of `relative_covariance.tex` (design: popstatgensim
 `docs/architecture/reader_design.md`; task T7). It is meant to show the document exactly as you
 wrote it, and to add things only beside the text, when you ask for them. Every point you make
@@ -49,6 +54,19 @@ is the whole document on one page.
   method (each row opens to the scenario, the numbers compared and psgs's plot), what has not run
   yet, the assumptions the statement rests on, a diagnosis, and details with a link into the full
   report (copied into the site as `report/index.html`).
+  - What was measured is stated first when the plan records it ("Measured: V_A against
+    mean(V_A)"), followed by the numbers. For a regression row this reads, for example, "slope
+    1.001 against 1 across 200 variants", with the tolerance after it.
+  - Everything in a verification section that comes from the records or from the translation is
+    set in the interface's sans-serif face, never the document's. That includes scenario
+    descriptions, notes and reasons, and it is so that agent-written text is never mistaken for
+    yours.
+  - A scenario's description sits behind a closed "About this scenario (from the translation)".
+  - On assumption cards, the simulations come first. Path models and pedigrees where the
+    assumption is simply taken as given fold into one line ("assumed in 8 path models and
+    pedigrees").
+- **Key to the markers.** It is in the view menu, and clicking the "Toy run: not evidence"
+  notice in the top bar opens it.
 - **View menu** (`⋯`, top right). It has switches for underlines (first per section, all,
   none), markers, your notes (`\todo`, `\question`, `\toself`), tracked changes (`\add`,
   `\remove`), and the theme. Keys: `Esc` closes, `[` and `]` go to the previous and next section.
@@ -75,13 +93,16 @@ is why they show dashed outlines.
 ## Known limitations and issues
 
 - **Assumption cards count fewer scenarios than they list.** "Holds in 4 scenarios" appears
-  above a list with 8 "design: holds" rows. The count comes from popstatgensim's bundle, not from
-  the reader, and is being filed with popstatgensim.
-- **Truncated plot labels.** In some cards, the x-axis tick labels of psgs's plots show
-  truncated text such as `['m&#`. psgs's figure cuts its labels after escaping them. This is a
-  popstatgensim issue.
-- **Scenario names are psgs's ids** (`am_from_rm`, `rm_linked`). Hovering shows the
-  description. Long descriptions in records show their first sentence and open on "more".
+  above a list with 8 "design: holds" rows. The headline counts only the scenarios judged in this
+  run; the list adds the design-only ones. popstatgensim's bundle now separates the two
+  (`design_only`), but the reader does not yet use that field.
+- **Gaps on the popstatgensim side** (being handed to a popstatgensim worker):
+  - The record figures have no axis titles and too few tick labels. Some x-axis labels show
+    truncated text such as `['m&#`, because psgs cuts its labels after escaping them.
+  - Scenarios have no short human title, so cards show psgs's ids (`am_from_rm`, `rm_linked`).
+    Hovering shows the description.
+  - 30 items with simulation records have no `measured_as`: 28 assumptions, and claims R47 and
+    R83. Their cards fall back to "left ..., right ...".
 - **Not in version 1, by design:** search, the glossary view, the panel of assumptions in force,
   the verification summary panel, and staleness display (version 2 tasks I1 to I3).
 - **Glossary matching.** 84 symbol forms (293 occurrences) are not linked, for example bare
@@ -89,7 +110,8 @@ is why they show dashed outlines.
   terms have no introducing bold or italic span to mark. `build.json` → `glossary` lists them all.
 - **Equation (3.20).** In the PDF, the display is too wide for its number, so amsmath sets
   (3.20) on the line below. The reader keeps the number beside the display. This is the only
-  numbered display whose layout differs from the PDF (see "Review" below).
+  numbered display whose layout differs from the PDF, and the design's author judged it
+  acceptable.
 - **Wide displays at narrow widths.** These are scaled down to no less than 80 % before they
   would scroll sideways. None scrolls at 800 px or wider.
 
@@ -143,8 +165,8 @@ Section by section:
 
 These go beyond the design, so they are left for your decision:
 
-1. **Scenario names.** Give scenarios short human titles in the bundle, and show those instead of
-   psgs's ids.
+1. **Assumption counts.** Use the bundle's new `design_only` field, so that an assumption's
+   state line can say "Holds in 4 scenarios judged, 4 more by design".
 2. **Statement chips.** Chips for quoted statements still show the translation's ids (R33).
    They could read "Statement in 2.4.1" or quote the sentence's first words.
 3. **Shared marker rows.** Where two items share a row, one combined marker with a count could
