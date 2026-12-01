@@ -552,6 +552,7 @@ symbols:
   - tex: ['\mathring{x}^{(u)}_{ik}', '\mathring{x}']
     id: x_founder
     indices: {u: origin, i: individual, k: site}
+    centered: true
     comment: 'S78; allele value'
     note: >-
       to_do: no psgs variable for the founder allele an allele descends from (centered). psgs has

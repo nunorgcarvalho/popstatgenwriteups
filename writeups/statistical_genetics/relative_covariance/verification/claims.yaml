@@ -448,6 +448,7 @@ claims:
     lhs: '\widehat\Theta_{ij}'
     rhs: '\tfrac14 + \tfrac18(\widehat{f}_m+\widehat{f}_p) + \tfrac12\widehat\Theta_{mp}'
     for: {'(i, j)': full_siblings}
+    individuals: {m: 'm(i)', p: 'p(i)'}
     scenarios: [rm, designed_inbred_sibs, pm_one_gen_alleles]
     methods: [self, pedigree, symbolic]
     rests_on: [Independent-assortment, Outbred-founders]
@@ -462,13 +463,16 @@ claims:
   - id: 'tab:ibd-one-gen/maternal'
     label: 'tab:ibd-one-gen'
     lhs: '\widehat\Theta^{(mm)}_{ij}'
-    rhs: '\tfrac12(1+\widehat{f}_m)'
+    rhs: {expr: '(1 + f_hat[mother]) / 2'}
     for: {'(i, j)': full_siblings}
     scenarios: [rm, designed_inbred_sibs, pm_one_gen_alleles]
     methods: [self, pedigree, symbolic]
     rests_on: [Independent-assortment, Outbred-founders]
     note: >-
-      Row "siblings' maternal alleles"; m is the siblings' mother (see tab:ibd-one-gen). The
+      Row "siblings' maternal alleles". The right side, (1/2)(1 + f_m) with m the siblings'
+      mother, uses the escape hatch (a table cell): declaring m as the relative m(i) through
+      `individuals`, as tab:ibd-one-gen does, clashes with the left side's m, the origin of the
+      alleles, and the compiler refuses one letter in both roles. The
       rows on the mother's own alleles and the child's two alleles restate eq:inbreeding-hat;
       the row on a random maternal allele has no symbol of its own.
 
@@ -985,7 +989,7 @@ claims:
     quote: '\Corr[\,y_m, y_p\,] = \rho_y'
     lhs: '\Corr[\,y_m, y_p\,]'
     rhs: '\rho_y'
-    for: {t: generations}
+    for: {'(m, p)': mates, t: generations}
     scenarios: [am_from_rm]
     methods: [simulation]
     rests_on: [Primary-AM, I7]
@@ -1126,7 +1130,7 @@ claims:
     quote: '$\Cov[\,x_{mk},\, x_{pl}\,] = 4p_k q_k\,p_l q_l\,\beta_k\beta_l\,\rho_y/\VYo \neq 0$'
     latex: '\Cov[\,x_{mk},\, x_{pl}\,] = 4p_k q_k\,p_l q_l\,\beta_k\beta_l\,\rho_y/\VYo \neq 0'
     sides: [0, 1]
-    for: {t: generations, k: sites, l: sites}
+    for: {'(m, p)': mates, t: generations, k: sites, l: sites}
     aggregate: regression
     options: {on: {generation: 0}, generations: [0]}
     scenarios: [am_from_rm, pm_mates_t0_alleles]
@@ -1142,7 +1146,7 @@ claims:
     quote: '$\Cov[\,e_m,\, g_p\,] = \VAo V_E \,\rho_y/\VYo \neq 0$'
     latex: '\Cov[\,e_m,\, g_p\,] = \VAo V_E \,\rho_y/\VYo \neq 0'
     sides: [0, 1]
-    for: {t: generations}
+    for: {'(m, p)': mates, t: generations}
     options: {on: {generation: 0}, generations: [0]}
     scenarios: [am_from_rm, pm_mates_t0]
     methods: [simulation, symbolic]
@@ -1153,7 +1157,7 @@ claims:
     quote: '$\Cov[\,e_m,\, e_p\,] = V_E^2\,\rho_y/\VYo$'
     lhs: '\Cov[\,e_m,\, e_p\,]'
     rhs: 'V_E^2\,\rho_y/\VYo'
-    for: {t: generations}
+    for: {'(m, p)': mates, t: generations}
     options: {on: {generation: 0}, generations: [0]}
     scenarios: [am_from_rm, pm_mates_t0]
     methods: [simulation, symbolic]
@@ -1164,7 +1168,7 @@ claims:
     quote: '$\rhogo \,=\, \Corr[\,g_m,\, g_p\,] \,=\, \frac{(\VAo)^2 \rho_y/\VYo}{\VAo} \,=\, \rho_y\,\frac{\VAo}{\VYo} \,=\, \rho_y\,\hsqo . $'
     latex: '\rhogo \,=\, \Corr[\,g_m,\, g_p\,] \,=\, \frac{(\VAo)^2 \rho_y/\VYo}{\VAo} \,=\, \rho_y\,\frac{\VAo}{\VYo} \,=\, \rho_y\,\hsqo'
     sides: [1, 3]
-    for: {t: generations}
+    for: {'(m, p)': mates, t: generations}
     options: {on: {generation: 0}, generations: [0]}
     scenarios: [am_from_rm, pm_mates_t0]
     methods: [simulation, symbolic]
