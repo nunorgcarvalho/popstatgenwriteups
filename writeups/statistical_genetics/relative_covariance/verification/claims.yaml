@@ -49,6 +49,13 @@ claims:
     scenarios: [rm, am_from_rm]
     methods: [simulation]
     rests_on: [Constant-freq, I1]
+    scope_as_of: {section: 'sec:transmission-alleles'}
+    note: >-
+      Provisional (scope reading, task-20261201-062751 item 3). Constant-freq (L540) and I1 (L372)
+      stand after this statement (L298-307). The text here defines p_k as an expectation with no
+      generation index and later says the generation is omitted unless the process is time-dependent
+      (L538), so the document means the constant-frequency, population-expectation reading here:
+      scope_as_of the start of sec:transmission-alleles (L549), where both are in force.
 
   - id: R1/allele-variance
     quote: 'so that we can write $\Var[G_{ik}^{(u)}] = p_k q_k$'
@@ -59,6 +66,13 @@ claims:
     scenarios: [rm, am_from_rm]
     methods: [simulation]
     rests_on: [Constant-freq, I1]
+    scope_as_of: {section: 'sec:transmission-alleles'}
+    note: >-
+      Provisional (scope reading, task-20261201-062751 item 3). Constant-freq (L540) and I1 (L372)
+      stand after this statement (L298-307). The text here defines p_k as an expectation with no
+      generation index and later says the generation is omitted unless the process is time-dependent
+      (L538), so the document means the constant-frequency, population-expectation reading here:
+      scope_as_of the start of sec:transmission-alleles (L549), where both are in force.
 
   - id: R1/centered-allele-mean
     quote: 'This results in $\E[x_{ik}^{(u)}] = \E[x_{ik}] = 0$'
@@ -70,6 +84,13 @@ claims:
     scenarios: [rm, am_from_rm]
     methods: [simulation]
     rests_on: [Constant-freq, I1]
+    scope_as_of: {section: 'sec:transmission-alleles'}
+    note: >-
+      Provisional (scope reading, task-20261201-062751 item 3). Constant-freq (L540) and I1 (L372)
+      stand after this statement (L298-307). The text here defines p_k as an expectation with no
+      generation index and later says the generation is omitted unless the process is time-dependent
+      (L538), so the document means the constant-frequency, population-expectation reading here:
+      scope_as_of the start of sec:transmission-alleles (L549), where both are in force.
 
   - id: R1/centered-genotype-mean
     quote: 'This results in $\E[x_{ik}^{(u)}] = \E[x_{ik}] = 0$'
@@ -81,6 +102,13 @@ claims:
     scenarios: [rm, am_from_rm]
     methods: [simulation]
     rests_on: [Constant-freq, I1]
+    scope_as_of: {section: 'sec:transmission-alleles'}
+    note: >-
+      Provisional (scope reading, task-20261201-062751 item 3). Constant-freq (L540) and I1 (L372)
+      stand after this statement (L298-307). The text here defines p_k as an expectation with no
+      generation index and later says the generation is omitted unless the process is time-dependent
+      (L538), so the document means the constant-frequency, population-expectation reading here:
+      scope_as_of the start of sec:transmission-alleles (L549), where both are in force.
 
   - id: R1/centered-allele-variance
     quote: 'and an unchanged variance, $\Var[x_{ik}^{(u)}] = p_k q_k$'
@@ -91,6 +119,13 @@ claims:
     scenarios: [rm, am_from_rm]
     methods: [simulation]
     rests_on: [Constant-freq, I1]
+    scope_as_of: {section: 'sec:transmission-alleles'}
+    note: >-
+      Provisional (scope reading, task-20261201-062751 item 3). Constant-freq (L540) and I1 (L372)
+      stand after this statement (L298-307). The text here defines p_k as an expectation with no
+      generation index and later says the generation is omitted unless the process is time-dependent
+      (L538), so the document means the constant-frequency, population-expectation reading here:
+      scope_as_of the start of sec:transmission-alleles (L549), where both are in force.
 
   # R2: standardized alleles have variance 1/2.
   - id: R2
@@ -102,6 +137,13 @@ claims:
     scenarios: [rm, am_from_rm]
     methods: [simulation]
     rests_on: [Constant-freq, I1]
+    scope_as_of: {section: 'sec:transmission-alleles'}
+    note: >-
+      Provisional (scope reading, task-20261201-062751 item 3). Constant-freq (L540) and I1 (L372)
+      stand after this statement (L298-307). The text here defines p_k as an expectation with no
+      generation index and later says the generation is omitted unless the process is time-dependent
+      (L538), so the document means the constant-frequency, population-expectation reading here:
+      scope_as_of the start of sec:transmission-alleles (L549), where both are in force.
 
   # R3: the genetic value as a linear combination of genotypes (an identity over individuals).
   - label: 'eq:genetic-value'
@@ -662,8 +704,13 @@ claims:
     aggregate: regression
     scenarios: [rm]
     methods: [simulation]
-    rests_on: [No-recent-mutation, Outbred-founders, I3, I4]
-    note: 'Both sides are near 0 under random mating in rm; informative in small populations (Large-Ne sweep).'
+    rests_on: [No-recent-mutation, Outbred-founders, I3]
+    note: >-
+      Both sides are near 0 under random mating in rm; informative in small populations (Large-Ne sweep).
+      Provisional (scope reading, task-20261201-062751 item 3). I4 is stated later (L1384) and is
+      revoked with Random-mating; this claim does not need it. The text gives its own basis in place
+      (L1172-1173: non-IBD alleles derive from independent founder alleles, hence are uncorrelated),
+      which is I3 (already listed). So I4 is dropped from rests_on.
 
   - id: R29/ibd
     quote: '\Cov[x^{(m)}_{ik},x^{(p)}_{ik}] = p_k q_k \; \E[ \IBD(x^{(m)}_{ik},x^{(p)}_{ik}) ]'
@@ -673,13 +720,17 @@ claims:
     aggregate: regression
     scenarios: [rm]
     methods: [simulation]
-    rests_on: [No-recent-mutation, Outbred-founders, I3, I4]
+    rests_on: [No-recent-mutation, Outbred-founders, I3]
     note: >-
       IBD(x^(m)_ik, x^(p)_ik) is the IBD state of a unit with itself, the per-site inbreeding state
       f_ik (f_site), so the right side is written through it. It then says what R29 says; both are
       kept because they anchor two lines of the text. The left side is the plain form too, so both
       sides are site-valued with the same dimensions (the LaTeX left side carried a site dimension
       the plain right side lacked).
+      Provisional (scope reading, task-20261201-062751 item 3). I4 is stated later (L1384) and is
+      revoked with Random-mating; this claim does not need it. The text gives its own basis in place
+      (L1172-1173: non-IBD alleles derive from independent founder alleles, hence are uncorrelated),
+      which is I3 (already listed). So I4 is dropped from rests_on.
 
   # R30: expected inbreeding of the offspring of random mates (in the Random-mates-unrelated box;
   # the box's own "approximately 0" is that approximation's derived check).
@@ -727,7 +778,12 @@ claims:
     aggregate: regression
     scenarios: [rm]
     methods: [simulation]
-    rests_on: [Constant-freq, No-recent-mutation, Outbred-founders, I3, I4]
+    rests_on: [Constant-freq, No-recent-mutation, Outbred-founders, I3]
+    note: >-
+      Provisional (scope reading, task-20261201-062751 item 3). I4 is stated later (L1384) and is
+      revoked with Random-mating; this claim does not need it. The text gives its own basis in place
+      (L1172-1173: non-IBD alleles derive from independent founder alleles, hence are uncorrelated),
+      which is I3 (already listed). So I4 is dropped from rests_on.
 
   - id: R31/standardized
     quote: 'standardized genotypes (Equation~\eqref{eq:standardized}) have approximately unit variance, $\Var[\tilde{x}_{ik}] \approx 1$'
@@ -827,10 +883,16 @@ claims:
     scenarios: [rm]
     methods: [simulation]
     rests_on: [I9, Large-Ne]
+    scope_as_of: {quote: 'Because we assume \assumptionid{Large-Ne}, realized allele frequencies are close enough'}
     note: >-
       The third line's approximation: Var[E[g | X, beta]] is about 0, i.e. the population's mean
       genetic value is about 0 (implicit I9), justified by Large-Ne; a target of its sweep.
       Additive reading of g.
+      Provisional (scope reading, task-20261201-062751 item 3). I9 is stated in the sentence right
+      after this display (L1335: "the following approximation assumes that the population's mean
+      genetic value ... is approximately zero"), which explains the display's own third line, so the
+      document means I9 in force here: scope_as_of the next sentence (L1336), the first position
+      after I9's own sentence.
 
   - id: 'eq:additive-variance-effects/M-sigma2'
     label: 'eq:additive-variance-effects'
@@ -842,9 +904,15 @@ claims:
     methods: [simulation]
     rests_on: [Constant-freq, Large-Ne, Random-mates-unrelated, Effects-second-moment-var-constant,
                Effects-second-moment-covar, Effects-alpha-minus-one, I9]
+    scope_as_of: {quote: 'Because we assume \assumptionid{Large-Ne}, realized allele frequencies are close enough'}
     note: >-
       The first and last lines: the expectation of V_A over effect sizes and genotypes. V_A is
       the additive variance (psgs var(g_add) under D-0038).
+      Provisional (scope reading, task-20261201-062751 item 3). I9 is stated in the sentence right
+      after this display (L1335: "the following approximation assumes that the population's mean
+      genetic value ... is approximately zero"), which explains the display's own third line, so the
+      document means I9 in force here: scope_as_of the next sentence (L1336), the first position
+      after I9's own sentence.
 
   # R39: realized V_A is not M sigma_beta^2.
   - id: R39
@@ -1003,6 +1071,7 @@ claims:
     scenarios: [am_from_rm]
     methods: [simulation]
     rests_on: [Primary-AM, I7]
+    scope_as_of: {quote: 'We will then solve for equilibrium and denote its respective parameters'}
     note: >-
       The measured mates' correlation of each generation against the spec's requested r (the
       nominal value). Under the convention rho_y: measured (D-0009) the symbol rho_y is the
@@ -1010,6 +1079,9 @@ claims:
       itself; the right side is therefore the spec's r (symbol rho_y_spec). Rank matching reaches
       r only approximately (see Primary-AM), which this check measures. I7 (constant across
       generations) is judged in generations by this same per-generation comparison.
+      Provisional (scope reading, task-20261201-062751 item 3). I7 (L1500: rho_y does not change
+      across generations because Primary-AM must hold for a fixed strength) is stated 25 lines after
+      the box (L1473) in its own explanation, so the document means it in force here: scope_as_of the next sentence (L1501).
 
   # R50: the leg rule, for one instance of its metavariables (w = g of the mother, z = e of the
   # father); the full rank-one statement is implicit I5's check.
@@ -1122,7 +1194,7 @@ claims:
   # R57: the allelic marginal effect from the disequilibrium coefficients.
   - label: 'eq:gamma-from-D'
     lhs: {expr: 'gamma'}
-    rhs: {expr: 'beta + (cov(x_m, h_m; by=site) - beta*p*q + cov(x_m, h_p; by=site)) / (p*q)'}
+    rhs: {expr: 'beta + (cov(x_m, h_m; by=site) + cov(x_m, h_p; by=site) + cov(x_p, h_p; by=site) + cov(x_p, h_m; by=site) - 2*beta*p*q) / (2*p*q)'}
     for: {t: generations}
     aggregate: regression
     scenarios: [am_from_rm]
@@ -1131,8 +1203,14 @@ claims:
     note: >-
       The last line, with its two sums over distinct sites written through the haplotype values
       (design 5.8): sum_l beta_l D_{k/l} is cov(x_m, h_p; by=site), and sum_{l != k} beta_l D_kl is
-      cov(x_m, h_m; by=site) - beta_k p_k q_k (D_kk = p_k q_k, eq:D-gametic). The maternal allele
-      stands for both (I6).
+      cov(x_m, h_m; by=site) - beta_k p_k q_k (D_kk = p_k q_k, eq:D-gametic). The right side
+      pools both origins (the mean of the maternal and the paternal expression), because the left
+      side, gamma, pools both alleles. An earlier version built the right side from the maternal
+      allele only: the two sides then carried independent sampling noise and the regression slope
+      was attenuated to about 0.92 (regression dilution caused by the translation, not a finding
+      about the document). Which side is exact: neither; both are sample moments of the same
+      alleles, and the identity holds in expectation (I6 makes the maternal and paternal
+      expressions agree in expectation, not in a sample).
 
   # R58: additive variance from the marginal effects.
   - label: 'eq:VA-from-gamma'
@@ -1142,7 +1220,11 @@ claims:
     scenarios: [am_from_rm]
     methods: [simulation]
     rests_on: [GE-joint-indep-within, Additivity, Linearity]
-    note: 'Additive reading of V_A^(t) (var(g_add) under D-0038).'
+    note: >-
+      Additive reading of V_A^(t) (var(g_add) under D-0038). Checked for the pooled-against-one-origin
+      pattern of eq:gamma-from-D (task-20261201-062751 item 5): the right side uses the pooled gamma,
+      the same quantity the framework pools everywhere, so nothing is changed. The left side is
+      exact (the variance of the additive genetic values); the right side is a sample estimate.
 
   # R59: phenotypic variance and heritability over generations.
   - id: R59
@@ -1277,7 +1359,7 @@ claims:
     aggregate: regression
     scenarios: [rm]
     methods: [simulation]
-    rests_on: [AM-equilibrium]
+    rests_on: [Founder-equilibrium]
     note: >-
       The simulation instance: under random mating (rm, rho_y = 0) the marginal effects stay at
       the effect sizes in the latest generation, regressed over sites (slope 1). rm does not mate
@@ -1285,6 +1367,12 @@ claims:
       limiting case (rho_y = 0) and is reported as such. Not written: the symbolic instance,
       eq:gamma-eq and eq:D-eq at rho_y = 0, which needs the equilibrium symbols (G19, P4) and an
       equilibrium path model.
+      Provisional (scope reading, task-20261201-062751 item 3). AM-equilibrium (L1972) is defined
+      far below this sentence (L1645) and is about assortment operating at one strength until
+      covariances stop changing; this sentence is its rho_y = 0 limit under random mating, which the
+      text derives from the founders' disequilibrium values (eq:D-gen0, L1640-1642), i.e. from
+      Founder-equilibrium (in force here). So AM-equilibrium is dropped from rests_on and
+      Founder-equilibrium is listed instead.
 
   # ==========================================================================================
   # Section 3.3, First generation of offspring (sec:am-first-gen-offspring, 4bfcd8a)
@@ -1626,6 +1714,10 @@ claims:
       form with every symbol's t and k bound (gamma[t=t+1, k=k] against the right side at t), so the
       two sides carry the same (t, site) dimensions; the LaTeX left side carried a site dimension
       the plain right side lacked, and the check compared an outer product (slope about 0.0002).
+      Checked for the pooled-against-one-origin pattern of eq:gamma-from-D (task-20261201-062751
+      item 5): both sides use the pooled gamma, with no one-origin side, so nothing is changed. Neither
+      side is exact: the right side carries sampling noise of gamma at t (toy run slope 0.984, se
+      0.005, which is ordinary attenuation by the noise in that regressor).
 
   # R82: the second-order closed form.
   - id: 'eq:gamma-closed'
@@ -1827,9 +1919,14 @@ claims:
     scenarios: [am_from_rm]
     methods: [simulation]
     rests_on: [AM-equilibrium, Uniform-inflation, VA-inflation]
+    scope_as_of: {label: 'eq:VA-eq'}
     note: >-
       Provisional (V19). Sides [0, last], `≈` (Uniform-inflation; VA-inflation's value sizes the
       term). The "guaranteed" sentence after it (L2073) is not shown (Q3).
+      Provisional (scope reading, task-20261201-062751 item 3). L2068-2072 uses
+      V_A^(eq) = V_A^(0)/(1 - rho_g^(eq)) in place ("the very approximation we are in the middle of
+      deriving", to size the discarded term) and justifies that use there, before the box VA-inflation
+      (L2081) states it formally; the document means it in force here: scope_as_of eq:VA-eq (the display in that box).
 
   - id: 'eq:VA-eq-correction'
     label: 'eq:VA-eq-correction'
