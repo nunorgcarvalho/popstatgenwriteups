@@ -137,7 +137,20 @@ def test_figure_body_html():
 
 
 @pytest.mark.skipif(not REAL_TEX.is_file() or not have_latex, reason="the real document or LaTeX is absent")
-def test_real_document_has_eleven_figures():
+def test_real_document_figures(tmp_path):
+    """T2 acceptance: all eleven pictures give an SVG of sane size, and a second build is all cache hits."""
     text = REAL_TEX.read_text()
     specs = F.find_figures(text, REAL_TEX.parent)
     assert len(specs) == 11
+    assert len({s.name for s in specs}) == 11
+    pre = F.Preamble.from_document(REAL_TEX, text)
+    out = tmp_path / "out"
+    first = F.FigureStage(pre, tmp_path / "cache").render_all(specs, out)
+    assert [r.cached for r in first] == [False] * 11
+    for r in first:
+        f = out / "figures" / f"{r.spec.name}.svg"
+        assert f.stat().st_size > 2000, r.spec.name
+        assert 40 < r.width_pt < 1000 and 30 < r.height_pt < 1000, (r.spec.name, r.width_pt, r.height_pt)
+        assert f.read_text().count("<path") > 5
+    second = F.FigureStage(pre, tmp_path / "cache").render_all(specs, out)
+    assert [r.cached for r in second] == [True] * 11

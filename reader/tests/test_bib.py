@@ -179,3 +179,11 @@ def test_real_document_citations_match_the_pdf(tmp_path):
     flat = squash(pdf)
     for e in entries:
         assert squash(e.text.replace("doi:", "doi:")) in flat, e.key
+
+
+def test_cite_node_in_the_converters_shape(entries):
+    c = bib.Citations(entries)
+    node = {"type": "cite", "cmd": "citep", "options": "p. 5", "keys": ["Eps2018", "Alpha2020"], "src": [0, 1]}
+    assert bib.citation_text(bib.cite_node(c, node)) == "[1, 4, p. 5]"
+    with pytest.raises(bib.BibError, match="Nope"):
+        bib.cite_node(c, {"cmd": "citet", "keys": ["Nope"]})

@@ -434,6 +434,20 @@ class Citations:
         return toks
 
 
+def cite_node(cites: "Citations", node) -> list[CiteToken]:
+    """Tokens for the converter's ``cite`` node (design 4.3): ``cmd``, ``keys``, and ``options``.
+
+    ``node`` is the ``Node.to_json()`` dict or the ``Node``. A single optional argument is natbib's
+    post note; the converter's ``pre`` (when it records both) is read from ``pre`` / ``post`` keys.
+    An unresolved key raises :class:`BibError` (check F4).
+    """
+    get = node.get
+    cmd = get("cmd")
+    star = cmd.endswith("*") if cmd else False
+    post = get("post") if get("post") is not None else get("options")
+    return cites.cite((cmd or "").rstrip("*"), list(get("keys") or []), get("pre"), post, star)
+
+
 def citation_text(tokens: Sequence[CiteToken]) -> str:
     return "".join(t.text for t in tokens)
 
