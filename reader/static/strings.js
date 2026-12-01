@@ -157,6 +157,7 @@ window.PSGW_STRINGS = {
   v_scopeWhen: 'Under the reading {when}:',
   v_byScenario: 'Status by scenario',
   v_assumedIn: 'assumed in {n} path models and pedigrees',
+  v_notJudged: '(not judged in this run)',
   v_design: 'design',
   v_measured: 'measured',
   v_neededBy: 'Needed by {n} statements',

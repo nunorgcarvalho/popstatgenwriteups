@@ -93,17 +93,18 @@ is why they show dashed outlines.
 
 ## Known limitations and issues
 
-- **Assumption cards count fewer scenarios than they list.** "Holds in 4 scenarios" appears
-  above a list with 8 "design: holds" rows. The headline counts only the scenarios judged in this
-  run; the list adds the design-only ones. popstatgensim's bundle now separates the two
-  (`design_only`), but the reader does not yet use that field.
-- **Gaps on the popstatgensim side** (being handed to a popstatgensim worker):
-  - The record figures have no axis titles and too few tick labels. Some x-axis labels show
-    truncated text such as `['m&#`, because psgs cuts its labels after escaping them.
-  - Scenarios have no short human title, so cards show psgs's ids (`am_from_rm`, `rm_linked`).
-    Hovering shows the description.
-  - 30 items with simulation records have no `measured_as`: 28 assumptions, and claims R47 and
-    R83. Their cards fall back to "left ..., right ...".
+- **Assumption cards: count against list.** "Holds in 4 scenarios" counts the scenarios judged
+  in this run. The list below it also shows the design verdict in the scenarios that were not
+  judged, and labels those rows "design: holds (not judged in this run)", so that the count and
+  the list agree.
+- **Scenario titles.** Scenarios now show a title beside psgs's id, which is in gray monospace.
+  Most titles are derived from the id (for example "Am from rm") until `scenarios.yaml` gives
+  real ones.
+- **Truncated plot labels.** psgs's scatter figures now have axis titles and five ticks per axis.
+  The interval figures still show truncated x-axis labels such as `['m&#`, because psgs cuts its
+  labels after escaping them. This is a popstatgensim issue.
+- **Qualitative claims.** Claims R47 and R83 are qualitative, so they have no `measured_as`.
+  Their cards say "left …, right …".
 - **Not in version 1, by design:** search, the glossary view, the panel of assumptions in force,
   the verification summary panel, and staleness display (version 2 tasks I1 to I3).
 - **Glossary matching.** 84 symbol forms (293 occurrences) are not linked, for example bare
@@ -166,8 +167,8 @@ Section by section:
 
 These go beyond the design, so they are left for your decision:
 
-1. **Assumption counts.** Use the bundle's new `design_only` field, so that an assumption's
-   state line can say "Holds in 4 scenarios judged, 4 more by design".
+1. **Assumption state line.** The state line could name both numbers, for example "Holds in 4
+   scenarios judged, 4 more by design".
 2. **Statement chips.** Chips for quoted statements still show the translation's ids (R33).
    They could read "Statement in 2.4.1" or quote the sentence's first words.
 3. **Shared marker rows.** Where two items share a row, one combined marker with a count could

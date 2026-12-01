@@ -564,8 +564,11 @@
         const head = el('div', { class: 'v-scen-head' }, scenarioName(s));
         if (sv.verdict) {
           const intended = sv.verdict === 'violated' && expect[s] === 'violated';
+          // A design verdict in a scenario this run did not judge (psgs's rollup.design_only) says
+          // so, so that the list and the state line's count agree.
+          const notJudged = ((it.rollup || {}).design_only || {})[s] !== undefined;
           head.append(el('span', { class: 'v-pill', 'data-verdict': intended ? 'intended' : sv.verdict },
-            S.v_design + ': ' + (intended ? S.vv_violatedIntended : (S['vv_' + sv.verdict] || sv.verdict))));
+            S.v_design + ': ' + (intended ? S.vv_violatedIntended : (S['vv_' + sv.verdict] || sv.verdict)) + (notJudged ? ' ' + S.v_notJudged : '')));
         }
         const measured = recs.filter((r) => r.scenario === s && r.check !== 'structural');
         measured.forEach((r) => {
@@ -715,9 +718,12 @@
     return list.map((x) => String(x).replace(/_/g, ' ')).join(', ');
   }
 
+  // A scenario by its title, with psgs's id beside it in monospace.
   function scenarioName(s) {
     const sc = (V().scenarios || {})[s];
-    return el('code', { class: 'v-scen-name', title: sc && sc.description ? sc.description : null }, s);
+    const id = el('code', { class: 'v-scen-name', title: sc && sc.description ? sc.description : null }, s);
+    if (!sc || !sc.title) return id;
+    return el('span', { class: 'v-scen-label' }, el('span', { class: 'v-scen-title' }, sc.title), ' ', id);
   }
 
   // What the plan says will run (7.3, not yet run): "Simulation: rm, am_from_rm."

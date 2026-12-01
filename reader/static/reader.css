@@ -649,7 +649,8 @@ button.tb-note:hover { color: var(--ink); border-color: var(--accent); }
 .v-inline[open] > .v-desc { display: block; margin: 0.2rem 0 0.35rem; }
 .v-plan { margin: 0; padding-left: 1.1em; font-size: 0.95em; }
 .v-plan-method { font-weight: bold; }
-.v-scen-name { font: 11.5px/1.4 ui-monospace, Menlo, Consolas, monospace; color: var(--ink-2); }
+.v-scen-name { font: 11px/1.4 ui-monospace, Menlo, Consolas, monospace; color: var(--muted); }
+.v-scen-title { color: var(--ink-2); }
 .v-scens { display: flex; flex-direction: column; gap: 0.35rem; }
 .v-scen-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem; }
 .v-because, .v-msgs { margin: 0.15em 0; padding-left: 1.1em; font-size: 0.9em; color: var(--muted); }

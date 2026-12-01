@@ -620,7 +620,7 @@ ITEM_FIELDS = ("kind", "label", "status", "reason", "note", "provisional", "sect
                "assumption_kind", "claim_kind", "relation", "methods", "rests_on",
                "justifies", "expect", "excluded")
 ROLLUP_FIELDS = ("state", "preview_state", "evidence", "counts", "flags", "stale", "by_scenario",
-                 "checks")
+                 "checks", "design_only")
 # Fields an item's own data file holds (loaded when its card is first opened).
 DETAIL_FIELDS = ("records", "expected", "structural", "in_force", "tolerance", "measured_as", "for",
                  "options", "scenarios", "digest", "statement")
@@ -700,7 +700,8 @@ def index_data(st: Stage, report_href: str | None) -> dict[str, Any]:
                      "matches": st.digest_matches},
         "tolerance": b.get("tolerance"),
         "report": report_href,
-        "scenarios": {k: {"kind": v.get("kind"), "description": v.get("description"),
+        "scenarios": {k: {"kind": v.get("kind"), "title": v.get("title"),
+                          "description": v.get("description"),
                           "sizes": v.get("sizes"), "diagram": bool(v.get("diagram"))}
                       for k, v in (b.get("scenarios") or {}).items()},
         "order": [it["id"] for it in b["items"]],
