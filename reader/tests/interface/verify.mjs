@@ -151,7 +151,7 @@ try {
     const { card } = await openCard(page, 'claim:eq:v-one');
     assert(await card.locator('.vitem').count() === 2, 'two rows');
     assert(await card.getAttribute('data-kind') === 'equation' && (await card.locator('.card-title').innerText()) === 'Equation (1.2)', 'the equation card');
-    await card.locator('.vitem[data-item="claim:eq:v-one/symbolic"] > summary').click();
+    assert(await card.locator('.vitem[open]').count() === 2, 'both rows open (three or fewer)');
     const sym = card.locator('.vitem[data-item="claim:eq:v-one/symbolic"]');
     await sym.locator('.vrec').waitFor();
     assert(await sym.locator('.vblock-title', { hasText: S.vm_symbolic }).count() === 1, 'symbolic block');

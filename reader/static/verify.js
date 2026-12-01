@@ -427,16 +427,18 @@
     if (!ids.length) return;
     ids.sort((a, b) => ORDER[a] - ORDER[b]);
     const sec = el('div', { class: 'vsec' });
-    const single = ids.length === 1;
-    ids.forEach((id) => sec.append(itemBlock(id, single)));
+    // A row per item; up to three rows start open (each loads its data), more start closed.
+    const shown = ids.filter((id) => (item(id).rollup || {}).state !== 'skipped');
+    const openAll = shown.length <= 3;
+    ids.forEach((id) => sec.append(itemBlock(id, ids.length === 1, openAll && shown.includes(id))));
     body.append(sec);
   }
 
-  function itemBlock(id, open) {
+  function itemBlock(id, single, open) {
     const it = item(id);
     // Several items at one place: each row names its item by the translation's label.
     const text = el('span', { class: 'vhead-text' });
-    if (!open) text.append(el('code', { class: 'vlabel' }, it.label));
+    if (!single) text.append(el('code', { class: 'vlabel' }, it.label));
     text.append(el('span', { class: 'vline' }, stateLine(id)));
     const head = el('summary', { class: 'vhead' }, itemGlyph(id), text);
     const d = el('details', { class: 'vitem', 'data-item': id }, head);
