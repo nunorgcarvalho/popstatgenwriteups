@@ -129,7 +129,7 @@ body {
 #doc {
   max-width: var(--measure);
   margin: 0 auto;
-  padding: calc(var(--topbar-h) + 2.25rem) var(--gutter) 45vh 1.75rem;
+  padding: calc(var(--topbar-h) + 2.25rem) var(--gutter) 75vh 1.75rem;
   overflow-wrap: break-word;
 }
 #doc [id] { scroll-margin-top: calc(var(--topbar-h) + 0.75rem); }
@@ -179,6 +179,9 @@ a.ref[data-ref-type="box"] { font-weight: bold; color: var(--assumption-ink); }
 a.ref[data-ref^="approximation."] { color: var(--approximation-ink); }
 a.ref:focus-visible, .g-rel:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 2px; }
 
+/* Inside math, KaTeX stacks rows as overlapping boxes (under a brace, a fraction): lift the
+   interactive spans above their neighbors so the pointer reaches them. No effect on layout. */
+.katex [data-ref], .katex [data-gloss], .katex-tag [data-number] { position: relative; z-index: 1; }
 .katex .sym, .card .katex [data-gloss], .preview .katex [data-gloss] { cursor: pointer; border-radius: 2px; }
 .katex .sym:hover { background: var(--sym-hover); }
 

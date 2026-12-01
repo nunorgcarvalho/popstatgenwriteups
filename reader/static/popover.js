@@ -15,7 +15,6 @@
   const stack = [];
   let openTimer = null;
   let closeTimer = null;
-  let lastScroll = 0;
   let lastPointer = { x: 0, y: 0 };
 
   const levelOf = (node) => {
@@ -82,24 +81,33 @@
     stack.push({ trigger, node, key: obj.key });
   }
 
-  function cancelOpen() { clearTimeout(openTimer); openTimer = null; }
+  function cancelOpen() { clearTimeout(openTimer); openTimer = null; pendingTrigger = null; }
   function cancelClose() { clearTimeout(closeTimer); closeTimer = null; }
 
+  let pendingTrigger = null;
+
+  // Called on pointerover and pointermove, so that a reference scrolled under a still pointer
+  // opens once the pointer moves. Idempotent while the pointer stays on one trigger.
   function onOver(e) {
     if (e.pointerType === 'touch') return; // no hover on touch: a tap pins
     lastPointer = { x: e.clientX, y: e.clientY };
     const level = levelOf(e.target);
     const trigger = reader.triggerAt(e.target);
-    cancelClose();
     if (trigger) {
-      if (stack[level] && stack[level].trigger === trigger) { closeFrom(level + 1); cancelOpen(); return; }
+      cancelClose();
+      if (stack[level] && stack[level].trigger === trigger) {
+        cancelOpen();
+        if (stack.length > level + 1 && e.type === 'pointerover') closeFrom(level + 1);
+        return;
+      }
+      if (openTimer && pendingTrigger === trigger) return;
       cancelOpen();
-      if (performance.now() - lastScroll < 150) return; // content moving under a still pointer
       const delay = stack.length > level ? SWITCH_DELAY : OPEN_DELAY;
-      openTimer = setTimeout(() => { openTimer = null; open(trigger, level); }, delay);
+      pendingTrigger = trigger;
+      openTimer = setTimeout(() => { openTimer = null; pendingTrigger = null; open(trigger, level); }, delay);
     } else {
       cancelOpen();
-      if (stack.length > level) closeTimer = setTimeout(() => closeFrom(level), CLOSE_DELAY);
+      if (stack.length > level && !closeTimer) closeTimer = setTimeout(() => { closeTimer = null; closeFrom(level); }, CLOSE_DELAY);
     }
   }
 
@@ -120,9 +128,9 @@
 
   reader.on('init', () => {
     document.addEventListener('pointerover', onOver);
+    document.addEventListener('pointermove', onOver, { passive: true });
     document.addEventListener('pointerout', onOut);
     window.addEventListener('scroll', () => {
-      lastScroll = performance.now();
       cancelOpen();
       closeFrom(0); // a preview is placed by its trigger, which has moved
     }, { passive: true });
