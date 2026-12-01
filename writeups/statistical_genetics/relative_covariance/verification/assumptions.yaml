@@ -1,0 +1,710 @@
+# Assumptions of relative_covariance.tex (v2): one entry per box (34: 31 assumptions and 3
+# approximations), plus the 13 implicit assumptions I1-I13 of popstatgensim
+# docs/integration/psgw_v2_inventory.md (Part 2, section 2.4).
+# Format: popstatgensim docs/architecture/integration_design.md, sections 4.2-4.5 and 5.5.
+#
+# A box's id, kind and statement come from the .tex through `box:`; an entry adds only what the
+# document does not say: the predicate, the quantities, the tolerance, the scope rulings.
+#
+# Checks:
+#   structural   a predicate over a simulation scenario's complete spec (popstatgensim
+#                checks/predicates.py), or clauses {pairs, predicate} when part of it is about
+#                some relations only.
+#   path_model   the same over a pathMgr path-model spec, or `assumed` (the model takes the
+#                assumption as given). scenarios.yaml has no path models yet; these are ready for
+#                them, so that a symbolic claim is not `not_applicable` for want of an encoding.
+#   derived      a measured deviation against a tolerance. With no `tolerance`, the policy of
+#                document.yaml applies (D-0032): `=` 2%, `≈` 5%, a predicted zero 0.01, absolute
+#                for a correlation or fraction and otherwise relative to the `of:` scale.
+#   sensitivity  a sweep (only Large-Ne: the founder-count sweep of design section 4.4).
+# `decided_by` (design section 4.5): `structural` when the entry has a predicate, `measured`
+# otherwise; written out only where an entry has a predicate but its measured checks cover the
+# whole statement.
+#
+# Scope (D-0033, D-0034): every box is in force from its position to the end of the document
+# except No-mutation (replaced by No-recent-mutation) and Random-mating (revoked at the start of
+# Section 3). Where the text says assortative mating breaks an assumption for mates, the
+# assumption ends for mates only (`partial_ends`). Effects-genotype-independence, whose related
+# text says "no assortative mating", is revoked with Random-mating, provisionally. Unrelated-mates
+# and Max-MRCAs hold for the whole document (convention `well_behaved_scope: document`).
+#
+# Measuring generations: a statistic is measured on the latest generation unless `on` says
+# otherwise. Mates are measured as the parents of the latest generation (`members=parents`);
+# relatives with `members=anchored` (the younger member in the latest generation). The relatives
+# compared are those that exist in every scenario: parent_offspring, full_siblings,
+# grandparent_grandchild, avuncular, first_cousins, and sampled unrelated pairs.
+#
+# `expect` names only the scenarios where a verdict is intended: the violation study rm_linked,
+# and the assortative scenarios for the boxes the text says assortative mating breaks.
+#
+# An entry whose every check needs a quantity popstatgensim lacks is `status: todo` with a
+# `reason`. Where only part of an entry is uncheckable, the entry stays active and its `note`
+# says what is not checked yet and what is missing.
+
+# ------------------------------------------------------------------------------------------------
+# Section 1.1, Causal form of phenotypes
+# ------------------------------------------------------------------------------------------------
+- box: Additive-phenotype
+  checks:
+    structural: {named: trait.is_additive_phenotype}
+    path_model: assumed
+  note: >-
+    D-0038: only a gene-by-environment interaction or a link breaks y = g + e. Dominance and
+    gene-by-gene interaction are part of g, and indirect genetic effects part of e (they bear on
+    the GE-independence boxes). With e defined as y - g, the identity itself has nothing to
+    measure.
+
+- box: GE-indep-within
+  checks:
+    structural: {named: trait.env_independent_of_genetics}
+    path_model: assumed
+    derived:
+      - lhs: {expr: 'corr(g, e)'}
+        rhs: {expr: '0'}
+        on: {generation: each}
+  note: >-
+    The derived check tests the first moment, Corr[g_i, e_i] = 0 in every generation
+    (convention independence: first_moments); independence is stronger. The scenarios have one
+    deme, so the within-deme and pooled comparisons of the inventory coincide.
+
+- box: GE-indep-across
+  expect: {am_from_rm: violated, relatives_am: violated, relatives_am_uk: violated}
+  partial_ends:
+    - revoked_at: {quote: 'which breaks \assumptionid{GE-indep-across} and \assumptionid{GE-joint-indep-across}'}
+      pairs: [mates]
+      when: {breaks: revokes}
+  checks:
+    structural:
+      - pairs: all
+        predicate: {named: trait.env_independent_of_genetics}
+      - pairs: [mates]
+        predicate: {named: mating.no_assortment, args: {phase: all}}
+    path_model: {path: mating.copath, is_null: true}
+    derived:
+      - lhs: {expr: 'corr(g[i], e[j]; pairs=mates, members=parents)'}
+        rhs: {expr: '0'}
+      - lhs: {expr: 'corr(g[i], e[j]; pairs=parent_offspring+full_siblings+grandparent_grandchild+avuncular+first_cousins+unrelated, members=anchored)'}
+        rhs: {expr: '0'}
+      - lhs: {expr: 'corr(e[i], g[j]; pairs=parent_offspring+full_siblings+grandparent_grandchild+avuncular+first_cousins+unrelated, members=anchored)'}
+        rhs: {expr: '0'}
+  note: >-
+    Revoked for mates where the text says assortative mating breaks it (D-0034). Under
+    assortative mating the correlation also reaches lineal relatives (a parent's e with the
+    child's g, through the other parent) and the mates' parents; the text names only mates, so
+    the entry does too, and those rows are expected to be violated in the assortative scenarios.
+    Both orders are measured because parent-offspring pairs are ordered (i the parent).
+
+- box: Env-indep
+  expect: {am_from_rm: violated, relatives_am: violated, relatives_am_uk: violated}
+  partial_ends:
+    - revoked_at: {quote: 'breaking \assumptionid{Env-indep}'}
+      pairs: [mates]
+      when: {breaks: revokes}
+  checks:
+    structural:
+      - pairs: all
+        predicate: {named: trait.environment_independent}
+      - pairs: [mates]
+        predicate: {named: mating.no_assortment, args: {phase: all}}
+    path_model:
+      - pairs: all
+        predicate: assumed
+      - pairs: [mates]
+        predicate: {path: mating.copath, is_null: true}
+    derived:
+      - lhs: {expr: 'corr(e[i], e[j]; pairs=mates, members=parents)'}
+        rhs: {expr: '0'}
+      - lhs: {expr: 'corr(e[i], e[j]; pairs=parent_offspring+full_siblings+grandparent_grandchild+avuncular+first_cousins+unrelated, members=anchored)'}
+        rhs: {expr: '0'}
+  note: >-
+    Revoked for mates at the sentence that says assortative mating breaks it (D-0034); the user
+    indicated that the mates' ancestors are likely meant too, which the entry does not yet say.
+
+- box: Biallelic
+  checks:
+    structural: {capability: multiallelic}
+    path_model: assumed
+
+- box: Additivity
+  checks:
+    structural: {named: trait.genetic_value_additive}
+    path_model: assumed
+  note: 'D-0038: gene-by-gene interaction breaks it; dominance does not (that is Linearity).'
+
+- box: Linearity
+  checks:
+    structural: {named: trait.linear_in_genotype}
+    path_model: assumed
+  note: 'D-0038: dominance breaks it; a gene-by-gene interaction also does (it is not a per-variant linear term).'
+
+# ------------------------------------------------------------------------------------------------
+# Section 1.2, Variables: effect sizes
+# ------------------------------------------------------------------------------------------------
+- box: Effects-env-constant
+  checks:
+    structural: {named: trait.no_gxe}
+    path_model: assumed
+
+- box: Effects-first-moment-zero
+  checks:
+    structural: {named: effects.symmetric}
+    path_model: assumed
+    derived:
+      - lhs: {expr: 'mean(beta_std; over=sites, sites=causal)'}
+        rhs: {expr: '0'}
+        tolerance: {of: 'sd(beta_std; over=sites, sites=causal)'}
+  note: >-
+    The expectation is read over variants (convention expectation: within_population, I1). The
+    band is 0.01 standard deviations of the standardized effects; with a few hundred sites a
+    replicate resolves about 0.07 of them, so this check is expected to be inconclusive at the
+    toy sizes and to say how many replicates would resolve it.
+
+# ------------------------------------------------------------------------------------------------
+# Section 1.3, Pedigrees and paths
+# ------------------------------------------------------------------------------------------------
+- box: Discrete-generations
+  checks:
+    structural: {capability: overlapping_generations}
+    path_model: assumed
+
+- box: No-mating-loops
+  checks:
+    structural: {named: mating.no_cycles, args: {phase: all}}
+    path_model: assumed
+  note: >-
+    Not checked yet: the realized mating graph (psgs Pedigree.is_mating_forest, and the pairs the
+    mating repair dropped) is not a registered quantity. Missing: a quantity that counts cycles
+    in a generation's mating graph.
+
+# ------------------------------------------------------------------------------------------------
+# Section 1.4, Transmission
+# ------------------------------------------------------------------------------------------------
+- box: Constant-freq
+  decided_by: measured
+  checks:
+    structural:
+      all:
+        - {capability: mutation}
+        - {named: mating.no_selection, args: {phase: all}}
+        - {named: structure.no_migration_between_differing_demes, args: {phase: all}}
+    path_model: assumed
+    derived:
+      - lhs: {expr: 'sum(2*p_now*(1 - p_now); over=sites) / sum(2*p*q; over=sites)'}
+        rhs: {expr: '1'}
+        on: {generation: each}
+      - lhs: {expr: 'mean((p_now - p)**2; over=sites)'}
+        rhs: {expr: '0'}
+        tolerance: {of: 'mean(p*q; over=sites)'}
+        on: {generation: each}
+  note: >-
+    Read on realized frequencies (convention constant_freq: realized, V2, C3): drift is what
+    breaks it in a finite population, and no predicate can rule drift out, so the measured
+    checks decide. The first check is heterozygosity relative to the reference; the second is
+    the drift variance of the frequencies in units of p q. Their sensitivity to population size
+    is swept under Large-Ne, which sweeps the same parameter.
+
+- box: No-mutation
+  ends: {replaced_by: No-recent-mutation}
+  checks:
+    structural: {capability: mutation}
+    path_model: assumed
+
+- box: Segregation
+  checks:
+    structural:
+      all:
+        - {capability: ploidy, equals: 2}
+        - {capability: meiotic_drive}
+        - {capability: mutation}
+    path_model: assumed
+    derived:
+      - lhs: {expr: 'T_mismatch()'}
+        rhs: {expr: '0'}
+        tolerance: {rel: 1.0e-9, of: '1'}
+  note: >-
+    The derived check is a self-test of the simulator: the fraction of transmitted alleles that
+    are not the parental allele the transmission record names, which must be exactly 0.
+
+- box: Independent-assortment
+  expect: {rm_linked: violated}
+  checks:
+    structural: {named: genome.is_unlinked}
+    path_model: assumed
+  note: >-
+    Structural only. The mean transmission indicator (T_mean, 1/2) does not see linkage, so it is
+    not a check of this box. Not checked yet: the correlation of transmission indicators between
+    sites of one meiosis. Missing: a site-pair transmission statistic. rm_linked is the violation
+    study.
+
+# ------------------------------------------------------------------------------------------------
+# Sections 1.5 and 1.6, Identity by state and by descent
+# ------------------------------------------------------------------------------------------------
+- box: No-recent-mutation
+  checks:
+    structural: {capability: mutation}
+    path_model: assumed
+  note: >-
+    Not checked yet: the self-test that allele pairs descending from one founder allele are in
+    the same state. Missing: a quantity comparing allele state with allele origin.
+
+- box: Outbred-founders
+  checks:
+    structural: {named: founders.alleles_not_ibd, args: {t_B: 0}}
+    path_model: assumed
+  note: >-
+    t_B is psgs's founder generation. The stronger reading the text gives this id at
+    "completely uncorrelated with every other founder allele" (C4) is the implicit I3.
+
+- box: Unrelated-mates
+  conditional_ends:
+    - when: {well_behaved_scope: section}
+      ends: {until: {section_end: 'sec:base-model'}}
+  checks:
+    path_model: assumed
+    derived:
+      - lhs: {expr: 'mean(Theta_hat; pairs=mates, members=parents)'}
+        rhs: {expr: '0'}
+        tolerance: {of: '1'}
+  note: >-
+    Holds for the whole document (D-0033). Read as "mates are unrelated" in the pedigree's
+    kinship: the mean pedigree kinship of the mates (since the founders) within 0.01 (below
+    second cousins, 1/64). The literal statement, no mate pair with any common ancestor, fails
+    in every closed finite population after a few generations (C1), and Random-mates-unrelated
+    says random mating achieves it only approximately; the strict fraction of related mates is
+    therefore not the check. No spec option guarantees it (avoid_relatives guarantees it only
+    to a degree), so there is no predicate. Swept under Large-Ne.
+
+- box: Max-MRCAs
+  conditional_ends:
+    - when: {well_behaved_scope: section}
+      ends: {until: {section_end: 'sec:base-model'}}
+  checks:
+    path_model: assumed
+    derived:
+      - lhs: {expr: 'fraction(max_mrcas_violated > 0; pairs=parent_offspring+full_siblings+grandparent_grandchild+avuncular+first_cousins, members=anchored)'}
+        rhs: {expr: '0'}
+  note: >-
+    Holds for the whole document (D-0033). Measured per relation as the fraction of pairs that
+    violate any clause of the box (double relatives). relatives_rm_uk, with several matching
+    rounds, is where violations are expected first. A sweep over population size and partner
+    models (inventory A19) is not written.
+
+# ------------------------------------------------------------------------------------------------
+# Section 2, Additive genetics under random mating
+# ------------------------------------------------------------------------------------------------
+- box: Constant-fitness
+  checks:
+    structural: {named: mating.no_selection, args: {phase: all}}
+    path_model: assumed
+    derived:
+      - lhs: {expr: 'cov(n_offspring, y) / mean(n_offspring)'}
+        rhs: {expr: '0'}
+        tolerance: {of: 'sd(y)'}
+        on: {generation: -2}
+      - lhs: {expr: 'cov(n_offspring, g) / mean(n_offspring)'}
+        rhs: {expr: '0'}
+        tolerance: {of: 'sd(g)'}
+        on: {generation: -2}
+  note: >-
+    The derived checks are the selection differentials on y and on g in the parents of the
+    latest generation (the change of the mean that fertility differences would cause), in
+    standard deviations.
+
+- box: Random-mating
+  justifies: [Random-mates-unrelated, I2, I4]
+  expect: {rm: holds, relatives_rm: holds, relatives_rm_uk: holds,
+           am_from_rm: violated, relatives_am: violated, relatives_am_uk: violated}
+  ends:
+    revoked_at: {quote: 'We now explicitly revoke the \assumptionid{Random-mating} assumption.'}
+  checks:
+    structural: {named: mating.is_random, args: {phase: all}}
+    path_model: {path: mating.copath, is_null: true}
+    derived:
+      - lhs: {expr: 'corr(y[i], y[j]; pairs=mates, members=parents)'}
+        rhs: {expr: '0'}
+      - lhs: {expr: 'corr(g[i], g[j]; pairs=mates, members=parents)'}
+        rhs: {expr: '0'}
+  note: >-
+    Random pairing of females with males counts as Random-mating (D-0035). Mate correlations are
+    pooled over matching rounds here.
+
+- box: Large-Ne
+  justifies: [Random-mates-unrelated, I9]
+  checks:
+    path_model: assumed
+    sensitivity:
+      parameter: {population.founders.n: [25, 50, 100, 250, 1000, 5000, 20000]}
+      driver: '1/(2*N_e)'
+      replicates: 10
+      scenarios: [rm]
+      targets: [Random-mates-unrelated.derived, Unrelated-mates.derived, Constant-freq.derived,
+                I9.derived]
+  note: >-
+    "Large" is operational (design section 4.4): above the founder count at which the
+    approximations it justifies trip at the plan's tolerances. The targets are the derived checks
+    of the entries whose error scales with 1/(2 N_e). The claims eq:var-x and
+    eq:additive-variance-effects belong among the targets once claims.yaml defines them.
+
+- box: Random-mates-unrelated
+  justifies: [Unrelated-mates]
+  checks:
+    path_model: assumed
+    derived:
+      - lhs: {expr: 'cov(x_m, x_p; by=site)'}
+        rhs: {expr: '0'}
+        aggregate: mean
+        tolerance: {of: 'mean(p*q; over=sites)'}
+        error_scale: 'mean(p*q; over=sites) / (2*N_e)'
+      - lhs: {expr: 'mean(f)'}
+        rhs: {expr: '0'}
+        tolerance: {of: '1'}
+        error_scale: '1/(2*N_e)'
+  note: >-
+    The box's equation (the covariance of an individual's two alleles, D_{k/k}, in units of
+    p_k q_k) and its justification (the mean realized inbreeding coefficient). It shows that
+    Random-mating suffices for Unrelated-mates; under assortative mating it stays in force but is
+    not what the text relies on (D-0033).
+
+- box: GE-joint-indep-within
+  checks:
+    structural: {named: trait.env_independent_of_genetics}
+    path_model: assumed
+    derived:
+      - lhs: {expr: 'corr(h_m, e)'}
+        rhs: {expr: '0'}
+        on: {generation: each}
+      - lhs: {expr: 'corr(h_p, e)'}
+        rhs: {expr: '0'}
+        on: {generation: each}
+  note: >-
+    Measured through the genetic value each parental haplotype carries (the alleles weighted by
+    their effects). Not checked yet: a site-level summary (the per-site Corr[x_ik, e_i] against
+    the standard normal). Missing: a statistic that summarizes a by-site vector of z-scores.
+
+- box: GE-joint-indep-across
+  expect: {am_from_rm: violated, relatives_am: violated, relatives_am_uk: violated}
+  partial_ends:
+    - revoked_at: {quote: 'which breaks \assumptionid{GE-indep-across} and \assumptionid{GE-joint-indep-across}'}
+      pairs: [mates]
+      when: {breaks: revokes}
+  checks:
+    structural:
+      - pairs: all
+        predicate: {named: trait.env_independent_of_genetics}
+      - pairs: [mates]
+        predicate: {named: mating.no_assortment, args: {phase: all}}
+    path_model: {path: mating.copath, is_null: true}
+    derived:
+      - lhs: {expr: 'corr(h_m[i], e[j]; pairs=mates, members=parents)'}
+        rhs: {expr: '0'}
+      - lhs: {expr: 'corr(h_p[i], e[j]; pairs=mates, members=parents)'}
+        rhs: {expr: '0'}
+      - lhs: {expr: 'corr(h_m[i], e[j]; pairs=parent_offspring+full_siblings+grandparent_grandchild+avuncular+first_cousins+unrelated, members=anchored)'}
+        rhs: {expr: '0'}
+      - lhs: {expr: 'corr(h_p[i], e[j]; pairs=parent_offspring+full_siblings+grandparent_grandchild+avuncular+first_cousins+unrelated, members=anchored)'}
+        rhs: {expr: '0'}
+      - lhs: {expr: 'corr(e[i], h_m[j]; pairs=parent_offspring+full_siblings+grandparent_grandchild+avuncular+first_cousins+unrelated, members=anchored)'}
+        rhs: {expr: '0'}
+      - lhs: {expr: 'corr(e[i], h_p[j]; pairs=parent_offspring+full_siblings+grandparent_grandchild+avuncular+first_cousins+unrelated, members=anchored)'}
+        rhs: {expr: '0'}
+  note: >-
+    As GE-indep-across, at the level of each parental haplotype. Revoked for mates (D-0034); the
+    same caveat about lineal relatives and the mates' parents applies. The inventory's note that
+    eq:cov-geno-effects needs joint independence from the whole genotype matrix (Q2) is not
+    tested by these pairwise correlations.
+
+- box: Effects-second-moment-var-constant
+  justifies: [Many-variants]
+  checks:
+    structural: {named: effects.frequency_form}
+    path_model: assumed
+    derived:
+      - lhs: {expr: 'cov(log(beta**2), log(2*p*q); over=sites, sites=causal) / var(log(2*p*q); over=sites, sites=causal)'}
+        rhs: {expr: 'alpha'}
+        tolerance: {abs: 0.1}
+  note: >-
+    The derived check is the slope of log beta_k^2 on log 2 p_k q_k across causal sites, against
+    the spec's alpha. Its tolerance is absolute (0.1 in the exponent) because alpha may be 0.
+
+- box: Effects-second-moment-covar
+  checks:
+    structural: {named: effects.independent_across_sites}
+    path_model: assumed
+    derived:
+      - lhs: {expr: '(count(beta_std; over=sites, sites=causal) * mean(beta_std; over=sites, sites=causal)**2 - mean(beta_std**2; over=sites, sites=causal)) / (count(beta_std; over=sites, sites=causal) - 1)'}
+        rhs: {expr: '0'}
+        tolerance: {of: 'mean(beta_std**2; over=sites, sites=causal)'}
+  note: >-
+    The derived check is the mean cross-product of standardized effects over distinct pairs of
+    causal sites, ((sum b)^2 - sum b^2) / (M (M - 1)), in units of the mean squared effect.
+
+- box: Effects-genotype-independence
+  expect: {am_from_rm: violated, relatives_am: violated, relatives_am_uk: violated}
+  ends:
+    revoked_at: {quote: 'We now explicitly revoke the \assumptionid{Random-mating} assumption.'}
+  provisional: >-
+    Its related text says "no assortative mating", so it is revoked with Random-mating (D-0034)
+    until Section 3 states what holds under assortative mating.
+  checks:
+    structural:
+      all:
+        - {named: effects.from_reference_frequency}
+        - {named: mating.no_assortment, args: {phase: all}}
+        - {named: mating.no_selection, args: {phase: all}}
+    path_model: assumed
+  note: >-
+    Not checked yet: the measured leak of effect sizes into genotypes under assortative mating
+    (the cross-site genotype covariance regressed on beta_k beta_l). Missing: a statistic over
+    site pairs regressed on effect products (D_matrix is limited to a sample of sites).
+
+- box: Effects-alpha-minus-one
+  justifies: [Many-variants]
+  checks:
+    structural: {named: effects.frequency_form, args: {alpha: -1}}
+    path_model: assumed
+    derived:
+      - lhs: {expr: 'cov(log(beta**2), log(2*p*q); over=sites, sites=causal) / var(log(2*p*q); over=sites, sites=causal)'}
+        rhs: {expr: '-1'}
+        tolerance: {abs: 0.1}
+
+- box: Many-variants
+  checks:
+    path_model: assumed
+    derived:
+      - lhs: {expr: 'var(g)'}
+        rhs: {expr: 'sum(2*p*q*beta**2; over=sites)'}
+        on: {generation: 0}
+  note: >-
+    Read as V_A close to its expectation sum_k 2 p_k q_k beta_k^2 = M sigma_beta^2 in the base
+    generation. With the scenarios' genic calibration the effects are scaled so that the genic
+    variance is the spec's variance, which removes the variance over effect draws by
+    construction; what remains is the linkage-disequilibrium part. Not checked yet: the
+    justification's prediction Var[V_A | X] / E[V_A | X]^2 = (kappa - 3 + 2 mean LD score) / M
+    (result R40). Missing: effect redraws on fixed genomes (replicate level `traits`) and a
+    kappa function.
+
+- box: Kinship-screened
+  checks:
+    path_model: assumed
+    derived:
+      - lhs: {expr: 'y[i]*y[j]'}
+        rhs: {expr: 'V_A * A'}
+        relation: '≈'
+        mode: conditional
+        also: ['Theta']
+        pairs: parent_offspring+full_siblings+grandparent_grandchild+avuncular+first_cousins+unrelated
+        members: anchored
+  note: >-
+    The screening test of design section 4.3: regress y_i y_j on the genotypic similarity A_ij
+    with the realized kinship Theta_ij as an extra regressor, whose coefficient must be 0. The
+    coefficient of A against V_A is the document's eq:cov-grm, an approximation, hence the
+    approximate relation. One regression per relation.
+
+- box: Degree-screened
+  status: todo
+  reason: >-
+    The test regresses y_i y_j on pi_ij with the genetic degree as an extra regressor, across
+    relations with different degrees at similar kinship. Missing: an index set that pools several
+    relations into one regression; a relation set gives one regression per relation, within which
+    the degree is constant and its coefficient undefined.
+  checks:
+    path_model: assumed
+
+# ------------------------------------------------------------------------------------------------
+# Section 3, Additive genetics under assortative mating
+# ------------------------------------------------------------------------------------------------
+- box: Primary-AM
+  justifies: [I5, I6, I7]
+  expect: {am_from_rm: holds, relatives_am: holds, relatives_am_uk: holds}
+  checks:
+    structural:
+      all:
+        - {named: mating.is_primary_am, args: {phase: last}}
+        - {named: mating.assortment_constant}
+    path_model: {path: mating.copath.on, equals: y, default: null}
+    derived:
+      - lhs: {expr: 'corr(y[i], y[j]; pairs=mates, members=parents)'}
+        rhs: {expr: '0'}
+        relation: '!='
+  note: >-
+    rho_y is the measured mates' correlation (D-0009); the derived check says only that it is
+    credibly nonzero. Assortment through a rank-matching index reaches the requested r only
+    approximately, which is why rho_y is measured rather than read from the spec.
+
+- box: No-convergence
+  checks:
+    structural: {capability: values_change_after_birth}
+    path_model: assumed
+
+# ------------------------------------------------------------------------------------------------
+# Implicit assumptions (inventory section 2.4)
+# ------------------------------------------------------------------------------------------------
+- implicit: I1
+  quote: 'The randomness we''re modeling is driven by our uncertainty in distinguishing individual variants.'
+  statement: >-
+    Expectations average over individuals of one population (and over variants for effect sizes):
+    V_A is the variance of a random individual's genetic value given the genotypes and effects.
+  checks:
+    path_model: assumed
+  note: >-
+    A reading, not a check: convention expectation: within_population (V5) in document.yaml.
+    Every derived check in this translation is a moment over the individuals (or sites) of one
+    simulated population, judged across replicates.
+
+- implicit: I2
+  quote: 'since the mates are themselves the offspring of random mating'
+  statement: >-
+    The base generation (the first mates of Section 3) is in Hardy-Weinberg and linkage
+    equilibrium: Var[x_ik] = 2 p_k q_k and no covariance between variants.
+  checks:
+    structural:
+      all:
+        - {named: founders.in_equilibrium}
+        - {named: genome.is_unlinked}
+        - {named: mating.is_random, args: {phase: first}}
+    path_model: assumed
+    derived:
+      - lhs: {expr: 'cov(x_m, x_p; by=site)'}
+        rhs: {expr: '0'}
+        aggregate: mean
+        tolerance: {of: 'mean(p*q; over=sites)'}
+        on: {generation: 0}
+      - lhs: {expr: 'var(g)'}
+        rhs: {expr: 'sum(2*p*q*beta**2; over=sites)'}
+        on: {generation: 0}
+  note: >-
+    Measured at document time t = 0: Hardy-Weinberg as D_{k/k} = 0 on average, and linkage
+    equilibrium weighted by the effects as V_A equal to the genic variance (C5). Not checked
+    yet: the unweighted off-diagonal D_kl and D_{k/l}. Missing: a reduced form of the site-pair
+    disequilibrium over all pairs (D_matrix takes a sample of sites).
+
+- implicit: I3
+  quote: 'treat each founder allele as having its own independent effect that is completely uncorrelated with every other founder allele'
+  statement: >-
+    Founder alleles have uncorrelated states (no structure, linkage disequilibrium or
+    Hardy-Weinberg deviation among the founders), the stronger reading the text gives
+    Outbred-founders here (C4).
+  checks:
+    structural: {named: founders.in_equilibrium}
+    path_model: assumed
+
+- implicit: I4
+  quote: 'Therefore, without knowledge of genotypes, non-IBD allele pairs have an expected cross-product of $0$.'
+  statement: 'Allele pairs that are not identical by descent have zero expected cross-product.'
+  ends:
+    revoked_at: {quote: 'We now explicitly revoke the \assumptionid{Random-mating} assumption.'}
+  provisional: >-
+    The text derives it from Random-mating, so it is revoked with Random-mating (D-0034, "or a
+    variant") until Section 3 says otherwise; under assortative mating non-IBD alleles are
+    correlated.
+  checks:
+    structural: {named: mating.is_random, args: {phase: all}}
+    path_model: {path: mating.copath, is_null: true}
+  note: >-
+    Not checked yet: the mean of x^{(u)}_{ik} x^{(v)}_{jk} over allele pairs with
+    Theta^{(uv)}_{ijk} = 0, per relation. Missing: the per-site IBD indicator of a pair's two
+    alleles (Theta_uv at the site level) as a variable usable in `where=`.
+
+- implicit: I5
+  quote: 'any other correlations between mates'' values emerge from their association with the phenotype'
+  statement: 'Under primary assortative mating, all covariance between mates passes through the phenotype.'
+  status: todo
+  reason: >-
+    The check is that the cross-mate covariance matrix of (alleles, g, e, y) is rank one,
+    Cov[w_m, y_m] Cov[y_p, z_p] rho_y / V_Y. Missing: the registered function rank_one_fit of
+    design section 3.7.
+  checks:
+    path_model: assumed
+
+- implicit: I6
+  quote: 'Since mothers and fathers are exchangeable under \assumptionid{Primary-AM}'
+  statement: 'Mothers and fathers are exchangeable: swapping the roles of m and p leaves every covariance unchanged.'
+  checks:
+    path_model: assumed
+    derived:
+      - lhs: {expr: 'var(y[i]; pairs=mates, members=parents)'}
+        rhs: {expr: 'var(y[j]; pairs=mates, members=parents)'}
+      - lhs: {expr: 'var(h_m)'}
+        rhs: {expr: 'var(h_p)'}
+  note: >-
+    psgs's assortment is asymmetric by construction (females ranked by the index, males by r
+    times the index plus noise), so no predicate guarantees it. Measured as equal phenotypic
+    variances of mothers and fathers among mates, and equal variances of the genetic values of
+    the maternal and paternal haplotypes. Not checked yet: Cov[x^{(m)}_{ik}, x^{(p)}_{il}]
+    against Cov[x^{(p)}_{ik}, x^{(m)}_{il}]. Missing: a reduced form of the non-gametic
+    disequilibrium by parent of origin.
+
+- implicit: I7
+  quote: 'Note that $\rho_y$ does not change across generations'
+  statement: 'rho_y is the same in every generation of assortative mating.'
+  checks:
+    structural: {named: mating.assortment_constant}
+    path_model: {path: mating.copath.hold, in: [rho_y], default: rho_y}
+  note: >-
+    Structural only: every assortative phase uses the same assortment. Not checked yet: the
+    measured rho_y per generation against its mean over generations. Missing: a statistic for a
+    trend or spread across the generations of one replicate.
+
+- implicit: I8
+  quote: 'Like additive genetic variance, phenotypic variance can also vary across time'
+  statement: 'V_E is the same in every generation (V_Y^{(t)} = V_A^{(t)} + V_E).'
+  checks:
+    structural: {named: trait.environment_independent}
+    path_model: assumed
+  note: >-
+    Structural only: e is a fresh draw of fixed variance per individual. Not checked yet: var(e)
+    per generation against the founders' value. Missing: a way to compare one quantity across
+    generations within a check (each check has one `on`).
+
+- implicit: I9
+  quote: 'the following approximation assumes that the population''s mean genetic value'
+  statement: 'The population mean genetic value is close to zero.'
+  checks:
+    path_model: assumed
+    derived:
+      - lhs: {expr: 'mean(g)**2'}
+        rhs: {expr: '0'}
+        tolerance: {of: 'var(g)'}
+  note: >-
+    Judged by its effect on the step that uses it (the law of total variance in
+    eq:additive-variance-effects): the squared mean genetic value relative to V_A. psgs centers
+    genetic values on the reference frequencies, so a nonzero mean is drift. Swept under
+    Large-Ne.
+
+- implicit: I10
+  quote: 'which include all causal variants for the trait of interest'
+  statement: 'The M genotyped variants include every causal variant.'
+  checks:
+    path_model: assumed
+  note: >-
+    Holds by the translation's convention M: all_sites (every site is analyzed, and every
+    scenario makes every site causal); nothing to measure.
+
+- implicit: I11
+  quote: 'switches to primary assortative mating at generation $t=0$'
+  statement: 'Assortative mating starts at t = 0 from a randomly mating population.'
+  checks:
+    structural: {named: mating.is_random, args: {phase: first}}
+    path_model: assumed
+  note: >-
+    The assortative scenarios run random mating first and set the document's t = 0 at the first
+    assortative phase (generation_origin: {phase: 1}).
+
+- implicit: I12
+  quote: 'For clarity, we temporarily assume there are only two variants in the genome.'
+  statement: 'The genome has only two variants (temporary, Section 3.1.1).'
+  ends: {until: {quote: 'We also generalize from two variants to $M$ variants'}}
+  checks:
+    path_model: assumed
+  note: >-
+    The only explicitly temporary assumption. The simulation scenarios have many sites; the
+    results stated for two variants hold pairwise for any two of them.
+
+- implicit: I13
+  quote: 'We treat this expected IBD state as an estimate of the realized variant-specific IBD state.'
+  statement: 'The expected IBD state given the pedigree stands in for the realized one.'
+  checks:
+    path_model: assumed
+  note: >-
+    A reading, not a check: it fixes what "given the pedigree" means for the claims (hat
+    quantities are pedigree expectations; realized ones are measured).
