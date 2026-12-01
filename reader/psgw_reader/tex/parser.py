@@ -433,7 +433,8 @@ class Parser:
             self.parse_label(container)
             return True
         if name == "maketitle":
-            node = Node("title", title=self.st.title, date=self.st.date)
+            node = Node("title", title=self.st.title, date=self.st.date,
+                        date_text=self.st.date_text)
             self.take(node, "markup")
             out.append(node)
             return True
@@ -497,6 +498,15 @@ class Parser:
         """Commands with no web counterpart, plus the in-document definitions. True when
         handled."""
         t = self.peek()
+        if name == "setlength":
+            self.take(owner, "layout")
+            what = self.raw_group(owner, "layout").strip()
+            value = self.raw_group(owner, "layout").strip()
+            if what == "\\tabcolsep":
+                m = re.fullmatch(r"([\d.]+)\s*pt", value)
+                if m:
+                    ctx.style["tabcolsep_pt"] = float(m.group(1))
+            return True
         if name in LAYOUT:
             self.take(owner, "layout")
             if name in ("vspace", "hspace"):
@@ -535,7 +545,10 @@ class Parser:
             default = self.raw_optional(owner, "layout") if nargs_s else None
             body = self.raw_group(owner, "layout")
             if name == "renewcommand" and cname in ("\\arraystretch",):
-                ctx.style["arraystretch"] = body.strip()
+                try:
+                    ctx.style["arraystretch"] = float(body.strip())
+                except ValueError:
+                    raise self.error(f"\\arraystretch set to {body.strip()!r}", t)
                 return True
             if name == "renewcommand":
                 raise self.error(f"\\renewcommand{{{cname}}} is not supported (only "
@@ -682,7 +695,8 @@ class Parser:
 
     def parse_table(self, env: str, ctx: Ctx) -> Node:
         node = Node("table", env=env, size=ctx.style.get("size"),
-                    arraystretch=ctx.style.get("arraystretch"))
+                    arraystretch=ctx.style.get("arraystretch"),
+                    tabcolsep_pt=ctx.style.get("tabcolsep_pt"))
         self.take_begin(node, env)
         node["pos"] = self.raw_optional(node)
         spec = self.raw_group(node)
@@ -904,6 +918,14 @@ class Parser:
                     if "par" in stops:
                         break
                     raise self.error("\\input is not allowed here", t, "parse")
+                if name in SIZES:
+                    # A size switch inside running text holds to the end of its group.
+                    sz = Node("size", size=name)
+                    self.take(sz, "markup")
+                    self._eat_space_after_word(sz)
+                    sz.children = self.parse_inline(sz, ctx, stops, allow_display, allow_par)
+                    push(sz)
+                    break
                 push(self.parse_inline_command(owner, ctx, allow_par))
                 continue
             raise ConverterBug(f"unhandled token kind {k}")

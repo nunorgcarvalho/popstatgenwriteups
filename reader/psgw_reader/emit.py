@@ -218,39 +218,11 @@ class Emitter:
         return f'<div class="{cls}" data-source="{attr(src)}"></div>'
 
     def b_table(self, n: Node) -> str:
-        cols = n["columns"]
-        cls = ["tabular"]
-        if n.get("size"):
-            cls.append("size-" + n["size"])
-        colgroup = "".join(
-            f'<col style="width:{attr(c["width"])}">' if c.get("width") else "<col>" for c in cols)
-        head_n = n.get("head_rows") or 0
-        rows_html = []
-        for ri, row in enumerate(n.children):
-            cells = []
-            for ci, cell in enumerate(row.children):
-                c = cols[ci] if ci < len(cols) else {"align": "left"}
-                ccls = ["al-" + c["align"]]
-                if c.get("rule_left"):
-                    ccls.append("rule-left")
-                if c.get("rule_right"):
-                    ccls.append("rule-right")
-                tag = "th" if ri < head_n else "td"
-                cells.append(f'<{tag} class="{" ".join(ccls)}">'
-                             f'{self.inline(cell.children).strip()}</{tag}>')
-            rcls = []
-            if row.get("rule_above"):
-                rcls.append("rule-above")
-            if row.get("rule_below"):
-                rcls.append("rule-below")
-            rc = f' class="{" ".join(rcls)}"' if rcls else ""
-            rows_html.append(f"<tr{rc}>{''.join(cells)}</tr>")
-        thead = "".join(rows_html[:head_n])
-        tbody = "".join(rows_html[head_n:])
-        out = f'<table class="{" ".join(cls)}"><colgroup>{colgroup}</colgroup>'
-        if thead:
-            out += f"<thead>{thead}</thead>"
-        return out + f"<tbody>{tbody}</tbody></table>"
+        # One table model for the reader: the figure and table stage's (tables.py), with the
+        # cells typeset by this emitter's inline renderer.
+        from .tables import table_from_node, table_html
+        return table_html(table_from_node(n),
+                          render_cell=lambda cell, _src: self.inline(cell.children).strip())
 
     def b_glossary(self, n: Node) -> str:
         if GLOSSARY_RENDERER is not None:
@@ -299,6 +271,8 @@ class Emitter:
         if t == "revision":
             tag = "ins" if n["kind"] == "add" else "del"
             return f'<{tag} class="rev">{self.inline(n.children)}</{tag}>'
+        if t == "size":
+            return f'<span class="size-{n["size"]}">{self.inline(n.children)}</span>'
         if t == "adds":
             return f'<span class="adds">{self.inline(n.children)}</span>'
         if t == "linebreak":
