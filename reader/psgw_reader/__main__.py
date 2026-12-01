@@ -1,4 +1,4 @@
-"""``python -m psgw_reader {doctor,build,check}``: see reader/README.md."""
+"""``python -m psgw_reader {doctor,build,check,serve}``: see reader/README.md."""
 
 from __future__ import annotations
 
@@ -41,7 +41,14 @@ def main(argv: list[str] | None = None) -> int:
                             "verification/report/reader.json beside the document")
         p.add_argument("--glossary", type=Path, default=None,
                        help="the glossary.yaml (default: the one beside the .tex, if any)")
+    p = sub.add_parser("serve", help="serve a built site on 127.0.0.1, compressed, for port forwarding")
+    p.add_argument("site", type=Path, help="the site folder (with index.html)")
+    p.add_argument("--port", type=int, default=8000)
     args = ap.parse_args(argv)
+
+    if args.cmd == "serve":
+        from .serve import serve
+        return serve(args.site.resolve(), args.port)
 
     if args.cmd == "doctor":
         code, rows = build.doctor()

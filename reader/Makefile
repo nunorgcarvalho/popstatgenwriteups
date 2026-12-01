@@ -57,8 +57,9 @@ test-verify: node_modules/katex/package.json node_modules/playwright/package.jso
 shots: node_modules/playwright/package.json
 	node shots/shots.mjs $(SHOTS_OF)
 
+# 127.0.0.1 only, gzip-compressed; forward the port to view it from a laptop (README).
 serve:
-	$(PYTHON) -m http.server $(PORT) --directory $(OUT)
+	$(PYTHON) -m psgw_reader serve $(OUT) --port $(PORT)
 
 clean:
 	rm -rf $(OUT)
