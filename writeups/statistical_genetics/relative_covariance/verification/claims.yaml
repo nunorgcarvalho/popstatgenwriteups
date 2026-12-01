@@ -1,7 +1,8 @@
 # Claims and definitions of relative_covariance.tex (v2, branch restructure).
 # Format: popstatgensim docs/architecture/integration_design.md, sections 4.3, 4.5 and 5.3 to 5.8.
 # Inventory: popstatgensim docs/integration/psgw_v2_inventory.md, Part 3 (results R1-R64 and the
-# 41 definition labels). Each entry carries its inventory R-number in the comment above it.
+# 41 definition labels) and Part 6 (4bfcd8a: R65-R99, eq:Me-def; R49, R51 and R54 removed). Each
+# entry carries its inventory R-number in the comment above it.
 #
 # Conventions of this file:
 # - A claim anchored by a label has that label as its id (so sweeps can name it as a target,
@@ -23,6 +24,14 @@
 #   takes the kinds it evaluates.
 # - Claims whose symbols have no psgs binding (`to_do` in symbols.yaml) stay active; they come out
 #   not_applicable with that reason.
+# - Statements about pairs of sites (k, l) are not lowered to site-pair requests (design 5.8): such
+#   a claim is either `status: todo`, or written as its effect-weighted reduced form, the sum over
+#   l of beta_l times it, through the haplotype values h_m, h_p (sum_l beta_l D_{k/l} is
+#   cov(x_m, h_p; by=site), and sum_{l != k} beta_l D_kl is cov(x_m, h_m; by=site) - beta p q).
+#   A claim relating two generations (t and t+1) gives `on_symbol` for the symbols measured at
+#   every generation, so that the literal and offset generations of the document select and shift.
+# - Claims in sec:am-compounding and sec:am-equilibrium are provisional (V19: the user marks those
+#   sections as not fully revised, L1789); their notes say so, since a claim has no `provisional`.
 
 claims:
 
@@ -149,7 +158,7 @@ claims:
     label: 'fig:step-sib'
     lhs: {expr: 'mean(d_mu; pairs=mates)'}
     rhs: {expr: '1'}
-    scenarios: [fig_step_sib, pm_fig_step_sib]
+    scenarios: [fig_step_sib]
     methods: [pedigree]
     rests_on: [No-mating-loops]
     note: 'Caption: each parent is at mating distance 1 from their own mate.'
@@ -331,15 +340,6 @@ claims:
     rests_on: [No-recent-mutation]
 
   # R14: the inbreeding coefficient as a genome average (identities over individuals).
-  - label: 'eq:inbreeding'
-    lhs: 'f_i'
-    rhs: '\frac{1}{M} \sum_{k=1}^{M} \Theta^{(mp)}_{iik}'
-    for: {i: individuals}
-    scenarios: [rm]
-    methods: [self]
-    rests_on: []
-    note: 'The first line (f_i := 2 Theta_ii - 1) is a definition (listed under definitions).'
-
   - id: R14/site-average
     quote: '$f_i = \frac{1}{M} \sum_{k=1}^{M} f_{ik}$'
     lhs: 'f_i'
@@ -348,6 +348,11 @@ claims:
     scenarios: [rm]
     methods: [self]
     rests_on: []
+    note: >-
+      Also carries the last line of eq:inbreeding, f_i = (1/M) sum_k Theta^{(mp)}_{iik}: the IBD
+      state of a unit with itself is the per-site inbreeding state, Theta^{(mp)}_{iik} = f_ik
+      (L747), so the two say the same thing and eq:inbreeding has no claim of its own (its display
+      is covered under definitions).
 
   # (new since the inventory) The structural equation of founder alleles.
   - label: 'eq:founder-transmit'
@@ -522,7 +527,7 @@ claims:
     lhs: '\widehat\Theta_{ij}'
     rhs: '\frac14 \, |\Cset(i,j)| \; 2^{- |\Cpath(i,j)|}'
     for: {'(i, j)': degree_classes}
-    scenarios: [relatives_rm_uk, pm_fig_ibd_cousins]
+    scenarios: [relatives_rm_uk]
     methods: [self]
     rests_on: [Outbred-founders, Unrelated-mates, Max-MRCAs]
     note: >-
@@ -535,7 +540,7 @@ claims:
     lhs: '\widehat\Theta_{ij}'
     rhs: '\tfrac12\, 2^{-\ddeg_{ij}}'
     for: {'(i, j)': degree_classes}
-    scenarios: [relatives_rm_uk, pm_fig_ibd_cousins]
+    scenarios: [relatives_rm_uk]
     methods: [self]
     rests_on: [Outbred-founders, Unrelated-mates, Max-MRCAs]
     note: >-
@@ -558,12 +563,12 @@ claims:
     quote: 'Four such possible coalescence paths exist, each of length 4.'
     lhs: {expr: 'mean(n_cpaths; pairs=first_cousins)'}
     rhs: {expr: '4'}
-    scenarios: [rm, fig_ibd_cousins, pm_fig_ibd_cousins]
+    scenarios: [rm, fig_ibd_cousins]
     methods: [self, pedigree]
     rests_on: [Outbred-founders, Unrelated-mates, Max-MRCAs]
     note: >-
-      Prose (escape hatch). Exact on fig_ibd_cousins, whose only first cousins are i and j;
-      pm_fig_ibd_cousins is their g-level path model.
+      Prose (escape hatch). Exact on fig_ibd_cousins, whose only first cousins are i and j. A
+      count of coalescence paths is not path analysis, so no path model is listed (design 7).
 
   - id: R26/length
     quote: 'Four such possible coalescence paths exist, each of length 4.'
@@ -659,12 +664,16 @@ claims:
   - id: R29/ibd
     quote: '\Cov[x^{(m)}_{ik},x^{(p)}_{ik}] = p_k q_k \; \E[ \IBD(x^{(m)}_{ik},x^{(p)}_{ik}) ]'
     lhs: '\Cov[x^{(m)}_{ik},x^{(p)}_{ik}]'
-    rhs: 'p_k q_k \; \E[ \IBD(x^{(m)}_{ik},x^{(p)}_{ik}) ]'
+    rhs: {expr: 'p*q*mean(f_site; by=site)'}
     for: {i: individuals, k: sites}
     aggregate: regression
     scenarios: [rm]
     methods: [simulation]
     rests_on: [No-recent-mutation, Outbred-founders, I3, I4]
+    note: >-
+      IBD(x^(m)_ik, x^(p)_ik) is the IBD state of a unit with itself, the per-site inbreeding state
+      f_ik (f_site), so the right side is written through it. It then says what R29 says; both are
+      kept because they anchor two lines of the text.
 
   # R30: expected inbreeding of the offspring of random mates (in the Random-mates-unrelated box;
   # the box's own "approximately 0" is that approximation's derived check).
@@ -993,74 +1002,6 @@ claims:
       holds by construction; its content is the nominal value beside it (the spec's r) and I7
       (constant across generations), which is that implicit assumption's own check.
 
-  # R49: tab:am-pair-within (table cells, escape hatch), generalized from two variants to M.
-  - id: 'tab:am-pair-within'
-    label: 'tab:am-pair-within'
-    lhs: {expr: 'var(x; by=site)'}
-    rhs: {expr: '2*p*q'}
-    aggregate: regression
-    options: {on: {generation: 0}}
-    scenarios: [am_from_rm, pm_mates_t0_alleles]
-    methods: [simulation, symbolic]
-    rests_on: [I2, Independent-assortment, Constant-fitness]
-    note: >-
-      Cell Var[x_ik] = 2 p_k q_k at t = 0 (the text cites Random-mating for the mates' parents,
-      written here as I2). The zero covariance between variants is I2's own check.
-
-  - id: 'tab:am-pair-within/x-g'
-    label: 'tab:am-pair-within'
-    lhs: {expr: 'cov(x, g; by=site)'}
-    rhs: {expr: '2*p*q*beta'}
-    aggregate: regression
-    options: {on: {generation: 0}}
-    scenarios: [am_from_rm, pm_mates_t0_alleles]
-    methods: [simulation, symbolic]
-    rests_on: [I2, Independent-assortment, Constant-fitness, Additivity, Linearity]
-    note: 'Cell Cov[x_ik, g_i] = 2 p_k q_k beta_k (additive reading of g).'
-
-  - id: 'tab:am-pair-within/g'
-    label: 'tab:am-pair-within'
-    lhs: {expr: 'var(g)'}
-    rhs: {expr: 'V_A0'}
-    options: {on: {generation: 0}}
-    scenarios: [am_from_rm, pm_mates_t0]
-    methods: [simulation, symbolic]
-    rests_on: [I2, Independent-assortment, Constant-fitness]
-    note: >-
-      Cell Var[g_i] = V_A^(0): realized variance against the genic V_A0 (convention V_A0:
-      genic); they agree only under I2. Additive reading of g and V_A0.
-
-  - id: 'tab:am-pair-within/g-e'
-    label: 'tab:am-pair-within'
-    lhs: {expr: 'cov(g, e)'}
-    rhs: {expr: '0'}
-    tolerance: {of: 'var(y)'}
-    options: {on: {generation: 0}}
-    scenarios: [am_from_rm, pm_mates_t0]
-    methods: [simulation, symbolic]
-    rests_on: [GE-indep-within]
-    note: 'Cell Cov[g_i, e_i] = 0.'
-
-  - id: 'tab:am-pair-within/g-y'
-    label: 'tab:am-pair-within'
-    lhs: {expr: 'cov(g, y)'}
-    rhs: {expr: 'V_A0'}
-    options: {on: {generation: 0}}
-    scenarios: [am_from_rm, pm_mates_t0]
-    methods: [simulation, symbolic]
-    rests_on: [I2, GE-indep-within, Additive-phenotype]
-    note: 'Cell Cov[g_i, y_i] = V_A^(0) (genic). Additive reading of V_A0.'
-
-  - id: 'tab:am-pair-within/e-y'
-    label: 'tab:am-pair-within'
-    lhs: {expr: 'cov(e, y)'}
-    rhs: {expr: 'V_E'}
-    options: {on: {generation: 0}}
-    scenarios: [am_from_rm, pm_mates_t0]
-    methods: [simulation, symbolic]
-    rests_on: [GE-indep-within, Additive-phenotype]
-    note: 'Cell Cov[e_i, y_i] = V_E.'
-
   # R50: the leg rule, for one instance of its metavariables (w = g of the mother, z = e of the
   # father); the full rank-one statement is implicit I5's check.
   - id: 'eq:leg-rule'
@@ -1070,83 +1011,65 @@ claims:
     options: {on: {generation: 0}}
     scenarios: [am_from_rm, pm_mates_t0]
     methods: [simulation, symbolic]
-    rests_on: [Primary-AM, I5]
+    rests_on: [Primary-AM, I5, I15, Founder-equilibrium]
     note: >-
       w_m and z_p are metavariables (any variable of either mate), so the display cannot be
       quoted as a claim; this instance is written with the escape hatch, at t = 0, with
-      rho_y / V_Y^(0) as the measured mates' correlation over the measured var(y).
+      rho_y / V_Y^(0) as the measured mates' correlation over the measured var(y). Its other
+      instances are R52/leg, R53 and R53/environments (the tables it pointed to before 4bfcd8a,
+      tab:am-pair-within and tab:am-pair-between, are gone).
 
-  # R51: tab:am-pair-between, cells not covered by R52-R54 (escape hatch, t = 0).
-  - id: 'tab:am-pair-between'
-    label: 'tab:am-pair-between'
-    lhs: {expr: 'cov(x[i], g[j]; pairs=mates, by=site)'}
-    rhs: {expr: '2*p*q*beta*V_A0*corr(y[i], y[j]; pairs=mates) / V_Y0'}
-    aggregate: regression
-    options: {on: {generation: 0}}
-    scenarios: [am_from_rm, pm_mates_t0_alleles]
-    methods: [simulation, symbolic]
-    rests_on: [Primary-AM, I5, I2]
-    note: 'Cell (x_mk, g_p) = 2 p_k q_k beta_k V_A0 x rho_y / V_Y0. Additive reading of g and V_A0.'
-
-  - id: 'tab:am-pair-between/g-e'
-    label: 'tab:am-pair-between'
-    lhs: {expr: 'cov(g[i], e[j]; pairs=mates)'}
-    rhs: {expr: 'V_A0 * V_E * corr(y[i], y[j]; pairs=mates) / V_Y0'}
-    options: {on: {generation: 0}}
-    scenarios: [am_from_rm, pm_mates_t0]
-    methods: [simulation, symbolic]
-    rests_on: [Primary-AM, I5, I2]
-    note: 'Cell (g_m, e_p) = V_A0 V_E x rho_y / V_Y0 (the transposed cell is R53).'
-
-  - id: 'tab:am-pair-between/e-y'
-    label: 'tab:am-pair-between'
-    lhs: {expr: 'cov(e[i], y[j]; pairs=mates)'}
-    rhs: {expr: 'V_E * corr(y[i], y[j]; pairs=mates)'}
-    options: {on: {generation: 0}}
-    scenarios: [am_from_rm, pm_mates_t0]
-    methods: [simulation, symbolic]
-    rests_on: [Primary-AM, I5]
-    note: 'Cell (e_m, y_p) = V_E V_Y0 x rho_y / V_Y0.'
-
-  - id: 'tab:am-pair-between/y-y'
-    label: 'tab:am-pair-between'
-    lhs: {expr: 'cov(y[i], y[j]; pairs=mates)'}
-    rhs: {expr: 'V_Y0 * corr(y[i], y[j]; pairs=mates)'}
-    options: {on: {generation: 0}}
-    scenarios: [am_from_rm, pm_mates_t0]
-    methods: [simulation, symbolic]
-    rests_on: [Primary-AM, I6]
-    note: >-
-      Cell (y_m, y_p) = (V_Y0)^2 x rho_y / V_Y0. True when both mates have variance V_Y0, which
-      psgs's asymmetric mechanism need not give (implicit I6).
-
-  # R52: Result 1, cross-mate covariance of genotypes at two variants.
+  # R52: Result 1, cross-mate covariance of alleles at two variants (rewritten at 4bfcd8a).
   - id: R52
-    quote: '$\Cov[\,x_{mk},\, x_{pl}\,] = 4p_k q_k\,p_l q_l\,\beta_k\beta_l\,\rho_y/\VYo \neq 0$'
-    latex: '\Cov[\,x_{mk},\, x_{pl}\,] = 4p_k q_k\,p_l q_l\,\beta_k\beta_l\,\rho_y/\VYo \neq 0'
-    sides: [0, 1]
-    for: {'(m, p)': mates, t: generations, k: sites, l: sites}
-    aggregate: regression
+    quote: '$\Cov[\,x^{(u)}_{mk},\, x^{(v)}_{pl}\,] = p_k q_k\,p_l q_l\,\beta_k\beta_l\,\rho_y/\VYo$'
+    status: todo
+    reason: >-
+      A statement about pairs of sites across two individuals: design 5.8 does not lower it to a
+      site-pair request, and psgs has no cross-individual site-pair statistic. Its parts are
+      checked elsewhere: the leg Cov[x^(u)_mk, y_m] = p_k q_k beta_k by R52/leg, and the sum over
+      k, l weighted by beta_k beta_l (Cov[g_m, g_p] = rho_y (V_A^(0))^2 / V_Y^(0)) by eq:rhog-t at
+      t = 0 (R54/variant-sum, which checked it before, went with its text at 4bfcd8a).
+    lhs: '\Cov[\,x^{(u)}_{mk},\, x^{(v)}_{pl}\,]'
+    rhs: 'p_k q_k\,p_l q_l\,\beta_k\beta_l\,\rho_y/\VYo'
+    for: {'(m, p)': mates, u: origins, v: origins, k: sites, l: sites, t: generations}
     options: {on: {generation: 0}, generations: [0]}
-    scenarios: [am_from_rm, pm_mates_t0_alleles]
-    methods: [simulation, symbolic]
-    rests_on: [Primary-AM, I5, I2]
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [Primary-AM, I5, I15, Founder-equilibrium]
     note: >-
-      Over site pairs (k, l), regressed on 4 p_k q_k p_l q_l beta_k beta_l (slope rho_y / V_Y0,
-      inventory R52); site pairs grow as M^2, so a sample of sites is needed at full size. The
-      "!= 0" follows when rho_y != 0. t = 0 only.
+      At 4bfcd8a Result 1 is at the allele level; the old genotype form is the sum over u, v (4
+      times this). "Non-zero for every pair of variants" follows when rho_y != 0. The symbolic
+      method is not listed while the entry is todo: pm_mates_t0_alleles is pathMgr's standardized
+      allele motif, on which an allele claim is not_applicable (design 7, scale of alleles).
+
+  # R52/leg (R52's first statement): the mates' allele-phenotype covariance at t = 0.
+  - id: R52/leg
+    quote: '$\Cov[\,x^{(u)}_{mk},\, y_m\,] = p_k q_k \gamma^{(0)}_k = p_k q_k \beta_k$'
+    latex: '\Cov[\,x^{(u)}_{mk},\, y_m\,] = p_k q_k \gamma^{(0)}_k = p_k q_k \beta_k'
+    sides: [0, 2]
+    for: {'(m, p)': mates, u: origins, k: sites}
+    aggregate: regression
+    on: {generation: 0}
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [Founder-equilibrium, GE-joint-indep-within, I15]
+    note: >-
+      Over sites, regressed on p_k q_k beta_k (slope 1), among the mothers of the t = 0 mate pairs
+      (the father's side is the same by I6); the middle side is the definition of gamma with R66.
 
   # R53: Result 2.
   - id: R53
-    quote: '$\Cov[\,e_m,\, g_p\,] = \VAo V_E \,\rho_y/\VYo \neq 0$'
-    latex: '\Cov[\,e_m,\, g_p\,] = \VAo V_E \,\rho_y/\VYo \neq 0'
-    sides: [0, 1]
+    quote: '$\Cov[\,e_m,\, g_p\,] = \VAo V_E \,\rho_y/\VYo$'
+    lhs: '\Cov[\,e_m,\, g_p\,]'
+    rhs: '\VAo V_E \,\rho_y/\VYo'
     for: {'(m, p)': mates, t: generations}
     options: {on: {generation: 0}, generations: [0]}
     scenarios: [am_from_rm, pm_mates_t0]
     methods: [simulation, symbolic]
-    rests_on: [Primary-AM, I5, I2]
-    note: 'Additive reading of V_A0 (and of g through e = y - g).'
+    rests_on: [Primary-AM, I5, I15, Founder-equilibrium]
+    note: >-
+      Additive reading of V_A0 (and of g through e = y - g). At 4bfcd8a the "\neq 0" and the
+      sentence that it breaks GE-indep-across are gone (inventory E1).
 
   - id: R53/environments
     quote: '$\Cov[\,e_m,\, e_p\,] = V_E^2\,\rho_y/\VYo$'
@@ -1156,35 +1079,15 @@ claims:
     options: {on: {generation: 0}, generations: [0]}
     scenarios: [am_from_rm, pm_mates_t0]
     methods: [simulation, symbolic]
-    rests_on: [Primary-AM, I5]
-
-  # R54: Result 3, mates' genetic correlation at t = 0, and the sum over variant pairs.
-  - id: R54
-    quote: '$\rhogo \,=\, \Corr[\,g_m,\, g_p\,] \,=\, \frac{(\VAo)^2 \rho_y/\VYo}{\VAo} \,=\, \rho_y\,\frac{\VAo}{\VYo} \,=\, \rho_y\,\hsqo . $'
-    latex: '\rhogo \,=\, \Corr[\,g_m,\, g_p\,] \,=\, \frac{(\VAo)^2 \rho_y/\VYo}{\VAo} \,=\, \rho_y\,\frac{\VAo}{\VYo} \,=\, \rho_y\,\hsqo'
-    sides: [1, 3]
-    for: {'(m, p)': mates, t: generations}
-    options: {on: {generation: 0}, generations: [0]}
-    scenarios: [am_from_rm, pm_mates_t0]
-    methods: [simulation, symbolic]
-    rests_on: [Primary-AM, I5, I2, GE-indep-within]
-    note: >-
-      Additive reading of g and V_A0. The last equality (rho_y h^2_0) restates the definition
-      of h^2 (to_do).
-
-  - id: R54/variant-sum
-    quote: '$\sum_{k}\sum_{l}\beta_k\beta_l \cdot 4p_k q_k\,p_l q_l\,\beta_k\beta_l\,\rho_y/\VYo = \big(\sum_k 2p_k q_k\,\beta_k^2\big)^2\rho_y/\VYo = (\VAo)^2\rho_y/\VYo$'
-    latex: '\sum_{k}\sum_{l}\beta_k\beta_l \cdot 4p_k q_k\,p_l q_l\,\beta_k\beta_l\,\rho_y/\VYo = \big(\sum_k 2p_k q_k\,\beta_k^2\big)^2\rho_y/\VYo = (\VAo)^2\rho_y/\VYo'
-    sides: [0, 2]
-    for: {t: generations}
-    options: {on: {generation: 0}, generations: [0]}
-    scenarios: [am_from_rm, pm_mates_t0_alleles]
-    methods: [self, symbolic]
-    rests_on: []
-    note: 'An algebraic identity given the genic V_A0 (true by construction).'
+    rests_on: [Primary-AM, I5, I15, Founder-equilibrium]
 
   # R55: genotype covariance from the disequilibrium coefficients.
   - label: 'eq:x-from-D'
+    status: todo
+    reason: >-
+      A statement about pairs of sites (k, l): design 5.8 does not lower it to a site-pair request.
+      Its diagonal (k = l) is Var[x_ik] = 2 (p_k q_k + D_k/k), and its effect-weighted sum over l is
+      the step behind eq:gamma-from-D and eq:VA-from-gamma, which are checked.
     lhs: '\Cov[\,x_{ik},\, x_{il}\,]'
     rhs: '2\big(D^{(t)}_{kl} + D^{(t)}_{k/l}\big)'
     for: {t: generations, i: individuals, k: sites, l: sites}
@@ -1210,12 +1113,17 @@ claims:
   # R57: the allelic marginal effect from the disequilibrium coefficients.
   - label: 'eq:gamma-from-D'
     lhs: '\gamma^{(t)}_k'
-    rhs: '\beta_k + \frac{1}{p_k q_k}\Big(\sum_{l \neq k} \beta_l\, D^{(t)}_{kl} + \sum_{l=1}^{M} \beta_l\, D^{(t)}_{k/l}\Big)'
+    rhs: {expr: 'beta + (cov(x_m, h_m; by=site) - beta*p*q + cov(x_m, h_p; by=site)) / (p*q)'}
     for: {t: generations, k: sites}
     aggregate: regression
     scenarios: [am_from_rm]
     methods: [simulation]
     rests_on: [GE-joint-indep-within, I6, Additivity, Linearity]
+    note: >-
+      The last line, with its two sums over distinct sites written through the haplotype values
+      (design 5.8): sum_l beta_l D_{k/l} is cov(x_m, h_p; by=site), and sum_{l != k} beta_l D_kl is
+      cov(x_m, h_m; by=site) - beta_k p_k q_k (D_kk = p_k q_k, eq:D-gametic). The maternal allele
+      stands for both (I6).
 
   # R58: additive variance from the marginal effects.
   - label: 'eq:VA-from-gamma'
@@ -1230,6 +1138,7 @@ claims:
   # R59: phenotypic variance and heritability over generations.
   - id: R59
     quote: '$\VYt = \VAt + V_E$'
+    near: 'eq:hsq-t'
     lhs: '\VYt'
     rhs: '\VAt + V_E'
     for: {t: generations}
@@ -1300,6 +1209,712 @@ claims:
     note: 'The zero covariance between the two segregation residuals (the "+ 0" of the second line).'
 
   # ==========================================================================================
+  # Section 3.2, First generation of mates (sec:am-first-gen-mates, 4bfcd8a)
+  # ==========================================================================================
+  # Document time t = 0 is psgs's founder generation (reading V16 (a), scenarios.yaml): every
+  # claim below is measured at a literal generation (`on`) or over generations with `on_symbol`.
+
+  # R65: the founders' disequilibrium coefficients (Founder-equilibrium in terms of D).
+  - id: 'eq:D-gen0'
+    label: 'eq:D-gen0'
+    lhs: {expr: 'beta*(cov(x_m, h_m; by=site) - beta*p*q)'}
+    rhs: {expr: '0'}
+    aggregate: mean
+    tolerance: {of: 'mean(beta**2*p*q; over=sites)'}
+    on: {generation: 0}
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [Founder-equilibrium]
+    note: >-
+      D^(0)_kl = 0 for k != l, in its effect-weighted reduced form (a statement about pairs of
+      sites, design 5.8): beta_k sum_{l != k} beta_l D^(0)_kl, which is beta_k (cov(x_m, h_m) -
+      beta_k p_k q_k), against 0 in units of the diagonal term beta_k^2 p_k q_k. The weighting
+      keeps a disequilibrium aligned with the effects, which assortment creates, from averaging
+      out. The unweighted site pairs are Founder-equilibrium's own derived check (a sample).
+
+  - id: 'eq:D-gen0/nongametic'
+    label: 'eq:D-gen0'
+    lhs: {expr: 'beta*cov(x_m, h_p; by=site)'}
+    rhs: {expr: '0'}
+    aggregate: mean
+    tolerance: {of: 'mean(beta**2*p*q; over=sites)'}
+    on: {generation: 0}
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [Founder-equilibrium]
+    note: >-
+      D^(0)_{k/l} = 0 for all k, l, in the same effect-weighted reduced form: beta_k sum_l beta_l
+      D^(0)_{k/l} = beta_k cov(x_m, h_p) against 0.
+
+  # R66: the founders' marginal effects.
+  - id: R66
+    quote: '\gamma^{(0)}_k = \beta_k'
+    near: 'eq:D-gen0'
+    lhs: '\gamma^{(0)}_k'
+    rhs: '\beta_k'
+    for: {k: sites}
+    aggregate: regression
+    on: {generation: 0}
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [Founder-equilibrium, GE-joint-indep-within]
+    note: 'Over sites, regressed on beta_k (slope 1). Follows from eq:gamma-from-D with eq:D-gen0.'
+
+  # R67: gamma = beta is the equilibrium under random mating.
+  - id: R67
+    quote: 'Our subsequent derivations will show that this is the equilibrium state of the population under random mating'
+    lhs: {expr: 'gamma'}
+    rhs: {expr: 'beta'}
+    aggregate: regression
+    scenarios: [rm]
+    methods: [simulation]
+    rests_on: [AM-equilibrium]
+    note: >-
+      The simulation instance: under random mating (rm, rho_y = 0) the marginal effects stay at
+      the effect sizes in the latest generation, regressed over sites (slope 1). rm does not mate
+      assortatively, so it is outside Primary-AM, which is in force here; the result is a
+      limiting case (rho_y = 0) and is reported as such. Not written: the symbolic instance,
+      eq:gamma-eq and eq:D-eq at rho_y = 0, which needs the equilibrium symbols (G19, P4) and an
+      equilibrium path model.
+
+  # ==========================================================================================
+  # Section 3.3, First generation of offspring (sec:am-first-gen-offspring, 4bfcd8a)
+  # ==========================================================================================
+
+  # R69: no gametic disequilibrium in generation 1.
+  - id: 'eq:D-gen1-gametic'
+    label: 'eq:D-gen1-gametic'
+    lhs: {expr: 'beta*(cov(x_m, h_m; by=site) - beta*p*q)'}
+    rhs: {expr: '0'}
+    aggregate: mean
+    tolerance: {of: 'mean(beta**2*p*q; over=sites)'}
+    on: {generation: 1}
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [Founder-equilibrium, Segregation, Independent-assortment]
+    note: >-
+      D^(1)_kl = 0 for k != l, in the effect-weighted reduced form of eq:D-gen0 (a statement about
+      site pairs, design 5.8).
+
+  # R70: non-gametic disequilibrium in generation 1, two forms.
+  - id: 'eq:D-gen1'
+    label: 'eq:D-gen1'
+    lhs: {expr: 'cov(x_m, h_p; by=site)'}
+    rhs: {expr: 'p*q*beta*corr(y[i], y[j]; pairs=mates, members=parents)*V_A0/(2*V_Y0)'}
+    aggregate: regression
+    on: {generation: 1}
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [Primary-AM, I5, I15, Founder-equilibrium, Segregation, Independent-assortment, GE-joint-indep-within]
+    note: >-
+      The first form, D^(1)_{k/l} = p_k q_k beta_k p_l q_l beta_l rho_y / V_Y^(0), as its
+      effect-weighted sum over l (design 5.8: site pairs are not requested): sum_l beta_l
+      D^(1)_{k/l} = cov(x_m, h_p) = p_k q_k beta_k rho_y (V_A^(0) / 2) / V_Y^(0), since sum_l p_l q_l
+      beta_l^2 = V_A^(0) / 2 (genic). Regressed over sites. rho_y is the correlation of the
+      generation-1 individuals' parents, the t = 0 mates. Not checked: the site-pair structure
+      beyond this sum.
+
+  - id: 'eq:D-gen1/rhog'
+    label: 'eq:D-gen1'
+    lhs: {expr: 'cov(x_m, h_p; by=site)'}
+    rhs: {expr: 'p*q*beta*rho_g0/2'}
+    aggregate: regression
+    on: {generation: 1}
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [Primary-AM, I5, I15, Founder-equilibrium, Segregation, Independent-assortment, GE-joint-indep-within]
+    note: >-
+      The second form, with rho_y / V_Y^(0) = rho_g^(0) / V_A^(0) (eq:rhog-t at t = 0), in the same
+      reduced form: p_k q_k beta_k rho_g^(0) / 2.
+
+  # R71: the first-generation marginal effect.
+  - id: 'eq:gamma-gen1'
+    label: 'eq:gamma-gen1'
+    lhs: '\gamma^{(1)}_k'
+    rhs: '\beta_k\big(1 + \tfrac12\rhogo\big)'
+    for: {k: sites}
+    aggregate: regression
+    on: {generation: 1}
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [Primary-AM, I5, I15, Founder-equilibrium, Segregation, Independent-assortment, GE-joint-indep-within]
+    note: 'Over sites, regressed on beta_k (1 + rho_g^(0) / 2): slope 1. rho_g^(0) is the t = 0 mates''.'
+
+  # R72: tab:am-relatives-gen1, 12 cells (escape hatch; table cells). Columns: self (i, i) and full
+  # siblings (i, j) in generation 1; parent-offspring (m, i) with the parent at t = 0 and the
+  # offspring at t = 1 (members=anchored). V_A0, rho_g0 and V_Y0 are the t = 0 values (symbol ids).
+  - id: 'tab:am-relatives-gen1/genotype-self'
+    label: 'tab:am-relatives-gen1'
+    lhs: {expr: 'var(x; by=site)'}
+    rhs: {expr: '2*p*q + 2*(p*q*beta)**2*rho_g0/V_A0'}
+    aggregate: regression
+    on: {generation: 1}
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [Primary-AM, I5, I15, Founder-equilibrium, Segregation, Independent-assortment, Constant-fitness]
+    note: 'Row genotypes, k = l; column self: Var[x_ik] over sites.'
+
+  - id: 'tab:am-relatives-gen1/genotype-full_siblings'
+    label: 'tab:am-relatives-gen1'
+    lhs: {expr: 'cov(x[i], x[j]; pairs=full_siblings, by=site)'}
+    rhs: {expr: 'p*q + 2*(p*q*beta)**2*rho_g0/V_A0'}
+    aggregate: regression
+    on: {generation: 1}
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [Primary-AM, I5, I15, Founder-equilibrium, Segregation, Independent-assortment, Constant-fitness]
+    note: 'Row genotypes, k = l; column full siblings.'
+
+  - id: 'tab:am-relatives-gen1/genotype-parent_offspring'
+    label: 'tab:am-relatives-gen1'
+    lhs: {expr: 'cov(x[i], x[j]; pairs=parent_offspring, members=anchored, by=site)'}
+    rhs: {expr: 'p*q + 2*(p*q*beta)**2*rho_g0/V_A0'}
+    aggregate: regression
+    on: {generation: 1}
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [Primary-AM, I5, I15, Founder-equilibrium, Segregation, Independent-assortment, Constant-fitness]
+    note: 'Row genotypes, k = l; column parent-offspring (the parent at t = 0).'
+
+  - id: 'tab:am-relatives-gen1/genotype-pairs-self'
+    label: 'tab:am-relatives-gen1'
+    lhs: {expr: 'cov(x, g; by=site) - beta*var(x; by=site)'}
+    rhs: {expr: 'p*q*beta*rho_g0*(V_A0 - 2*p*q*beta**2)/V_A0'}
+    aggregate: regression
+    on: {generation: 1}
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [Primary-AM, I5, I15, Founder-equilibrium, Segregation, Independent-assortment, Constant-fitness]
+    note: >-
+      Row genotypes, k != l (a statement about site pairs, design 5.8), as its effect-weighted sum
+      over l != k: sum_{l != k} beta_l Cov[x_ik, x_il] = Cov[x_ik, g_i] - beta_k Var[x_ik], against
+      sum_{l != k} beta_l 2 p_k q_k beta_k p_l q_l beta_l rho_g^(0) / V_A^(0)
+      = p_k q_k beta_k rho_g^(0) (V_A^(0) - 2 p_k q_k beta_k^2) / V_A^(0).
+
+  - id: 'tab:am-relatives-gen1/genotype-pairs-full_siblings'
+    label: 'tab:am-relatives-gen1'
+    lhs: {expr: 'cov(x[i], g[j]; pairs=full_siblings, by=site) - beta*cov(x[i], x[j]; pairs=full_siblings, by=site)'}
+    rhs: {expr: 'p*q*beta*rho_g0*(V_A0 - 2*p*q*beta**2)/V_A0'}
+    aggregate: regression
+    on: {generation: 1}
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [Primary-AM, I5, I15, Founder-equilibrium, Segregation, Independent-assortment, Constant-fitness]
+    note: 'Row genotypes, k != l; column full siblings, in the reduced form of the self cell.'
+
+  - id: 'tab:am-relatives-gen1/genotype-pairs-parent_offspring'
+    label: 'tab:am-relatives-gen1'
+    lhs: {expr: 'cov(x[i], g[j]; pairs=parent_offspring, members=anchored, by=site) - beta*cov(x[i], x[j]; pairs=parent_offspring, members=anchored, by=site)'}
+    rhs: {expr: 'p*q*beta*rho_g0*(V_A0 - 2*p*q*beta**2)/V_A0'}
+    aggregate: regression
+    on: {generation: 1}
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [Primary-AM, I5, I15, Founder-equilibrium, Segregation, Independent-assortment, Constant-fitness]
+    note: 'Row genotypes, k != l; column parent-offspring (the parent''s site k, the offspring''s other sites), reduced form.'
+
+  - id: 'tab:am-relatives-gen1/genetic-self'
+    label: 'tab:am-relatives-gen1'
+    lhs: {expr: 'var(g_add)'}
+    rhs: {expr: 'V_A0*(1 + rho_g0/2)'}
+    on: {generation: 1}
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [Primary-AM, I5, I15, Founder-equilibrium, Segregation, Independent-assortment, Constant-fitness]
+    note: 'Row genetic values; column self: V_A^(1) = V_A^(0) (1 + rho_g^(0) / 2) (additive reading).'
+
+  - id: 'tab:am-relatives-gen1/genetic-full_siblings'
+    label: 'tab:am-relatives-gen1'
+    lhs: {expr: 'cov(g[i], g[j]; pairs=full_siblings)'}
+    rhs: {expr: '0.5*V_A0*(1 + rho_g0)'}
+    on: {generation: 1}
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [Primary-AM, I5, I15, Founder-equilibrium, Segregation, Independent-assortment, Constant-fitness]
+    note: 'Row genetic values; column full siblings.'
+
+  - id: 'tab:am-relatives-gen1/genetic-parent_offspring'
+    label: 'tab:am-relatives-gen1'
+    lhs: {expr: 'cov(g[i], g[j]; pairs=parent_offspring, members=anchored)'}
+    rhs: {expr: '0.5*V_A0*(1 + rho_g0)'}
+    on: {generation: 1}
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [Primary-AM, I5, I15, Founder-equilibrium, Segregation, Independent-assortment, Constant-fitness]
+    note: 'Row genetic values; column parent-offspring: the value of the fig:path-diagram-example caption.'
+
+  - id: 'tab:am-relatives-gen1/phenotype-self'
+    label: 'tab:am-relatives-gen1'
+    lhs: {expr: 'var(y)'}
+    rhs: {expr: 'V_A0*(1 + rho_g0/2) + V_E'}
+    on: {generation: 1}
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [Primary-AM, I5, I15, Founder-equilibrium, Segregation, Independent-assortment, Constant-fitness, GE-indep-within, Additive-phenotype]
+    note: 'Row phenotypes; column self.'
+
+  - id: 'tab:am-relatives-gen1/phenotype-full_siblings'
+    label: 'tab:am-relatives-gen1'
+    lhs: {expr: 'cov(y[i], y[j]; pairs=full_siblings)'}
+    rhs: {expr: '0.5*V_A0*(1 + rho_g0)'}
+    on: {generation: 1}
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [Primary-AM, I5, I15, Founder-equilibrium, Segregation, Independent-assortment, Constant-fitness, GE-indep-within, Env-indep]
+    note: 'Row phenotypes; column full siblings (their own environments are independent, Env-indep).'
+
+  - id: 'tab:am-relatives-gen1/phenotype-parent_offspring'
+    label: 'tab:am-relatives-gen1'
+    lhs: {expr: 'cov(y[i], y[j]; pairs=parent_offspring, members=anchored)'}
+    rhs: {expr: '0.5*V_A0*(1 + corr(y[i], y[j]; pairs=mates, members=parents))'}
+    on: {generation: 1}
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [Primary-AM, I5, I15, Founder-equilibrium, Segregation, Independent-assortment, Constant-fitness, GE-indep-within]
+    note: >-
+      Row phenotypes; column parent-offspring: 1/2 V_A^(0) (1 + rho_y), with rho_y of the t = 0
+      mates. It contains Cov[e_m, g_i] != 0 (R73/e-g), which GE-indep-across, still in force for
+      parent-offspring pairs at the table (its partial end is at L1787), contradicts (C12).
+
+  # R73: the parent-offspring phenotypic covariance and its environmental term.
+  - id: R73
+    quote: '\tfrac12\VAo \;+\; \frac{\rho_y\,\VAo\big(\VAo + V_E\big)}{2\,\VYo}'
+    lhs: {expr: 'cov(y[i], y[j]; pairs=parent_offspring, members=anchored)'}
+    rhs: {expr: '0.5*V_A0 + corr(y[i], y[j]; pairs=mates, members=parents)*V_A0*(V_A0 + V_E)/(2*V_Y0)'}
+    on: {generation: 1}
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [Primary-AM, I5, I15, Founder-equilibrium, Segregation, Independent-assortment, GE-indep-within]
+    note: >-
+      Cov[y_m, y_i] in the form before the last step, which uses V_Y^(0) = V_A^(0) + V_E; the last
+      form, 1/2 V_A^(0) (1 + rho_y), is the table's parent-offspring phenotype cell. Escape hatch:
+      the display uses the pair's literal letters (m, i).
+
+  - id: R73/e-g
+    quote: 'Our earlier result that genetic and environmental values become correlated across mates'
+    lhs: {expr: 'cov(e[i], g[j]; pairs=parent_offspring, members=anchored)'}
+    rhs: {expr: '0.5*corr(y[i], y[j]; pairs=mates, members=parents)*V_A0*V_E/V_Y0'}
+    on: {generation: 1}
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [Primary-AM, I5, I15, Founder-equilibrium, Segregation, Independent-assortment]
+    note: >-
+      Cov[e_m, g_i] = rho_y V_A^(0) V_E / (2 V_Y^(0)) (L1781, explained at L1787): the parent's
+      environment covaries with the offspring's genetic value through the other parent (half of
+      R53). It contradicts GE-indep-across and GE-joint-indep-across for parent-offspring pairs,
+      which the translation revokes for that relation from here, provisionally (V18, E3).
+
+  # ==========================================================================================
+  # Section 3.4, Compounding across generations (sec:am-compounding, 4bfcd8a). Provisional (V19).
+  # ==========================================================================================
+
+  # R74: fig:am-reduced and R68: fig:am-offspring (sideways path diagrams).
+  - label: 'fig:am-offspring'
+    status: skip
+    reason: >-
+      A path diagram (sidewaysfigure); its content is eq:seg-var-allele at t = 0 (the self-loops
+      1/2 p_k q_k), eq:D-gen1-gametic, eq:D-gen1 and the four-chain derivation (R68-R70), checked
+      by those claims.
+
+  - label: 'fig:am-reduced'
+    status: skip
+    reason: >-
+      A path diagram (sidewaysfigure); its content is eq:D-gen1, eq:D-gen1-gametic and
+      eq:D-nongametic-recursion at t = 1 (the co-path weight rho_y / V_Y^(1)), checked by those
+      claims (R74). Provisional (V19).
+
+  # R75: the across-gamete recursion.
+  - id: 'eq:D-nongametic-recursion'
+    label: 'eq:D-nongametic-recursion'
+    status: todo
+    reason: >-
+      A statement about pairs of sites (k, l): design 5.8 does not lower it to a site-pair request.
+      Its effect-weighted sum over l is eq:gamma-part-across (first line), which is checked, and
+      at t = 0 it is eq:D-gen1.
+    note: 'Provisional (V19): sec:am-compounding is marked unrevised (L1789).'
+
+  # R76: the same-gamete recursion.
+  - id: 'eq:D-gametic-recursion'
+    label: 'eq:D-gametic-recursion'
+    status: todo
+    reason: >-
+      A statement about pairs of sites (k != l): design 5.8 does not lower it to a site-pair
+      request. Its effect-weighted sum over l is eq:gamma-part-same, which is checked. Clash 12:
+      its i is the generation-t parent, not the offspring.
+    note: 'Provisional (V19).'
+
+  # R77: gametic disequilibrium appears in generation 2.
+  - id: R77
+    quote: 'the second generation is where gametic disequilibrium becomes non-zero'
+    lhs: {expr: 'cov(x_m, h_m; by=site) - beta*p*q'}
+    rhs: {expr: 'p*q*beta*corr(y[i], y[j]; pairs=mates, members=parents)*(V_A0 - 2*p*q*beta**2)/(4*V_Y0)'}
+    aggregate: regression
+    on: {generation: 2}
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [Primary-AM, I5, I15, I7, Founder-equilibrium, Segregation, Independent-assortment]
+    note: >-
+      Provisional (V19). D^(2)_kl = 1/2 D^(1)_{k/l} = p_k q_k p_l q_l beta_k beta_l rho_y / (2
+      V_Y^(0)) for k != l, as its effect-weighted sum over l != k (design 5.8), regressed over
+      sites. rho_y is measured on the generation-1 mates (the parents of generation 2), equal to
+      the t = 0 value by I7.
+
+  # R79: the across-gamete part of gamma^(t+1).
+  - id: 'eq:gamma-part-across'
+    label: 'eq:gamma-part-across'
+    lhs: {expr: 'D_nongametic_beta[t=t+1]'}
+    rhs: '\tfrac12\,\rhogt\, p_k q_k \gamma^{(t)}_k'
+    for: {t: generations, k: sites}
+    on_symbol:
+      D_nongametic_beta: {generation: t}
+      gamma: {generation: t}
+    aggregate: regression
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [Primary-AM, I5, I15, Segregation, Independent-assortment, GE-joint-indep-within]
+    note: >-
+      Provisional (V19). Over sites and generations: the generation-(t+1) sum over l, written by
+      the id of the symbol bound to it as a whole (D_nongametic_beta, at t+1; a site-pair sum is
+      never expanded, design 5.8), regressed on 1/2 rho_g^(t) p_k q_k gamma^(t)_k (slope 1); the first line
+      of the display is eq:D-nongametic-recursion summed over l.
+
+  # R80: the same-gamete part of gamma^(t+1).
+  - id: 'eq:gamma-part-same'
+    label: 'eq:gamma-part-same'
+    lhs: {expr: 'D_gametic_beta[t=t+1]'}
+    rhs: '\tfrac12\,p_k q_k \gamma^{(t)}_k \;+\; \tfrac12\,\beta_k\big(p_k q_k - D^{(t)}_{k/k}\big)'
+    for: {t: generations, k: sites}
+    on_symbol:
+      D_gametic_beta: {generation: t}
+      gamma: {generation: t}
+      D_nongametic_diag: {generation: t}
+    aggregate: regression
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [Segregation, Independent-assortment, I6, GE-joint-indep-within]
+    note: >-
+      Provisional (V19). Over sites and generations (the last line), the left side by the id of the
+      symbol bound to the whole sum (D_gametic_beta, at t+1): it is eq:D-gametic-recursion
+      summed over l with the k = l term corrected.
+
+  # R81: the recursion for gamma.
+  - id: 'eq:gamma-recursion'
+    label: 'eq:gamma-recursion'
+    lhs: '\gamma^{(t+1)}_k'
+    rhs: {expr: '0.5*(1 + rho_g_t)*gamma + beta/(p*q)*0.5*(p*q - D_nongametic_diag)'}
+    for: {t: generations, k: sites}
+    on_symbol:
+      gamma: {generation: t}
+      D_nongametic_diag: {generation: t}
+    aggregate: regression
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [Primary-AM, I5, I15, Segregation, Independent-assortment, I6, GE-joint-indep-within]
+    note: >-
+      Provisional (V19). The second line; its right side carries underbraces, so it is written
+      in the plain-expression form over the symbol ids (rho_g_t is \rhogt, D_nongametic_diag is
+      D^(t)_{k/k}), all at generation t, against gamma at t+1.
+
+  # R82: the second-order closed form.
+  - id: 'eq:gamma-closed'
+    label: 'eq:gamma-closed'
+    lhs: '\gamma^{(t+1)}_k'
+    rhs: {expr: '0.5*beta + 0.5*(1 + rho_y*sum_over(j, 2*p[k=j]*q[k=j]*beta[k=j]*gamma[k=j]; over=site)/(sum_over(j, 2*p[k=j]*q[k=j]*beta[k=j]*gamma[k=j]; over=site) + V_E))*gamma - rho_y*p*q*beta/(2*(sum_over(j, 2*p[k=j]*q[k=j]*beta[k=j]*gamma[k=j, t=t-1]; over=site) + V_E))*gamma[t=t-1]**2'}
+    for: {t: generations, k: sites}
+    on_symbol:
+      gamma: {generation: t}
+      V_E: {generation: t}
+    aggregate: regression
+    options: {generations: {from: 1}}
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [Primary-AM, I5, I15, I7, I8, Segregation, Independent-assortment, I6, GE-joint-indep-within]
+    note: >-
+      Provisional (V19). Judged from t = 1 (C8, a possible document error): with the stated start
+      "gamma^(t)_k = beta_k for every t <= 0" the closed form at t = 0 replaces D^(0)_{k/k} by
+      rho_y (p_k q_k beta_k)^2 / V_Y^(0), not 0 (eq:D-gen0), and gives gamma^(1)_k = beta_k (1 +
+      rho_g^(0)/2) - rho_y p_k q_k beta_k^3 / (2 V_Y^(0)) instead of eq:gamma-gen1. From t = 1 on it
+      is exact (inventory 6.3.5, verified on the exact recursion). j is a site here (clash 11):
+      the right side is written in the plain-expression form over symbol ids (p[k=j], gamma[t=t-1])
+      because the compiler does not yet accept j in a site slot (slot-typed letters, popstatgensim
+      task 032925); the LaTeX form can replace it once that lands.
+
+  # R83: the qualitative description of the recursion.
+  - id: R83
+    quote: 'which makes the update a contraction near such a point, so the approach to it is geometric rather than oscillatory or divergent'
+    kind: qualitative
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [Primary-AM, I7]
+    note: >-
+      Provisional (V19). Qualitative. One operational reading, for the user to confirm: the
+      distance |V_A^(t) - V_A^(eq)| shrinks by a roughly constant factor per generation (a
+      log-linear fit over generations), which needs the equilibrium value (G19). The argument is
+      heuristic (inventory R83: the update also acts through V_A^(t) in rho_g^(t)).
+
+  # R84: tab:am-recursion, the six t = 1 cells not claimed elsewhere (escape hatch; table cells).
+  - id: 'tab:am-recursion/var-x'
+    label: 'tab:am-recursion'
+    lhs: {expr: 'var(x; by=site)'}
+    rhs: {expr: '2*p*q + 2*(p*q*beta)**2*rho_g0/V_A0'}
+    aggregate: regression
+    on: {generation: 1}
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [Primary-AM, I5, I15, Founder-equilibrium, Segregation, Independent-assortment]
+    note: >-
+      Provisional (V19). Column t = 1, row Var[x_ik] (the same value as the self genotype cell of
+      tab:am-relatives-gen1). The other t = 1 cells are eq:gamma-gen1, eq:D-gen1 and
+      eq:D-gen1-gametic; the t <= 0 column is eq:D-gen0 and R66 (and the V_A^(0), rho_g^(0) rows
+      their definitions and eq:rhog-t at t = 0); the general column is eq:gamma-recursion,
+      eq:seg-var-allele, eq:VA-from-gamma, R59, eq:hsq-t and eq:rhog-t.
+
+  - id: 'tab:am-recursion/seg-var'
+    label: 'tab:am-recursion'
+    lhs: {expr: 'var(x_perp_m; by=site)'}
+    rhs: {expr: '0.5*p*q - (p*q*beta)**2*rho_g0/(2*V_A0)'}
+    aggregate: regression
+    on: {generation: 2}
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [Primary-AM, I5, I15, Founder-equilibrium, Segregation, Independent-assortment]
+    note: >-
+      Provisional (V19, V23). Column t = 1, row Var[x^{perp(u) (t+1)}_ik]: read as the residual of
+      generation t + 1 = 2 in terms of generation-1 quantities (V23: the row is labeled t+1 while
+      the caption says every column gives its generation's own value), that is 1/2 (p_k q_k -
+      D^(1)_{k/k}). Maternal residual; the paternal one is the same by I6.
+
+  - id: 'tab:am-recursion/V_A'
+    label: 'tab:am-recursion'
+    lhs: {expr: 'var(g_add)'}
+    rhs: {expr: 'V_A0*(1 + rho_g0/2)'}
+    on: {generation: 1}
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [Primary-AM, I5, I15, Founder-equilibrium, Segregation, Independent-assortment]
+    note: 'Provisional (V19). Column t = 1, row V_A^(t): V_A^(1) = V_A^(0) (1 + rho_g^(0)/2).'
+
+  - id: 'tab:am-recursion/V_Y'
+    label: 'tab:am-recursion'
+    lhs: {expr: 'var(y)'}
+    rhs: {expr: 'var(g_add) + var(e)'}
+    on: {generation: 1}
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [GE-indep-within, Additive-phenotype]
+    note: 'Provisional (V19). Column t = 1, row V_Y^(t): V_A^(1) + V_E (R59 at t = 1).'
+
+  - id: 'tab:am-recursion/h2'
+    label: 'tab:am-recursion'
+    lhs: {expr: 'var(g_add) / var(y)'}
+    rhs: {expr: 'var(g_add) / (var(g_add) + var(e))'}
+    on: {generation: 1}
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [GE-indep-within, Additive-phenotype]
+    note: 'Provisional (V19). Column t = 1, row h^2: V_A^(1) / V_Y^(1) with V_Y^(1) = V_A^(1) + V_E (eq:hsq-t at t = 1).'
+
+  - id: 'tab:am-recursion/rho_g'
+    label: 'tab:am-recursion'
+    lhs: {expr: 'corr(g[i], g[j]; pairs=mates)'}
+    rhs: {expr: 'corr(y[i], y[j]; pairs=mates) * var(g_add) / var(y)'}
+    on: {generation: 1}
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [GE-indep-within, Constant-fitness, Primary-AM, I5]
+    note: >-
+      Provisional (V19, V23). Column t = 1, row rho_g^(t): rho_y h^2_(1), the generation-1 mates
+      (eq:rhog-t at t = 1). V23: the t <= 0 cell rho_y h^2_0 holds at t = 0 only.
+
+  # ==========================================================================================
+  # Section 3.5, Equilibrium (sec:am-equilibrium, 4bfcd8a). Provisional (V19); the equilibrium
+  # window (G19, Part 7 P4) is not implemented, so the claims at (eq) are todo.
+  # ==========================================================================================
+  - label: 'eq:gamma-eq-quadratic'
+    status: skip
+    reason: 'The steps to the quadratic whose root is eq:gamma-eq; its content is checked through eq:gamma-eq.'
+
+  # R86
+  - id: 'eq:gamma-eq'
+    label: 'eq:gamma-eq'
+    status: todo
+    reason: 'Waiting for the equilibrium window (G19, P4): gamma^(eq)_k, rho_g^(eq) and \mueq are averages over the window.'
+    lhs: '\gamma^{(\mathrm{eq})}_k'
+    rhs: '\frac{2\beta_k}{\big(1-\rhogeq\big) + \sqrt{\big(1-\rhogeq\big)^2 + 4\,\mueq\, p_k q_k\,\beta_k^2}}'
+    for: {k: sites}
+    aggregate: regression
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [AM-equilibrium, Primary-AM, I5, I15, Segregation, Independent-assortment]
+    note: 'Provisional (V19). Sides [0, last]: the admissible (rationalized) root, regressed over sites over the window.'
+
+  # R87: eq:Me-bound (inside Large-Me) and the M_e = M property.
+  - id: 'eq:Me-bound'
+    label: 'eq:Me-bound'
+    lhs: {expr: 'max(2*p*q*beta**2; over=sites) / sum(2*p*q*beta**2; over=sites)'}
+    rhs: {expr: '1/sqrt(M_e)'}
+    relation: '<'
+    scenarios: [am_from_rm]
+    methods: [self]
+    rests_on: []
+    note: >-
+      Provisional (V19). True for any effects (a consequence of eq:Me-def): the largest variance
+      share against M_e^{-1/2}, at the reference frequencies in both. The display writes <=; the
+      claim states the strict form, which holds unless one variant carries all the variance.
+
+  - id: R87
+    quote: 'we are aiming for the property that $M_e = M$ when all variants'
+    status: todo
+    reason: >-
+      M_e = M when all variants explain the same share of the additive variance: true by
+      eq:Me-def, but checking it needs a scenario whose standardized effects all have one
+      magnitude, which no scenario here has. "Ours is smaller by a factor of three" than O'Connor
+      et al.'s M_e is a literature claim, not checkable here (Q5).
+    lhs: 'M_e'
+    rhs: 'M'
+    note: 'Provisional (V19).'
+
+  # R89
+  - id: 'eq:VA-eq-exact'
+    label: 'eq:VA-eq-exact'
+    status: todo
+    reason: 'Waiting for the equilibrium window (G19, P4).'
+    lhs: '\VAeq'
+    rhs: '\frac{\VAo - 2\sum_k \beta_k^2\, D^{(\mathrm{eq})}_{k/k}}{1-\rhogeq}'
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [AM-equilibrium, Primary-AM, I5, I15, Segregation, Independent-assortment]
+    note: 'Provisional (V19). Sides [0, last], exact over the window (AM-equilibrium must hold to the tolerance).'
+
+  # R90: half the numerator of eq:VA-eq-exact is the segregation variance of genetic values.
+  - id: R90
+    quote: 'will come up again as the variance of the deviation of offspring genetic values from their parents'' average'
+    lhs: {expr: 'var(g_perp)'}
+    rhs: {expr: '0.5*(V_A0 - 2*sum_over(k, beta**2*D_nongametic_diag; over=site))'}
+    for: {t: generations}
+    on: {generation: 't+1'}
+    on_symbol:
+      D_nongametic_diag: {generation: t}
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [Segregation, Independent-assortment, Additivity, Linearity]
+    note: >-
+      Provisional (V19). Stated at equilibrium, but it holds in every generation:
+      Var[g^perp (t+1)] = sum_k beta_k^2 (p_k q_k - D^(t)_{k/k}), since the residuals at different
+      sites and of the two meioses are uncorrelated (Independent-assortment); so it is judged at
+      every t, the offspring generation's g_perp against the parents' D_{k/k}. The subsection it
+      points to (sec:am-g-inheritance) is still empty.
+
+  # R91, R92
+  - id: 'eq:VA-eq-drag'
+    label: 'eq:VA-eq-drag'
+    status: todo
+    reason: 'Waiting for the equilibrium window (G19, P4).'
+    lhs: '2\sum_k \beta_k^2\, D^{(\mathrm{eq})}_{k/k}'
+    rhs: '\frac{\rhogeq}{2\,\VAo\big(1-\rhogeq\big)}\sum_k \big(2 p_k q_k \beta_k^2\big)^2'
+    relation: '≈'
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [AM-equilibrium, Uniform-inflation, VA-inflation]
+    note: >-
+      Provisional (V19). Sides [0, last], `≈` (Uniform-inflation; VA-inflation's value sizes the
+      term). The "guaranteed" sentence after it (L2073) is not shown (Q3).
+
+  - id: 'eq:VA-eq-correction'
+    label: 'eq:VA-eq-correction'
+    status: todo
+    reason: 'Waiting for the equilibrium window (G19, P4).'
+    lhs: '\VAeq'
+    rhs: '\frac{\VAo}{1-\rhogeq}\left[1 \;-\; \frac{\rhogeq}{2\big(1-\rhogeq\big)} \cdot \frac{\sum_k \big(2 p_k q_k \beta_k^2\big)^2}{\big(\VAo\big)^2}\right]'
+    relation: '≈'
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [AM-equilibrium, Uniform-inflation]
+    note: 'Provisional (V19).'
+
+  # R94, R95: written `=` after VA-inflation; judged as `≈` (V20, C10).
+  - id: 'eq:hsq-eq'
+    label: 'eq:hsq-eq'
+    status: todo
+    reason: 'Waiting for the equilibrium window (G19, P4).'
+    lhs: '\hsqeq'
+    rhs: '\frac{\hsqo}{1 - \rhogeq\big(1-\hsqo\big)}'
+    relation: '≈'
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [AM-equilibrium, VA-inflation, GE-indep-within, I8]
+    note: >-
+      Provisional (V19, V20). Sides [0, last]. The first two equalities are exact, the rest follow
+      from VA-inflation but are written `=` (C10); judged as `≈` (5%, VA-inflation's error scale).
+
+  - label: 'eq:rhog-quadratic'
+    status: skip
+    reason: 'The quadratic whose root is eq:rhog-eq; its content is checked through eq:rhog-eq.'
+
+  - id: 'eq:rhog-eq'
+    label: 'eq:rhog-eq'
+    status: todo
+    reason: 'Waiting for the equilibrium window (G19, P4).'
+    lhs: '\rhogeq'
+    rhs: '\frac{1 - \sqrt{1 - 4\,\rho_y\,\hsqo\big(1-\hsqo\big)}}{2\big(1-\hsqo\big)}'
+    relation: '≈'
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [AM-equilibrium, VA-inflation, Primary-AM, I5]
+    note: 'Provisional (V19, V20): written `=` after VA-inflation (C10), judged as `≈`.'
+
+  # R96-R98: site pairs at equilibrium.
+  - id: 'eq:D-eq-gametic'
+    label: 'eq:D-eq-gametic'
+    status: todo
+    reason: >-
+      Waiting for the equilibrium window (G19, P4); a statement about site pairs, so it will be
+      written as its effect-weighted reduced form, sum_{l != k} beta_l (D^(eq)_kl - D^(eq)_{k/l})
+      = (cov(x_m, h_m) - beta p q) - (cov(x_m, h_p) - beta D_{k/k}) against 0.
+    lhs: 'D^{(\mathrm{eq})}_{kl}'
+    rhs: 'D^{(\mathrm{eq})}_{k/l}'
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [AM-equilibrium, Segregation, Independent-assortment]
+    note: 'Provisional (V19).'
+
+  - id: 'eq:D-eq'
+    label: 'eq:D-eq'
+    status: todo
+    reason: >-
+      Waiting for the equilibrium window (G19, P4); site pairs, to be written in the reduced form
+      sum_l beta_l D^(eq)_{k/l} = cov(x_m, h_p) against p_k q_k beta_k rho_g^(eq) / (2 (1 -
+      rho_g^(eq))).
+    lhs: 'D^{(\mathrm{eq})}_{k/l}'
+    rhs: '\frac{p_k q_k\beta_k\; p_l q_l\beta_l}{\VAo} \cdot \frac{\rhogeq}{1-\rhogeq}'
+    relation: '≈'
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [AM-equilibrium, Uniform-inflation, VA-inflation, Primary-AM, I5]
+    note: 'Provisional (V19, V20): its last two lines follow from VA-inflation but write `=` (C10).'
+
+  - id: 'eq:covx-eq'
+    label: 'eq:covx-eq'
+    status: todo
+    reason: >-
+      Waiting for the equilibrium window (G19, P4); site pairs, to be written in the reduced form
+      sum_{l != k} beta_l Cov[x_ik, x_il] = cov(x, g) - beta var(x) at equilibrium.
+    lhs: '\Cov\big[\,x_{ik},\, x_{il}\,\big]'
+    rhs: '\frac{4\, p_k q_k\beta_k\; p_l q_l\beta_l}{\VAo} \cdot \frac{\rhogeq}{1-\rhogeq}'
+    relation: '≈'
+    scenarios: [am_from_rm]
+    methods: [simulation]
+    rests_on: [AM-equilibrium, Uniform-inflation, VA-inflation]
+    note: 'Provisional (V19, V20): the second equality follows from VA-inflation but writes `=` (C10).'
+
+  # R78: eq:gamma-split restates eq:gamma-from-D one generation later.
+  - label: 'eq:gamma-split'
+    status: skip
+    reason: >-
+      eq:gamma-from-D at t + 1 times p_k q_k, split into its two sums; the two sums are
+      eq:gamma-part-across and eq:gamma-part-same. Provisional (V19).
+
+  # ==========================================================================================
   # Appendix B, Path analysis
   # ==========================================================================================
 
@@ -1316,14 +1931,18 @@ claims:
       V_Y: {generation: t}
       rho_y: {generation: t}
     options: {generations: [0]}
+    scope_as_of: {section: 'sec:am-first-gen-offspring'}
     scenarios: [am_from_rm, pm_parent_offspring_am1]
     methods: [simulation, symbolic]
-    rests_on: [Primary-AM, I5, I2, Segregation, Independent-assortment]
+    rests_on: [Primary-AM, I5, I15, Founder-equilibrium, Segregation, Independent-assortment]
     note: >-
       m is the mother and o the offspring (the pair's letters; the father's side is the same).
       The pair is measured on the offspring generation (`on: t+1`, t = 0), while V_A, V_Y and
-      rho_y in the caption are the parents' values (generation t, by `on_symbol`). Additive
-      reading of g and V_A.
+      rho_y in the caption are the parents' values (generation t, by `on_symbol`; pathMgr reads
+      V_A and V_Y at generation 0 from their bindings). Additive reading of g and V_A. Judged as
+      of sec:am-first-gen-offspring (C9): AM-equilibrium has no end, so by the scope rule it and
+      the boxes after it would be in force at this first-generation caption. The same value is
+      the parent-offspring genetic-value cell of tab:am-relatives-gen1.
 
   # R64: the RAM identity and its tracing form.
   - label: 'eq:ram'
@@ -1365,7 +1984,7 @@ claims:
     status: skip
     reason: >-
       A path diagram (the traced chain is drawn in the figure file, not the .tex); its content is
-      tab:am-pair-within and tab:am-pair-between.
+      eq:leg-rule and Results 1 and 2 (R52, R52/leg, R53, R53/environments).
 
 # The 41 definition labels of the inventory (Part 3.1), counting the subequations parents
 # eq:additive-pheno and eq:centered. eq:lineal-dist, eq:ibs, eq:inbreeding, eq:D-gametic and
@@ -1403,7 +2022,7 @@ definitions:
   - eq:allele-kinship-def
   - eq:kinship
   - eq:relatedness
-  - {label: eq:inbreeding, reason: 'first line; the later lines are a claim'}
+  - {label: eq:inbreeding, reason: 'first line; its last line is the claim R14/site-average (Theta^{(mp)}_{iik} = f_ik)'}
   - eq:possible-tchains
   - eq:possible-cpaths
   - eq:possible-cpaths-ind
@@ -1414,3 +2033,4 @@ definitions:
   - eq:gamma-def
   - {label: eq:hsq-t, reason: 'first equality; the rest is a claim'}
   - eq:copath-mu
+  - {label: eq:Me-def, reason: 'the effective number of variants, inside the Large-Me box (whose entry also covers it)'}

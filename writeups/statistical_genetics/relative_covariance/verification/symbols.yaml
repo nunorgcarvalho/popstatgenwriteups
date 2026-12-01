@@ -292,14 +292,19 @@ symbols:
   - tex: 'V_A'
     id: V_A
     psgs: 'var(g_add)'
-    pathmgr: {symbol: V_A}
+    pathmgr: {symbol: V_A, generation: 0}
     kind: 'population parameter'
     ref: [S31]
     note: >-
       Realized Var[g] of the measured generation (convention V_A0: genic applies to \VAo only;
       design V3, C5). Written without a generation in sections 1-2, where random mating keeps it
       constant; measured on the claim's generation (default the latest). Distinct ids for the
-      three forms: V_A, V_A_t (\VAt) and V_A0 (\VAo), because their bindings differ.
+      three forms: V_A, V_A_t (\VAt) and V_A0 (\VAo), because their bindings differ. pathMgr reads
+      a per-generation parameter's generation from the binding or the symbol's `on`, not from a
+      claim's `on_symbol`, so the binding names generation 0: in an unrolled model the template
+      has no generation letter to give, and the only symbolic claim that uses it,
+      fig:path-diagram-example, means the parents' value at t = 0. psgs is unaffected (it reads
+      `psgs` and `on`; an `on` here would make every Section 1-2 claim per generation).
 
   - tex: 'V_E'
     id: V_E
@@ -314,9 +319,10 @@ symbols:
   - tex: 'V_Y'
     id: V_Y
     psgs: 'var(y)'
-    pathmgr: {symbol: V_Y}
+    pathmgr: {symbol: V_Y, generation: 0}
     kind: 'population parameter'
     ref: [S33]
+    note: 'pathMgr binding at generation 0 for the reason given under V_A; psgs measures it on the claim''s generation.'
 
   - tex: 'h^{2}'
     id: h2
@@ -1086,6 +1092,29 @@ symbols:
     kind: 'site-pair generation parameter'
     ref: [S111]
     note: 'As D_nongametic; the reduced sum sum_l beta_l D_kl is D_gametic_beta.'
+
+  - tex: '\sum_{l} \beta_l\,D^{(t)}_{k/l}'
+    id: D_nongametic_beta
+    indices: {t: generation, k: site}
+    psgs: D_nongametic_beta
+    kind: 'site generation parameter (reduced form)'
+    ref: [S110]
+    note: >-
+      The across-gamete sum of eq:gamma-split and eq:gamma-part-across, named by id in those claims
+      (D_nongametic_beta[t=t+1]; the template, which holds a sum, is not matched inside a display),
+      bound as a whole term to
+      psgs's reduced variable D_nongametic_beta, Cov[x^(m)_k, h_p] and Cov[x^(p)_k, h_m] averaged
+      (design 5.8: a sum over a site pair is bound to a quantity, never expanded into the matrix).
+
+  - tex: '\sum_{l} \beta_l\,D^{(t)}_{kl}'
+    id: D_gametic_beta
+    indices: {t: generation, k: site}
+    psgs: D_gametic_beta
+    kind: 'site generation parameter (reduced form)'
+    ref: [S111]
+    note: >-
+      The same-gamete sum of eq:gamma-split and eq:gamma-part-same (l = k included, D_kk = p_k q_k),
+      named by id in those claims (D_gametic_beta[t=t+1]), bound to psgs's D_gametic_beta, Cov[x^(u)_k, h_u] averaged over u.
 
   - tex: '\gamma^{(t)}_{k}'
     id: gamma
