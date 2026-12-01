@@ -8,7 +8,9 @@
 #         with 2,000 sites (1,000 for the relatives designs, as in that report). The screening
 #         scenario is the exception: its few sites are its structure, so both profiles keep them.
 # `replicates` applies to both profiles; the judge's standard error is the spread across
-# replicates (D-0015).
+# replicates (D-0015). A map gives a count per replicate level (design 5.8): `population` is the
+# ordinary replicates, `traits` the effect redraws on each population's fixed genomes
+# (`draws.traits`), used only by claims with `replicate_level: traits`.
 #
 # Common to every simulation scenario (the document's base model):
 # - an unlinked genome (Independent-assortment) and founders drawn independently per site
@@ -26,10 +28,9 @@
 # founders). For assortative mating it is the first generation that mates assortatively
 # (implicit I11: assortative mating starts from a randomly mating population).
 #
-# Not here yet: sweeps over the founder count (they belong to the assumption entries' sensitivity
-# blocks, task W2), a `traits` replicate level for effect redraws on fixed genomes (R35-R40; needs
-# psgs task Q5), the other figure pedigrees (fig:path-example, fig:ibd-cousins,
-# fig:fractional-degree, fig:double-half-cousins) and the path models for pathMgr.
+# Sweeps over the founder count are not here: they belong to the assumption entries'
+# sensitivity blocks (task W2). The exact scenarios (figure pedigrees, designed pedigrees and
+# pathMgr's path models) are at the end of the file.
 
 # ----------------------------------------------------------------------------------------------
 # Random mating (sections 1 and 2)
@@ -39,8 +40,11 @@ rm:
   description: >-
     Random monogamous mating on an unlinked genome, y = additive + noise with alpha = -1, four
     generations after the founders (so that second cousins exist), two offspring per couple.
-    Serves sections 1 and 2 (design section 9: R1-R5, R8-R18, R21, R29-R47).
-  replicates: 6
+    Serves sections 1 and 2 (design section 9: R1-R5, R8-R18, R21, R29-R47). The `traits` level
+    is 100 effect redraws on each population's genomes, for the expectations and variances over
+    effect sizes with the genotypes held fixed (R35, R36, R38 M sigma^2, R40 and its coefficient
+    of variation); every other claim uses the six populations only.
+  replicates: {population: 6, traits: 100}
   profiles:
     toy:
       schema: psgs.study/1
@@ -430,3 +434,355 @@ fig_step_sib:
     - {id: E, generation: 1, mother: A, father: B}
     - {id: F, generation: 1, mother: C, father: B}
     - {id: G, generation: 1, mother: C, father: D}
+
+# The remaining figure pedigrees. Ids are the figures' own letters where they are plain names;
+# the figures draw no sexes, so each child's first parent below is its mother, chosen so that
+# every individual has one sex throughout (psgs refuses a mother who is also a father).
+fig_path_example:
+  kind: pedigree
+  description: >-
+    fig:path-example (A): four generations t to t+3. Q and R are the parents of H; H and N of
+    G; G and P of F; i and M of C; C and O of D; K and L of j. The matings are Q-R-K-L and D-E-F
+    (the path's two mating chains; R-K, D-E and E-F have no drawn child, so they are listed
+    under `matings`) and i-M, C-O, H-N, G-P (the mates no chain names). i is a founder of
+    generation t+1 and E of
+    generation t+3 (both marry in). Mothers are i, C, Q, H, G and K; fathers M, O, R, N, P and
+    L. Same pedigree as make_figures.py PATH_EX_* (whose A, B, I, J are i, j, Q, R here).
+  spec:
+    schema: psgs.pedigree/1
+    individuals:
+    - {id: Q, generation: 0}
+    - {id: R, generation: 0}
+    - {id: K, generation: 0}
+    - {id: L, generation: 0}
+    - {id: i, generation: 1}
+    - {id: M, generation: 1}
+    - {id: N, generation: 1}
+    - {id: H, generation: 1, mother: Q, father: R}
+    - {id: j, generation: 1, mother: K, father: L}
+    - {id: C, generation: 2, mother: i, father: M}
+    - {id: O, generation: 2}
+    - {id: P, generation: 2}
+    - {id: G, generation: 2, mother: H, father: N}
+    - {id: D, generation: 3, mother: C, father: O}
+    - {id: E, generation: 3}
+    - {id: F, generation: 3, mother: G, father: P}
+    matings: [[R, K], [D, E], [E, F]]
+
+fig_ibd_cousins:
+  kind: pedigree
+  description: >-
+    fig:ibd-cousins: full first cousins i and j whose fathers Fi = p(i) and Fj = p(j) are full
+    brothers, children of the grandparents GM = m(p(i)) and GF = p(p(i)), the cousins' two
+    MRCAs. The cousins' mothers Mi and Mj marry in (founders of generation 1). Outbred, mates
+    unrelated: the well-behaved case of section 1.7.6.
+  spec:
+    schema: psgs.pedigree/1
+    individuals:
+    - {id: GM, generation: 0}
+    - {id: GF, generation: 0}
+    - {id: Fi, generation: 1, mother: GM, father: GF}
+    - {id: Fj, generation: 1, mother: GM, father: GF}
+    - {id: Mi, generation: 1}
+    - {id: Mj, generation: 1}
+    - {id: i, generation: 2, mother: Mi, father: Fi}
+    - {id: j, generation: 2, mother: Mj, father: Fj}
+
+fig_fractional_degree:
+  kind: pedigree
+  description: >-
+    fig:fractional-degree: maternal half-siblings i and j (mother M, who marries in at
+    generation t+1) whose fathers F1 and F2 are full brothers, children of G1 and G2. The two
+    relationships add: kinship 1/8 + 1/16 = 3/16, degree -log2(3/8). Max-MRCAs fails here on
+    purpose (G1 and G2 are common ancestors above no MRCA).
+  spec:
+    schema: psgs.pedigree/1
+    individuals:
+    - {id: G1, generation: 0}
+    - {id: G2, generation: 0}
+    - {id: F1, generation: 1, mother: G1, father: G2}
+    - {id: F2, generation: 1, mother: G1, father: G2}
+    - {id: M, generation: 1}
+    - {id: i, generation: 2, mother: M, father: F1}
+    - {id: j, generation: 2, mother: M, father: F2}
+
+fig_double_half_cousins:
+  kind: pedigree
+  description: >-
+    fig:double-half-cousins: M and P are mates with no drawn children. a1 and a2 are maternal
+    half-siblings (mother M, fathers X1 and X2), b1 and b2 paternal half-siblings (father P,
+    mothers Y1 and Y2); i is the child of a1 and b1, j of a2 and b2. i and j share exactly two
+    common ancestors, M and P, both MRCAs, yet are not full relatives: the second clause of
+    Max-MRCAs fails. The figure gives no sex to a1, a2, b1, b2; here a1 and a2 are the mothers.
+  spec:
+    schema: psgs.pedigree/1
+    individuals:
+    - {id: X1, generation: 0}
+    - {id: M, generation: 0}
+    - {id: X2, generation: 0}
+    - {id: Y2, generation: 0}
+    - {id: P, generation: 0}
+    - {id: Y1, generation: 0}
+    - {id: a1, generation: 1, mother: M, father: X1}
+    - {id: a2, generation: 1, mother: M, father: X2}
+    - {id: b2, generation: 1, mother: Y2, father: P}
+    - {id: b1, generation: 1, mother: Y1, father: P}
+    - {id: i, generation: 2, mother: a1, father: b1}
+    - {id: j, generation: 2, mother: a2, father: b2}
+    matings: [[M, P]]
+
+# ----------------------------------------------------------------------------------------------
+# Inbred pedigrees (evaluated exactly; abstract people, no data)
+# ----------------------------------------------------------------------------------------------
+# The three of the figure script's check_ibd_cpaths (IBD_CPATH_PEDIGREES), on which it checks the
+# sum over possible coalescence paths (eq:ibd-cpaths, eq:kinship-cpaths) against exact
+# enumeration and pathMgr. Each has a pair of chains through the same individual by different
+# alleles. The script's (child, parent, parent) triples are read as (child, mother, father).
+ibd_cpaths_half_sib_mating:
+  kind: pedigree
+  description: >-
+    check_ibd_cpaths "half-sib mating": X (A, B) and Y (A, C) are maternal half-siblings who
+    mate; Z and W are their children (inbreeding 1/8).
+  spec:
+    schema: psgs.pedigree/1
+    individuals:
+    - {id: A, generation: 0}
+    - {id: B, generation: 0}
+    - {id: C, generation: 0}
+    - {id: X, generation: 1, mother: A, father: B}
+    - {id: Y, generation: 1, mother: A, father: C}
+    - {id: Z, generation: 2, mother: X, father: Y}
+    - {id: W, generation: 2, mother: X, father: Y}
+
+ibd_cpaths_double_cousins:
+  kind: pedigree
+  description: >-
+    check_ibd_cpaths "double cousins": E, F children of A, B; G, H children of C, D; I (E, G)
+    and J (H, F) are double first cousins who mate; K is their child (inbreeding 1/8).
+  spec:
+    schema: psgs.pedigree/1
+    individuals:
+    - {id: A, generation: 0}
+    - {id: B, generation: 0}
+    - {id: C, generation: 0}
+    - {id: D, generation: 0}
+    - {id: E, generation: 1, mother: A, father: B}
+    - {id: F, generation: 1, mother: A, father: B}
+    - {id: G, generation: 1, mother: C, father: D}
+    - {id: H, generation: 1, mother: C, father: D}
+    - {id: I, generation: 2, mother: E, father: G}
+    - {id: J, generation: 2, mother: H, father: F}
+    - {id: K, generation: 3, mother: I, father: J}
+
+ibd_cpaths_repeated_sib_mating:
+  kind: pedigree
+  description: >-
+    check_ibd_cpaths "repeated sib mating": three generations of full-sibling mating (C x D, then
+    E x F), so the inbred parents E and F have inbred parents; G and H are their children.
+  spec:
+    schema: psgs.pedigree/1
+    individuals:
+    - {id: A, generation: 0}
+    - {id: B, generation: 0}
+    - {id: C, generation: 1, mother: A, father: B}
+    - {id: D, generation: 1, mother: A, father: B}
+    - {id: E, generation: 2, mother: C, father: D}
+    - {id: F, generation: 2, mother: C, father: D}
+    - {id: G, generation: 3, mother: E, father: F}
+    - {id: H, generation: 3, mother: E, father: F}
+
+# A pedigree designed for the claims about inbred and related parents (R18, R19, R20; inventory
+# gap G15), which random mating in a large population almost never produces. Its full siblings
+# S1 and S2 have an inbred mother and an outbred father who are related, so every term of
+# tab:ibd-one-gen's General column is nonzero and the maternal and paternal terms differ.
+designed_inbred_sibs:
+  kind: pedigree
+  description: >-
+    E and F are full siblings (children of A and B) and G an unrelated woman (child of C and D).
+    F fathers H with his sister E and K with G. H is inbred (f = Theta_EF = 1/4); K is outbred
+    and H's paternal half-sibling and cousin (Theta_HK = 3/16). H and K are the parents of the
+    full siblings S1 and S2: f_m = 1/4, f_p = 0, Theta_mp = 3/16, so f_S = 3/16 and
+    Theta_S1S2 = 1/4 + (1/8)(1/4) + (1/2)(3/16) = 3/8. The mating graph (A-B, C-D, E-F, F-G,
+    H-K) has no loop.
+  spec:
+    schema: psgs.pedigree/1
+    individuals:
+    - {id: A, generation: 0}
+    - {id: B, generation: 0}
+    - {id: C, generation: 0}
+    - {id: D, generation: 0}
+    - {id: E, generation: 1, mother: A, father: B}
+    - {id: F, generation: 1, mother: A, father: B}
+    - {id: G, generation: 1, mother: C, father: D}
+    - {id: H, generation: 2, mother: E, father: F}
+    - {id: K, generation: 2, mother: G, father: F}
+    - {id: S1, generation: 3, mother: H, father: K}
+    - {id: S2, generation: 3, mother: H, father: K}
+
+# ----------------------------------------------------------------------------------------------
+# Path models (pathMgr, symbolic; design section 7, spec pathmgr.path_model/1)
+# ----------------------------------------------------------------------------------------------
+# Each names one of pathMgr's existing models and states what the translation chooses: the
+# family (g_level: y = g + e on a pedigree; allele_motif: two founders assorting on y, their
+# alleles at two variants, and a child; text: a model in pathMgr's text format), unrolled from a
+# random-mating base or at equilibrium, and the mating. `individuals` maps the claims' letters
+# to the model's individuals: with a relation, i and j default to its two members in the
+# registry's role order (mates: i the mother, j the father; parent_offspring and
+# mother_offspring: i the mother, j the child); an allele motif's individuals are m, p (the
+# founder mates) and o (the child). Document time t = 0 is the model's base generation, the
+# first assortatively mating generation (generations_before 0).
+
+pm_mates_t0:
+  kind: path_model
+  description: >-
+    Two mates at t = 0, the first generation of assortative mating, at the level of genetic and
+    environmental values: section 3.2's tab:am-pair-within and tab:am-pair-between (the g, e,
+    y cells), eq:leg-rule and Results 2 and 3 (R53, R54). The mates' parents mated at random.
+  spec:
+    schema: pathmgr.path_model/1
+    family: g_level
+    stage: unrolled
+    pedigree: {relation: mates}
+    individuals: {m: i, p: j}
+    generations_before: 0
+    mating:
+      copath: {'on': y, correlation: rho_y, hold: rho_y}
+    parameters: null
+
+pm_mates_t0_alleles:
+  kind: path_model
+  description: >-
+    The same mates at the level of alleles (fig:am-pair), two variants: the x cells of
+    tab:am-pair-within and tab:am-pair-between, Result 1 (R52) and the sum over variant pairs
+    (R54). pathMgr's motif has standardized alleles (variance 1/2), so 2 p_k q_k is 1 in it.
+  spec:
+    schema: pathmgr.path_model/1
+    family: allele_motif
+    individuals: {i: m, j: p}
+    mating:
+      copath: {'on': y, correlation: rho_y, hold: rho_y}
+    n_variants: 2
+    n_children: 1
+    parameters: null
+
+pm_offspring_alleles_am1:
+  kind: path_model
+  description: >-
+    The child o of the t = 0 mates, at the level of alleles: its segregation residuals in the
+    first generation of assortative mating (eq:seg-var-allele, eq:seg-var-x at t + 1 = 1). The
+    motif's founders are a random-mating base, so D_k/k at t = 0 is 0 and the claims reduce to
+    their t = 0 instance; later generations are out of the motif's reach.
+  spec:
+    schema: pathmgr.path_model/1
+    family: allele_motif
+    individuals: {i: o}
+    mating:
+      copath: {'on': y, correlation: rho_y, hold: rho_y}
+    n_variants: 2
+    n_children: 1
+    parameters: null
+
+pm_parent_offspring_am1:
+  kind: path_model
+  description: >-
+    fig:path-diagram-example: mates m and p and their child o in the first generation of
+    assortative mating; the caption's Cov[g_o, g_m]. The pair is mother and child.
+  spec:
+    schema: pathmgr.path_model/1
+    family: g_level
+    stage: unrolled
+    pedigree: {relation: mother_offspring}
+    individuals: {m: i, o: j}
+    generations_before: 0
+    mating:
+      copath: {'on': y, correlation: rho_y, hold: rho_y}
+    parameters: null
+
+pm_g_transmit:
+  kind: path_model
+  description: >-
+    One parent-offspring trio under random mating, for genetic-value transmission (eq:g-transmit,
+    R11): the claims' i is the child.
+  spec:
+    schema: pathmgr.path_model/1
+    family: g_level
+    stage: unrolled
+    pedigree: {relation: parent_offspring}
+    individuals: {i: child}
+    generations_before: 0
+    mating: {copath: null}
+    parameters: null
+
+# fig:ibd-one-gen as a model in pathMgr's text format: the founder alleles of two parents (mom,
+# dad) and of their two children (sib1, sib2), in correlation units, so a covariance is an IBD
+# probability. The parents' inbreeding f_m, f_p and their four allele-pair IBD probabilities
+# k_uv (u of the mother, v of the father; Theta_mp is their mean) are free, so the General
+# column of tab:ibd-one-gen and eq:founder-resid-var are checked in general and the other
+# columns as special cases. This is make_figures.py's ibd_one_generation() with its nodes named
+# xr_<origin>_<individual>, the form pathMgr resolves for a node of a text model.
+pm_one_gen_alleles:
+  kind: path_model
+  description: >-
+    fig:ibd-one-gen: founder alleles across one generation, parents possibly inbred and related
+    (tab:ibd-one-gen, eq:founder-resid-var, eq:allele-kinship). m and p are the siblings'
+    mother and father, i and j the siblings.
+  spec:
+    schema: pathmgr.path_model/1
+    family: text
+    individuals: {m: mom, p: dad, i: sib1, j: sib2}
+    basis: [f_m, f_p, k_mm, k_mp, k_pm, k_pp]
+    parameters: null
+    text: |
+      latent: xr_mat_mom, xr_pat_mom, xr_mat_dad, xr_pat_dad, xr_mat_sib1, xr_pat_sib1, xr_mat_sib2, xr_pat_sib2
+      real: f_m, f_p, k_mm, k_mp, k_pm, k_pp
+      xr_mat_mom ~~ 1*xr_mat_mom
+      xr_pat_mom ~~ 1*xr_pat_mom
+      xr_mat_dad ~~ 1*xr_mat_dad
+      xr_pat_dad ~~ 1*xr_pat_dad
+      xr_mat_mom ~~ f_m*xr_pat_mom
+      xr_mat_dad ~~ f_p*xr_pat_dad
+      xr_mat_mom ~~ k_mm*xr_mat_dad
+      xr_mat_mom ~~ k_mp*xr_pat_dad
+      xr_pat_mom ~~ k_pm*xr_mat_dad
+      xr_pat_mom ~~ k_pp*xr_pat_dad
+      xr_mat_sib1 ~ 1/2*xr_mat_mom + 1/2*xr_pat_mom
+      xr_mat_sib1 ~~ (1 - f_m)/2*xr_mat_sib1
+      xr_pat_sib1 ~ 1/2*xr_mat_dad + 1/2*xr_pat_dad
+      xr_pat_sib1 ~~ (1 - f_p)/2*xr_pat_sib1
+      xr_mat_sib2 ~ 1/2*xr_mat_mom + 1/2*xr_pat_mom
+      xr_mat_sib2 ~~ (1 - f_m)/2*xr_mat_sib2
+      xr_pat_sib2 ~ 1/2*xr_mat_dad + 1/2*xr_pat_dad
+      xr_pat_sib2 ~~ (1 - f_p)/2*xr_pat_sib2
+
+pm_fig_step_sib:
+  kind: path_model
+  description: >-
+    fig:step-sib's pedigree at the level of genetic values, its parents (A, B, C, D) the first
+    generation of assortative mating: the mating chain A-B-C-D is what joins the step-siblings
+    E and G, the claims' i and j.
+  spec:
+    schema: pathmgr.path_model/1
+    family: g_level
+    stage: unrolled
+    pedigree: {scenario: fig_step_sib}
+    individuals: {i: E, j: G}
+    generations_before: 0
+    mating:
+      copath: {'on': y, correlation: rho_y, hold: rho_y}
+    parameters: null
+
+pm_fig_ibd_cousins:
+  kind: path_model
+  description: >-
+    fig:ibd-cousins' pedigree at the level of genetic values under random mating: the full first
+    cousins i and j, whose coalescence paths run through their two shared grandparents (R26,
+    eq:kinship-well-behaved, eq:kinship-degree for the first-cousin class).
+  spec:
+    schema: pathmgr.path_model/1
+    family: g_level
+    stage: unrolled
+    pedigree: {scenario: fig_ibd_cousins}
+    individuals: {i: i, j: j}
+    generations_before: 0
+    mating: {copath: null}
+    parameters: null

@@ -18,8 +18,9 @@
 # - A predicted zero whose left side has units names its scale in `tolerance: {of: ...}`.
 # - `rests_on` uses the box names and the implicit ids I1-I13 of the inventory (assumptions.yaml).
 # - Methods: simulation, self (true by construction in psgs), pedigree (exact, on a figure
-#   pedigree), symbolic (pathMgr on a path model). No path-model scenario exists yet, and of the
-#   figure pedigrees only fig_step_sib does; entries that need one say which in `note`.
+#   pedigree), symbolic (pathMgr on a path model). The pedigree and path-model scenarios are at the
+#   end of scenarios.yaml; a claim lists each scenario it is judged on, of any kind, and each tool
+#   takes the kinds it evaluates.
 # - Claims whose symbols have no psgs binding (`to_do` in symbols.yaml) stay active; they come out
 #   not_applicable with that reason.
 
@@ -148,7 +149,7 @@ claims:
     label: 'fig:step-sib'
     lhs: {expr: 'mean(d_mu; pairs=mates)'}
     rhs: {expr: '1'}
-    scenarios: [fig_step_sib]
+    scenarios: [fig_step_sib, pm_fig_step_sib]
     methods: [pedigree, symbolic]
     rests_on: [No-mating-loops]
     note: 'Caption: each parent is at mating distance 1 from their own mate.'
@@ -180,9 +181,10 @@ claims:
     label: 'fig:path-example'
     status: todo
     reason: >-
-      The claim is a sequence of chains, not a number; checking it needs the figure's pedigree
-      (missing pedigree scenario fig_path_example), path enumeration with two mating chains (gap
-      G6) and the chain out-degree N_o (to_do in symbols.yaml).
+      The claim is a sequence of chains, not a number; checking it on the figure's pedigree
+      (fig_path_example) needs path enumeration with two mating chains (gap G6) and the chain
+      out-degree N_o (to_do in symbols.yaml).
+    scenarios: [fig_path_example]
     methods: [pedigree, symbolic]
     rests_on: [Discrete-generations, No-mating-loops]
 
@@ -270,7 +272,7 @@ claims:
     lhs: 'g_i'
     rhs: '\tfrac12 g_{m(i)} + \tfrac12 g_{p(i)} + g^{\perp}_i'
     for: {i: individuals}
-    scenarios: [rm]
+    scenarios: [rm, pm_g_transmit]
     methods: [self, symbolic]
     rests_on: [Additivity, Linearity, Segregation, Independent-assortment]
     note: >-
@@ -283,7 +285,7 @@ claims:
     rhs: '\tfrac12 g_{m(i)} + \tfrac12 g_{p(i)}'
     for: {i: individuals}
     also: ['g[mother]']
-    scenarios: [rm, am_from_rm]
+    scenarios: [rm, am_from_rm, pm_g_transmit]
     methods: [simulation, symbolic]
     rests_on: [Additivity, Linearity, Segregation, Independent-assortment]
     note: 'Additive reading of g (see eq:g-transmit).'
@@ -378,7 +380,7 @@ claims:
     lhs: '\E\big[\Theta^{(uv)}_{ijk} \;\big|\; \Pinfo\big]'
     rhs: '\widehat\Theta^{(uv)}_{ij}'
     for: {u: origins, v: origins, '(i, j)': close_family, k: sites}
-    scenarios: [rm]
+    scenarios: [rm, pm_one_gen_alleles]
     methods: [simulation, symbolic]
     rests_on: [Independent-assortment, Outbred-founders, I3, I13]
     note: >-
@@ -409,8 +411,8 @@ claims:
     latex: '\widehat{f}_i \;=\; \E[f_i \mid \Pinfo] \;=\; \widehat\Theta^{(mp)}_{ii} \;=\; \widehat\Theta_{m(i)p(i)}'
     sides: [0, 3]
     for: {i: individuals}
-    scenarios: [rm]
-    methods: [self]
+    scenarios: [rm, designed_inbred_sibs]
+    methods: [self, pedigree]
     rests_on: [Independent-assortment, Outbred-founders]
 
   - id: 'eq:inbreeding-hat/realized'
@@ -418,13 +420,14 @@ claims:
     latex: '\widehat{f}_i \;=\; \E[f_i \mid \Pinfo] \;=\; \widehat\Theta^{(mp)}_{ii} \;=\; \widehat\Theta_{m(i)p(i)}'
     sides: [1, 0]
     for: {i: individuals}
-    scenarios: [rm]
-    methods: [simulation]
+    scenarios: [rm, designed_inbred_sibs]
+    methods: [simulation, pedigree]
     rests_on: [Independent-assortment, Outbred-founders, I13]
     note: >-
       Under random mating in rm, expected inbreeding is nearly constant (mostly 0), so the slope
-      is poorly determined; a small or inbred population (designed pedigrees, gap G15) is the
-      informative scenario.
+      is poorly determined. designed_inbred_sibs has inbred individuals (H: 1/4; S1, S2: 3/16);
+      on it, method pedigree evaluates E[f_i | P] exactly, and a simulation of genomes on that
+      pedigree waits for gap G15 (a population built on a given pedigree).
 
   # R19: segregation variance of founder alleles given the pedigree.
   - label: 'eq:founder-resid-var'
@@ -432,10 +435,12 @@ claims:
     rhs: '\tfrac12 p_k q_k \big(1 - \widehat{f}_{u(i)}\big)'
     for: {u: origins, i: individuals, k: sites}
     aggregate: regression
-    scenarios: [rm]
-    methods: [simulation, symbolic]
+    scenarios: [rm, designed_inbred_sibs, pm_one_gen_alleles]
+    methods: [simulation, pedigree, symbolic]
     rests_on: [Independent-assortment, Outbred-founders, I3]
-    note: 'Informative only with inbred parents (designed pedigrees or small populations, gap G15).'
+    note: >-
+      Informative only with inbred parents: designed_inbred_sibs (exact, method pedigree; a
+      simulation on it waits for gap G15) and pm_one_gen_alleles (symbolic, f_u(i) free).
 
   # R20: tab:ibd-one-gen, General column (identities over full-sibling pairs and their parents).
   - id: 'tab:ibd-one-gen'
@@ -443,21 +448,24 @@ claims:
     lhs: '\widehat\Theta_{ij}'
     rhs: '\tfrac14 + \tfrac18(\widehat{f}_m+\widehat{f}_p) + \tfrac12\widehat\Theta_{mp}'
     for: {'(i, j)': full_siblings}
-    scenarios: [rm]
-    methods: [self, symbolic]
+    scenarios: [rm, designed_inbred_sibs, pm_one_gen_alleles]
+    methods: [self, pedigree, symbolic]
     rests_on: [Independent-assortment, Outbred-founders]
     note: >-
       Row "random alleles of the two siblings". Here m and p are the siblings' mother and father
       (m = m(i) = m(j)), not a mate pair of the claim's own; the engine must read f_m, f_p and
-      Theta_mp as values of the pair's parents. The outbred columns are special cases.
+      Theta_mp as values of the pair's parents. The outbred columns are special cases. In rm the
+      parents are almost never inbred or related; designed_inbred_sibs gives full siblings with
+      f_m = 1/4, f_p = 0 and Theta_mp = 3/16 (exact, method pedigree), and pm_one_gen_alleles
+      keeps all three free (symbolic).
 
   - id: 'tab:ibd-one-gen/maternal'
     label: 'tab:ibd-one-gen'
     lhs: '\widehat\Theta^{(mm)}_{ij}'
     rhs: '\tfrac12(1+\widehat{f}_m)'
     for: {'(i, j)': full_siblings}
-    scenarios: [rm]
-    methods: [self, symbolic]
+    scenarios: [rm, designed_inbred_sibs, pm_one_gen_alleles]
+    methods: [self, pedigree, symbolic]
     rests_on: [Independent-assortment, Outbred-founders]
     note: >-
       Row "siblings' maternal alleles"; m is the siblings' mother (see tab:ibd-one-gen). The
@@ -480,14 +488,16 @@ claims:
     status: todo
     reason: >-
       A sum over a set of coalescence paths (`\sum_{\Cpath \in \Cset(...)}`) is outside the LaTeX
-      subset, and psgs has no coalescence-path enumeration (gap G8). Method pedigree on inbred
-      figure pedigrees.
+      subset, and psgs has no coalescence-path enumeration (gap G8). Method pedigree on the
+      figure script's three inbred pedigrees (scenarios ibd_cpaths_*).
+    scenarios: [ibd_cpaths_half_sib_mating, ibd_cpaths_double_cousins, ibd_cpaths_repeated_sib_mating]
     methods: [pedigree, symbolic]
     rests_on: [Discrete-generations, Independent-assortment, Outbred-founders]
 
   - label: 'eq:kinship-cpaths'
     status: todo
     reason: 'As eq:ibd-cpaths (a sum over coalescence paths; gap G8).'
+    scenarios: [ibd_cpaths_half_sib_mating, ibd_cpaths_double_cousins, ibd_cpaths_repeated_sib_mating]
     methods: [pedigree, symbolic]
     rests_on: [Discrete-generations, Independent-assortment, Outbred-founders]
 
@@ -496,7 +506,10 @@ claims:
     status: todo
     reason: >-
       Set-builder notation over transmission-state vectors, outside the LaTeX subset; needs
-      coalescence-path enumeration and the MRCA machinery (gaps G3, G8). Method pedigree.
+      coalescence-path enumeration and the MRCA machinery (gaps G3, G8). Method pedigree: on
+      fig_ibd_cousins (well-behaved, the constraints hold) and on the three inbred ibd_cpaths_*
+      pedigrees, where Unrelated-mates fails and the constraints need not hold.
+    scenarios: [fig_ibd_cousins, ibd_cpaths_half_sib_mating, ibd_cpaths_double_cousins, ibd_cpaths_repeated_sib_mating]
     methods: [pedigree, symbolic]
     rests_on: [Outbred-founders, Unrelated-mates, Max-MRCAs]
 
@@ -505,7 +518,7 @@ claims:
     lhs: '\widehat\Theta_{ij}'
     rhs: '\frac14 \, |\Cset(i,j)| \; 2^{- |\Cpath(i,j)|}'
     for: {'(i, j)': degree_classes}
-    scenarios: [relatives_rm_uk]
+    scenarios: [relatives_rm_uk, pm_fig_ibd_cousins]
     methods: [self, symbolic]
     rests_on: [Outbred-founders, Unrelated-mates, Max-MRCAs]
     note: >-
@@ -518,7 +531,7 @@ claims:
     lhs: '\widehat\Theta_{ij}'
     rhs: '\tfrac12\, 2^{-\ddeg_{ij}}'
     for: {'(i, j)': degree_classes}
-    scenarios: [relatives_rm_uk]
+    scenarios: [relatives_rm_uk, pm_fig_ibd_cousins]
     methods: [self, symbolic]
     rests_on: [Outbred-founders, Unrelated-mates, Max-MRCAs]
     note: >-
@@ -541,16 +554,18 @@ claims:
     quote: 'Four such possible coalescence paths exist, each of length 4.'
     lhs: {expr: 'mean(n_cpaths; pairs=first_cousins)'}
     rhs: {expr: '4'}
-    scenarios: [rm]
+    scenarios: [rm, fig_ibd_cousins, pm_fig_ibd_cousins]
     methods: [self, pedigree, symbolic]
     rests_on: [Outbred-founders, Unrelated-mates, Max-MRCAs]
-    note: 'Prose (escape hatch). Also wants the pedigree scenario fig_ibd_cousins (missing).'
+    note: >-
+      Prose (escape hatch). Exact on fig_ibd_cousins, whose only first cousins are i and j;
+      pm_fig_ibd_cousins is their g-level path model.
 
   - id: R26/length
     quote: 'Four such possible coalescence paths exist, each of length 4.'
     lhs: {expr: 'mean(cpath_length; pairs=first_cousins)'}
     rhs: {expr: '4'}
-    scenarios: [rm]
+    scenarios: [rm, fig_ibd_cousins]
     methods: [self, pedigree]
     rests_on: [Outbred-founders, Unrelated-mates, Max-MRCAs]
 
@@ -558,12 +573,12 @@ claims:
     label: 'fig:ibd-cousins'
     lhs: {expr: 'mean(n_mrca; pairs=first_cousins)'}
     rhs: {expr: '2'}
-    scenarios: [rm]
+    scenarios: [rm, fig_ibd_cousins]
     methods: [self, pedigree]
     rests_on: [Outbred-founders, Unrelated-mates, Max-MRCAs]
     note: >-
       Caption (escape hatch): full first cousins have two MRCAs, their shared grandparents.
-      Wants the pedigree scenario fig_ibd_cousins (missing).
+      Exact on fig_ibd_cousins.
 
   # ==========================================================================================
   # Appendix C, Badly-behaved pedigrees (R27, R28; the document's own figures)
@@ -575,33 +590,36 @@ claims:
     latex: '\widehat\Theta_{ij} = \tfrac18 + \tfrac{1}{16} = \tfrac{3}{16}'
     sides: [0, 2]
     for: {'(i, j)': maternal_half_siblings}
+    scenarios: [fig_fractional_degree]
     methods: [pedigree]
     rests_on: [Outbred-founders, Unrelated-mates]
     note: >-
-      Needs the pedigree scenario fig_fractional_degree (missing): on it, i and j are the only
-      maternal half-siblings. Max-MRCAs fails on this pedigree on purpose.
+      On fig_fractional_degree, i and j are the only maternal half-siblings. Max-MRCAs fails on
+      this pedigree on purpose.
 
   - id: 'fig:fractional-degree/degree'
     label: 'fig:fractional-degree'
     latex: '\ddeg_{ij} = -\log_2 \tfrac38 \approx 1.42'
     sides: [0, 1]
     for: {'(i, j)': maternal_half_siblings}
+    scenarios: [fig_fractional_degree]
     methods: [pedigree]
     rests_on: [Outbred-founders, Unrelated-mates]
-    note: 'Needs the pedigree scenario fig_fractional_degree (missing).'
+    note: 'On fig_fractional_degree (see fig:fractional-degree).'
 
   # R28: fig:double-half-cousins.
   - id: 'fig:double-half-cousins'
     label: 'fig:double-half-cousins'
     lhs: {expr: 'mean(n_mrca; pairs=half_first_cousins)'}
     rhs: {expr: '2'}
+    scenarios: [fig_double_half_cousins]
     methods: [pedigree]
     rests_on: [Outbred-founders, Unrelated-mates]
     note: >-
       Caption (escape hatch): i and j share only two common ancestors (both MRCAs), yet are not
       full relatives; the second clause of Max-MRCAs fails, which is that box's own check.
-      Needs the pedigree scenario fig_double_half_cousins (missing), on which i and j are the
-      only half first cousins.
+      On fig_double_half_cousins, i and j are the only pair related as half first cousins
+      (twice over).
 
   # ==========================================================================================
   # Section 2, Additive genetics under random mating
@@ -983,7 +1001,7 @@ claims:
     rhs: {expr: '2*p*q'}
     aggregate: regression
     options: {on: {generation: 0}}
-    scenarios: [am_from_rm]
+    scenarios: [am_from_rm, pm_mates_t0_alleles]
     methods: [simulation, symbolic]
     rests_on: [I2, Independent-assortment, Constant-fitness]
     note: >-
@@ -996,7 +1014,7 @@ claims:
     rhs: {expr: '2*p*q*beta'}
     aggregate: regression
     options: {on: {generation: 0}}
-    scenarios: [am_from_rm]
+    scenarios: [am_from_rm, pm_mates_t0_alleles]
     methods: [simulation, symbolic]
     rests_on: [I2, Independent-assortment, Constant-fitness, Additivity, Linearity]
     note: 'Cell Cov[x_ik, g_i] = 2 p_k q_k beta_k (additive reading of g).'
@@ -1006,7 +1024,7 @@ claims:
     lhs: {expr: 'var(g)'}
     rhs: {expr: 'V_A0'}
     options: {on: {generation: 0}}
-    scenarios: [am_from_rm]
+    scenarios: [am_from_rm, pm_mates_t0]
     methods: [simulation, symbolic]
     rests_on: [I2, Independent-assortment, Constant-fitness]
     note: >-
@@ -1019,7 +1037,7 @@ claims:
     rhs: {expr: '0'}
     tolerance: {of: 'var(y)'}
     options: {on: {generation: 0}}
-    scenarios: [am_from_rm]
+    scenarios: [am_from_rm, pm_mates_t0]
     methods: [simulation, symbolic]
     rests_on: [GE-indep-within]
     note: 'Cell Cov[g_i, e_i] = 0.'
@@ -1029,7 +1047,7 @@ claims:
     lhs: {expr: 'cov(g, y)'}
     rhs: {expr: 'V_A0'}
     options: {on: {generation: 0}}
-    scenarios: [am_from_rm]
+    scenarios: [am_from_rm, pm_mates_t0]
     methods: [simulation, symbolic]
     rests_on: [I2, GE-indep-within, Additive-phenotype]
     note: 'Cell Cov[g_i, y_i] = V_A^(0) (genic). Additive reading of V_A0.'
@@ -1039,7 +1057,7 @@ claims:
     lhs: {expr: 'cov(e, y)'}
     rhs: {expr: 'V_E'}
     options: {on: {generation: 0}}
-    scenarios: [am_from_rm]
+    scenarios: [am_from_rm, pm_mates_t0]
     methods: [simulation, symbolic]
     rests_on: [GE-indep-within, Additive-phenotype]
     note: 'Cell Cov[e_i, y_i] = V_E.'
@@ -1051,7 +1069,7 @@ claims:
     lhs: {expr: 'cov(g[i], e[j]; pairs=mates)'}
     rhs: {expr: 'cov(g, y) * corr(y[i], y[j]; pairs=mates) / var(y) * cov(y, e)'}
     options: {on: {generation: 0}}
-    scenarios: [am_from_rm]
+    scenarios: [am_from_rm, pm_mates_t0]
     methods: [simulation, symbolic]
     rests_on: [Primary-AM, I5]
     note: >-
@@ -1066,7 +1084,7 @@ claims:
     rhs: {expr: '2*p*q*beta*V_A0*corr(y[i], y[j]; pairs=mates) / V_Y0'}
     aggregate: regression
     options: {on: {generation: 0}}
-    scenarios: [am_from_rm]
+    scenarios: [am_from_rm, pm_mates_t0_alleles]
     methods: [simulation, symbolic]
     rests_on: [Primary-AM, I5, I2]
     note: 'Cell (x_mk, g_p) = 2 p_k q_k beta_k V_A0 x rho_y / V_Y0. Additive reading of g and V_A0.'
@@ -1076,7 +1094,7 @@ claims:
     lhs: {expr: 'cov(g[i], e[j]; pairs=mates)'}
     rhs: {expr: 'V_A0 * V_E * corr(y[i], y[j]; pairs=mates) / V_Y0'}
     options: {on: {generation: 0}}
-    scenarios: [am_from_rm]
+    scenarios: [am_from_rm, pm_mates_t0]
     methods: [simulation, symbolic]
     rests_on: [Primary-AM, I5, I2]
     note: 'Cell (g_m, e_p) = V_A0 V_E x rho_y / V_Y0 (the transposed cell is R53).'
@@ -1086,7 +1104,7 @@ claims:
     lhs: {expr: 'cov(e[i], y[j]; pairs=mates)'}
     rhs: {expr: 'V_E * corr(y[i], y[j]; pairs=mates)'}
     options: {on: {generation: 0}}
-    scenarios: [am_from_rm]
+    scenarios: [am_from_rm, pm_mates_t0]
     methods: [simulation, symbolic]
     rests_on: [Primary-AM, I5]
     note: 'Cell (e_m, y_p) = V_E V_Y0 x rho_y / V_Y0.'
@@ -1096,7 +1114,7 @@ claims:
     lhs: {expr: 'cov(y[i], y[j]; pairs=mates)'}
     rhs: {expr: 'V_Y0 * corr(y[i], y[j]; pairs=mates)'}
     options: {on: {generation: 0}}
-    scenarios: [am_from_rm]
+    scenarios: [am_from_rm, pm_mates_t0]
     methods: [simulation, symbolic]
     rests_on: [Primary-AM, I6]
     note: >-
@@ -1111,7 +1129,7 @@ claims:
     for: {t: generations, k: sites, l: sites}
     aggregate: regression
     options: {on: {generation: 0}, generations: [0]}
-    scenarios: [am_from_rm]
+    scenarios: [am_from_rm, pm_mates_t0_alleles]
     methods: [simulation, symbolic]
     rests_on: [Primary-AM, I5, I2]
     note: >-
@@ -1126,7 +1144,7 @@ claims:
     sides: [0, 1]
     for: {t: generations}
     options: {on: {generation: 0}, generations: [0]}
-    scenarios: [am_from_rm]
+    scenarios: [am_from_rm, pm_mates_t0]
     methods: [simulation, symbolic]
     rests_on: [Primary-AM, I5, I2]
     note: 'Additive reading of V_A0 (and of g through e = y - g).'
@@ -1137,7 +1155,7 @@ claims:
     rhs: 'V_E^2\,\rho_y/\VYo'
     for: {t: generations}
     options: {on: {generation: 0}, generations: [0]}
-    scenarios: [am_from_rm]
+    scenarios: [am_from_rm, pm_mates_t0]
     methods: [simulation, symbolic]
     rests_on: [Primary-AM, I5]
 
@@ -1148,7 +1166,7 @@ claims:
     sides: [1, 3]
     for: {t: generations}
     options: {on: {generation: 0}, generations: [0]}
-    scenarios: [am_from_rm]
+    scenarios: [am_from_rm, pm_mates_t0]
     methods: [simulation, symbolic]
     rests_on: [Primary-AM, I5, I2, GE-indep-within]
     note: >-
@@ -1161,7 +1179,7 @@ claims:
     sides: [0, 2]
     for: {t: generations}
     options: {on: {generation: 0}, generations: [0]}
-    scenarios: [am_from_rm]
+    scenarios: [am_from_rm, pm_mates_t0_alleles]
     methods: [self, symbolic]
     rests_on: []
     note: 'An algebraic identity given the genic V_A0 (true by construction).'
@@ -1257,7 +1275,7 @@ claims:
     rhs: '\tfrac12\big(p_k q_k - D^{(t)}_{k/k}\big)'
     for: {t: generations, u: origins, i: individuals, k: sites}
     aggregate: regression
-    scenarios: [am_from_rm]
+    scenarios: [am_from_rm, pm_offspring_alleles_am1]
     methods: [simulation, symbolic]
     rests_on: [Segregation, Independent-assortment]
 
@@ -1266,7 +1284,7 @@ claims:
     rhs: 'p_k q_k - D^{(t)}_{k/k}'
     for: {t: generations, i: individuals, k: sites}
     aggregate: regression
-    scenarios: [am_from_rm]
+    scenarios: [am_from_rm, pm_offspring_alleles_am1]
     methods: [simulation, symbolic]
     rests_on: [Segregation, Independent-assortment]
 
@@ -1294,7 +1312,7 @@ claims:
     rhs: '\tfrac12 V_A + \tfrac12 \rho_y V_A^2 / V_Y'
     for: {'(m, o)': mother_offspring, t: generations}
     options: {on: {generation: 1}, generations: [0]}
-    scenarios: [am_from_rm]
+    scenarios: [am_from_rm, pm_parent_offspring_am1]
     methods: [simulation, symbolic]
     rests_on: [Primary-AM, I5, I2, Segregation, Independent-assortment]
     note: >-
