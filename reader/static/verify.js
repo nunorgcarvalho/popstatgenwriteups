@@ -434,8 +434,11 @@
 
   function itemBlock(id, open) {
     const it = item(id);
-    const head = el('summary', { class: 'vhead' }, itemGlyph(id), el('span', { class: 'vline' }, stateLine(id)));
-    if (!open) head.append(el('code', { class: 'vlabel' }, it.label));
+    // Several items at one place: each row names its item by the translation's label.
+    const text = el('span', { class: 'vhead-text' });
+    if (!open) text.append(el('code', { class: 'vlabel' }, it.label));
+    text.append(el('span', { class: 'vline' }, stateLine(id)));
+    const head = el('summary', { class: 'vhead' }, itemGlyph(id), text);
     const d = el('details', { class: 'vitem', 'data-item': id }, head);
     const inner = el('div', { class: 'vbody' });
     d.append(inner);

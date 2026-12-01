@@ -18,6 +18,9 @@ make serve      # python -m http.server on $(OUT), for VS Code's port forwarding
 make test       # the unit tests (synthetic fixtures; real-document tests skip if it is absent)
 ```
 
+`BUNDLE=PATH` gives `build` and `check` a verification bundle (see "The verification layer"
+below); `python -m psgw_reader` takes it as `--bundle PATH`.
+
 To view the site, open `$(OUT)/index.html` from disk, or run `make serve` and forward the
 port. `DOC` selects the `.tex`. The default is `relative_covariance.tex`. `OUT` defaults to
 `/n/scratch/users/<u>/<user>/psgw_reader/<name>/`. Each target calls
@@ -64,9 +67,9 @@ The output folder contains:
 | F3 | Every label's number equals the `.aux`, in both directions. |
 | F4 | Every `\ref`, `\eqref`, `\assumptionid`, `\approximationid` and citation resolves, including those inside formulas. `\approximationid` on an assumption box fails, because its link dangles in the PDF too. |
 | F5 | Every formula typesets in KaTeX, with errors thrown and strict mode on. The only exception is KaTeX's HTML extension, which the build uses for tags and links. |
+| F6 | With a bundle whose document digest equals this document's: every item is placed by its own anchor, its place is in the page, the section it is found in has the number the plan recorded (the title, for a `\paragraph`), and positions never decrease along the plan's `order`. With a bundle of another version, F6 is "not run" and what cannot be placed is listed as warnings. |
 
-F6 to F8 belong to later tasks: the verification layer, the glossary layer, and the contact
-sheets.
+F7 and F8 belong to later tasks: the glossary layer and the contact sheets.
 
 ## What the converter handles
 
@@ -160,3 +163,73 @@ make shots            # screenshots at 1600, 1200 and 800 px, light and dark; SH
 
 `shots/shots.mjs SITE OUT [--section ID]` writes the screenshots to OUT (default
 `/n/scratch/users/<u>/<user>/psgw_reader/shots/<site name>/`).
+
+## The verification layer
+
+`psgw_reader/verification.py` (build) and `static/verify.js` (interface) add what the
+verification system knows about each assumption, result and definition (design 7). The only
+input is the bundle `reader.json` (`psgs.reader_bundle/1`, written by psgs `check report`). The
+default is `verification/report/reader.json` beside the document; `--bundle` names another.
+Without a bundle there is no verification layer and no marker switch.
+
+**Placing items** (stage 5). Each item is placed by its anchor, never by the plan's stored
+offsets:
+
+- `box`: the box with that id.
+- `label`: the labeled display, line, figure, table or heading.
+- `quote`: a search of the source with whitespace normalized, after the clean-up psgs applies.
+  That clean-up blanks comments, notes (`\toagent`, `\toself`, `\todo`, `\question`) and
+  `\remove`, and unwraps `\add`. With `near`, the occurrence nearest to that label's display
+  start is used. A tie is not placed.
+
+Items at the same place share it: one marker and one card with a row per item. The anchors of
+assumptions' scopes (where one is revoked, replaced or ends with a section) are placed too, for
+the live links in assumption cards. The two ends of every quoted stretch are written into the
+page as empty `<span class="vq" data-item="..." data-place="pN" data-edge="start|end">`. The
+emitter's `marks` hook writes them, inside a text node where needed, split at a source-token
+boundary.
+
+**Data files.** `data/verification.js` registers `verification`, the index: `run`, `document`
+(with `matches`, whether its digest is this document's), the report's address, the scenarios,
+the places (`target`, an element id, or `quote`), and each item's plan fields and psgs `rollup`.
+`data/items/<slug>.js` registers `items/<slug>`: one item's records, expected checks, structural
+verdicts and assumptions in force. It is loaded when a card first opens that item.
+`build.json` has `verification` (counts), and F6 lists `unplaced` and `scope_unplaced`.
+
+**Interface.** A marker in the gutter, level with its item: beside a display's or a line's
+number, in a box's header line, at the first line of a quoted stretch, or at the top of a float.
+Shape carries psgs's state (design 7.2), and squares mark assumptions. A toy run
+(`run.evidential: false`) draws `preview_state` in dashed outline with the word "toy", and the
+top bar says "Toy run: not evidence". Hovering a marker gives the one-line state and tints a
+quoted stretch. Clicking pins the card of its object:
+
+- the equation, box, figure or table card, to which `reader.cardSections` adds the verification
+  section;
+- a statement card for a quoted stretch;
+- for an implicit assumption, a card titled "Implicit assumption I1".
+
+A card's verification section has one row per item, made of these parts:
+
+- the checks grouped by method, each closed to one line and opening to the scenario, the numbers
+  compared, psgs's figure and the rows;
+- what has not run, or, for an item with no records, what will run;
+- the assumptions it rests on, as live chips, and those in force at that point;
+- the diagnosis;
+- details, with a link to the item in the full report;
+- the translation's notes, closed and labeled as written by an agent.
+
+An assumption card has its scope instead, with live links to where it is revoked, and its
+status by scenario: the design's verdict, its reasons, and the measured checks. The
+verification layer computes no state. Every phrase it shows is in `strings.js` under the `v`
+keys.
+
+```
+make test-verify      # the synthetic document tests/fixtures/verify.tex built with the three
+                      # synthetic bundles of tests/verify_bundles.py (full, toy, plan only), and
+                      # the scripted acceptance run tests/interface/verify.mjs; exit 1 on a failure
+```
+
+It writes the sites to `$(VERIFY)` and a screenshot of each state's card to `$(VERIFY_SHOTS)`.
+`tests/test_verification.py` covers the stage itself: the clean source, quote search and `near`,
+exact quote ends, and F6 passing, failing on an unplaced item, a wrong section or a wrong order,
+and not run for another version.
