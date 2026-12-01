@@ -58,6 +58,13 @@ measured statistic inside a tolerance band) and, for `Large-Ne`, `Large-Me` and 
 where an assumption failed), or `discrepancy` (it failed although every assumption held: the
 one outcome that says something is wrong).
 
+The results of `sec:am-equilibrium` are judged over an equilibrium window of `am_from_rm` (design
+section 4.5): from `t = 12` in the full profile (V22), where each `(eq)` quantity is its mean over the
+window in each replicate, and every quantity read at equilibrium gets an automatic no-trend check
+(flag `equilibrium_trend`; a violated one means the population had not reached equilibrium). The
+toy profile's window, from `t = 3`, exercises the checks but is not at equilibrium, so its
+equilibrium verdicts say nothing about the document.
+
 Some violations are intended and declared with `expect`: the linked-genome scenario `rm_linked`
 breaks `Independent-assortment`, and assortative mating breaks `Random-mating` and, for mates
 (and for parent-offspring pairs, the first two), `GE-indep-across`, `GE-joint-indep-across` and
@@ -90,8 +97,7 @@ assortment are sweeps (V21); equilibrium from `t = 12` (V22); and the first colu
 
 ## What is not checked yet
 
-Entries marked `status: todo` (with a `reason`) need a quantity psgs does not have yet (most
-often the equilibrium window, for `sec:am-equilibrium`) or are statements about pairs of sites,
-which are checked through their effect-weighted sums instead; their anchors still count for
-coverage and scope. Active entries whose checks cover only part of the
+Entries marked `status: todo` (with a `reason`) need a quantity psgs does not have yet or are
+statements about pairs of sites, which are checked through their effect-weighted sums instead;
+their anchors still count for coverage and scope. Active entries whose checks cover only part of the
 statement say what is missing in their `note`. `make compile` prints the coverage counts.

@@ -673,11 +673,6 @@
     out, in units of the diagonal term beta_k^2 p_k q_k.
 
 - box: AM-equilibrium
-  status: todo
-  reason: >-
-    Waiting for the equilibrium window (inventory G19, Part 7 P4): the scenario's `equilibrium:
-    {from: t}` and the automatic no-trend check over the window, which popstatgensim does not
-    implement yet. The sweep below is what the entry keeps once the window exists.
   provisional: >-
     V19: sec:am-equilibrium is marked unrevised (L1789). V22: a simulated population is taken to
     be at equilibrium from t = 12 (theory: V_A within 0.4% of its equilibrium value at h^2_0 = 0.5,
@@ -685,11 +680,15 @@
   checks:
     path_model: assumed
   note: >-
-    Derived (design 4.5): the automatic no-trend check of the equilibrium window, over gamma_k per
-    site, D, V_A^(t) and rho_g^(t); it comes from the scenario's `equilibrium`, so the entry
-    writes no derived check of its own. Sensitivity, once the window exists: the generation at
-    which the window starts. R99 ("reached after roughly six to ten generations", Sunde et al.) is
-    operational as the first window start at which the no-trend check holds.
+    Measured by the automatic no-trend checks of am_from_rm's equilibrium window (design 4.5), one
+    per quantity a claim reads at equilibrium (gamma_k per site, D_{k/k}, the reduced D sums,
+    V_A, V_Y, rho_g, rho_y): they come from the scenario's `equilibrium`, so the entry writes no
+    derived check of its own. They are recorded under the claims (flag equilibrium_trend) and do
+    not set this entry's status, which is not_evaluated in a simulation for want of a check
+    of its own. Not checked yet: a sweep over the window start (it is a field of the scenario,
+    not of the spec, so a sensitivity block cannot vary it). R99 ("reached after roughly six to
+    ten generations", Sunde et al.) is operational as the first window start at which the
+    no-trend checks hold.
 
 - box: Large-Me
   justifies: [Uniform-inflation, VA-inflation]
@@ -707,13 +706,7 @@
       parameter: {population.genome.n_sites: [20, 50, 100, 200, 2000]}
       driver: 'M_e'
       replicates: 4
-      status: todo
-      reason: >-
-        Waits for the equilibrium window (G19, P4): its targets are the derived checks of
-        Uniform-inflation and VA-inflation, which are todo until then, so the sweep would run
-        populations that judge nothing. The engine has no block-level status, so `scenarios` is
-        empty to plan nothing; restore `scenarios: [am_from_rm]` when the window lands.
-      scenarios: []
+      scenarios: [am_from_rm]
       targets: [Uniform-inflation.derived, VA-inflation.derived]
   note: >-
     The derived check reports the scenario's M_e (psgs M_e, eq:Me-def, standardized at the
@@ -721,7 +714,7 @@
     displays, eq:Me-def (a definition) and eq:Me-bound (a self check, R87), are covered by this
     entry; eq:Me-bound also has its own claim. The sweep over the number of causal sites is the
     violation study for Uniform-inflation and VA-inflation (Part 7 step 5.2 allows it in place of
-    a separate am_few_sites scenario). Its targets are todo until the equilibrium window lands.
+    a separate am_few_sites scenario); its targets are measured over the equilibrium window.
 
 - box: Moderate-AM
   justifies: [Uniform-inflation, VA-inflation]
@@ -732,33 +725,27 @@
   checks:
     path_model: assumed
     derived:
-      - lhs: {expr: 'corr(g[i], g[j]; pairs=mates, members=parents)'}
+      - lhs: {expr: 'corr(g[i], g[j]; pairs=mates)'}
         rhs: {expr: '1'}
         relation: '<'
+        on: {generation: eq}
     sensitivity:
       parameter: {'population.schedule[-1].mating.assortment.r': [0.2, 0.5, 0.8, 0.95]}
       driver: 'corr(g[i], g[j]; pairs=mates, members=parents)'
       replicates: 4
-      status: todo
-      reason: >-
-        Waits for the equilibrium window (G19, P4): its targets are the derived checks of
-        Uniform-inflation and VA-inflation, which are todo until then, so the sweep would run
-        populations that judge nothing. The engine has no block-level status, so `scenarios` is
-        empty to plan nothing; restore `scenarios: [am_from_rm]` when the window lands.
-      scenarios: []
+      scenarios: [am_from_rm]
       targets: [Uniform-inflation.derived, VA-inflation.derived]
   note: >-
-    The derived check reports the mates' genetic correlation of the latest generation, standing
-    in for rho_g^(eq) until the equilibrium window lands (G19); its relation only says it is below
-    the ceiling. By eq:rhog-eq rho_g^(eq) reaches 1 only when rho_y = 1 and h^2_0 >= 1/2, as the
-    related text says. The sweep's targets are todo until the window lands.
+    The derived check reports rho_g^(eq) itself, the binding of rho_g_eq (the mates' genetic
+    correlation averaged over the equilibrium window); its relation only says it is below the
+    ceiling. Every claim that brings this entry into a scenario runs in am_from_rm, the one
+    scenario with a window; a claim placed after it that runs elsewhere would make this check (and
+    those of Uniform-inflation and VA-inflation) an error there. By eq:rhog-eq rho_g^(eq) reaches 1
+    only when rho_y = 1 and h^2_0 >= 1/2, as the related text says. The sweep's targets are
+    measured over the window.
 
 - box: Uniform-inflation
   kind: approximation
-  status: todo
-  reason: >-
-    Waiting for the equilibrium window (G19, P4): gamma^(eq)_k and rho_g^(eq) are averages over
-    the window's generations.
   provisional: 'V19: sec:am-equilibrium is marked unrevised (L1789).'
   checks:
     path_model: assumed
@@ -779,10 +766,6 @@
 
 - box: VA-inflation
   kind: approximation
-  status: todo
-  reason: >-
-    Waiting for the equilibrium window (G19, P4): V_A^(eq) and rho_g^(eq) are averages over the
-    window's generations.
   provisional: 'V19: sec:am-equilibrium is marked unrevised (L1789).'
   checks:
     path_model: assumed

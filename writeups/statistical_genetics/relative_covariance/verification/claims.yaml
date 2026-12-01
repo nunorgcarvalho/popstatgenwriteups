@@ -1408,8 +1408,8 @@ claims:
       the effect sizes in the latest generation, regressed over sites (slope 1). rm does not mate
       assortatively, so it is outside Primary-AM, which is in force here; the result is a
       limiting case (rho_y = 0) and is reported as such. Not written: the symbolic instance,
-      eq:gamma-eq and eq:D-eq at rho_y = 0, which needs the equilibrium symbols (G19, P4) and an
-      equilibrium path model.
+      eq:gamma-eq and eq:D-eq at rho_y = 0, which needs an equilibrium path model (the
+      equilibrium symbols are bound over a simulation's window, not for pathMgr).
       Provisional (scope reading, task-20261201-062751 item 3). AM-equilibrium (L1972) is defined
       far below this sentence (L1645) and is about assortment operating at one strength until
       covariances stop changing; this sentence is its rho_y = 0 limit under random mating, which the
@@ -1795,7 +1795,7 @@ claims:
     note: >-
       Provisional (V19). Qualitative. One operational reading, for the user to confirm: the
       distance |V_A^(t) - V_A^(eq)| shrinks by a roughly constant factor per generation (a
-      log-linear fit over generations), which needs the equilibrium value (G19). The argument is
+      log-linear fit over generations), with V_A^(eq) the window mean (V_A_eq). The argument is
       heuristic (inventory R83: the update also acts through V_A^(t) in rho_g^(t)).
 
   # R84: tab:am-recursion, the six t = 1 cells not claimed elsewhere (escape hatch; table cells).
@@ -1873,8 +1873,13 @@ claims:
       (eq:rhog-t at t = 1). V23: the t <= 0 cell rho_y h^2_0 holds at t = 0 only.
 
   # ==========================================================================================
-  # Section 3.5, Equilibrium (sec:am-equilibrium, 4bfcd8a). Provisional (V19); the equilibrium
-  # window (G19, Part 7 P4) is not implemented, so the claims at (eq) are todo.
+  # Section 3.5, Equilibrium (sec:am-equilibrium, 4bfcd8a). Provisional (V19). Every (eq) symbol is
+  # the window mean of its (t) twin over am_from_rm's equilibrium window (t >= 12 in the full
+  # profile, V22, provisional; design 4.5), one value per replicate; the scenario adds a no-trend
+  # check per quantity read at equilibrium. The escape-hatch claims give `on: {generation: eq}`
+  # for their raw requests. rho_y, which carries its own generation letter, is read over the
+  # window with `on_symbol`. Displays written `=` after VA-inflation or Uniform-inflation are judged
+  # as `≈` (V20, C10, provisional).
   # ==========================================================================================
   - label: 'eq:gamma-eq-quadratic'
     status: skip
@@ -1883,16 +1888,18 @@ claims:
   # R86
   - id: 'eq:gamma-eq'
     label: 'eq:gamma-eq'
-    status: todo
-    reason: 'Waiting for the equilibrium window (G19, P4): gamma^(eq)_k, rho_g^(eq) and \mueq are averages over the window.'
     lhs: '\gamma^{(\mathrm{eq})}_k'
     rhs: '\frac{2\beta_k}{\big(1-\rhogeq\big) + \sqrt{\big(1-\rhogeq\big)^2 + 4\,\mueq\, p_k q_k\,\beta_k^2}}'
     for: {k: sites}
+    on_symbol:
+      rho_y: {generation: eq}
     aggregate: regression
     scenarios: [am_from_rm]
     methods: [simulation]
     rests_on: [AM-equilibrium, Primary-AM, I5, I15, Segregation, Independent-assortment]
-    note: 'Provisional (V19). Sides [0, last]: the admissible (rationalized) root, regressed over sites over the window.'
+    note: >-
+      Provisional (V19). Sides [0, last]: the admissible (rationalized) root, regressed over sites,
+      every side's quantities averaged over the equilibrium window (rho_y in \mueq as well).
 
   # R87: eq:Me-bound (inside Large-Me) and the M_e = M property.
   - id: 'eq:Me-bound'
@@ -1923,14 +1930,14 @@ claims:
   # R89
   - id: 'eq:VA-eq-exact'
     label: 'eq:VA-eq-exact'
-    status: todo
-    reason: 'Waiting for the equilibrium window (G19, P4).'
     lhs: '\VAeq'
     rhs: '\frac{\VAo - 2\sum_k \beta_k^2\, D^{(\mathrm{eq})}_{k/k}}{1-\rhogeq}'
     scenarios: [am_from_rm]
     methods: [simulation]
     rests_on: [AM-equilibrium, Primary-AM, I5, I15, Segregation, Independent-assortment]
-    note: 'Provisional (V19). Sides [0, last], exact over the window (AM-equilibrium must hold to the tolerance).'
+    note: >-
+      Provisional (V19). Sides [0, last], exact over the window (AM-equilibrium must hold to the
+      tolerance): V_A, D^(eq)_{k/k} per site and rho_g each averaged over the window.
 
   # R90: half the numerator of eq:VA-eq-exact is the segregation variance of genetic values.
   - id: R90
@@ -1954,8 +1961,6 @@ claims:
   # R91, R92
   - id: 'eq:VA-eq-drag'
     label: 'eq:VA-eq-drag'
-    status: todo
-    reason: 'Waiting for the equilibrium window (G19, P4).'
     lhs: '2\sum_k \beta_k^2\, D^{(\mathrm{eq})}_{k/k}'
     rhs: '\frac{\rhogeq}{2\,\VAo\big(1-\rhogeq\big)}\sum_k \big(2 p_k q_k \beta_k^2\big)^2'
     relation: '≈'
@@ -1973,8 +1978,6 @@ claims:
 
   - id: 'eq:VA-eq-correction'
     label: 'eq:VA-eq-correction'
-    status: todo
-    reason: 'Waiting for the equilibrium window (G19, P4).'
     lhs: '\VAeq'
     rhs: '\frac{\VAo}{1-\rhogeq}\left[1 \;-\; \frac{\rhogeq}{2\big(1-\rhogeq\big)} \cdot \frac{\sum_k \big(2 p_k q_k \beta_k^2\big)^2}{\big(\VAo\big)^2}\right]'
     relation: '≈'
@@ -1986,8 +1989,6 @@ claims:
   # R94, R95: written `=` after VA-inflation; judged as `≈` (V20, C10).
   - id: 'eq:hsq-eq'
     label: 'eq:hsq-eq'
-    status: todo
-    reason: 'Waiting for the equilibrium window (G19, P4).'
     lhs: '\hsqeq'
     rhs: '\frac{\hsqo}{1 - \rhogeq\big(1-\hsqo\big)}'
     relation: '≈'
@@ -2004,59 +2005,74 @@ claims:
 
   - id: 'eq:rhog-eq'
     label: 'eq:rhog-eq'
-    status: todo
-    reason: 'Waiting for the equilibrium window (G19, P4).'
     lhs: '\rhogeq'
     rhs: '\frac{1 - \sqrt{1 - 4\,\rho_y\,\hsqo\big(1-\hsqo\big)}}{2\big(1-\hsqo\big)}'
     relation: '≈'
+    on_symbol:
+      rho_y: {generation: eq}
     scenarios: [am_from_rm]
     methods: [simulation]
     rests_on: [AM-equilibrium, VA-inflation, Primary-AM, I5]
-    note: 'Provisional (V19, V20): written `=` after VA-inflation (C10), judged as `≈`.'
+    note: >-
+      Provisional (V19, V20): written `=` after VA-inflation (C10), judged as `≈`. rho_y is the
+      measured mates' correlation (D-0009) averaged over the window; h^2_0 is the founders'.
 
   # R96-R98: site pairs at equilibrium.
   - id: 'eq:D-eq-gametic'
     label: 'eq:D-eq-gametic'
-    status: todo
-    reason: >-
-      Waiting for the equilibrium window (G19, P4); a statement about site pairs, so it will be
-      written as its effect-weighted reduced form, sum_{l != k} beta_l (D^(eq)_kl - D^(eq)_{k/l})
-      = (cov(x_m, h_m) - beta p q) - (cov(x_m, h_p) - beta D_{k/k}) against 0.
-    lhs: 'D^{(\mathrm{eq})}_{kl}'
-    rhs: 'D^{(\mathrm{eq})}_{k/l}'
+    lhs: {expr: 'D_gametic_beta - beta*D_gametic_diag'}
+    rhs: {expr: 'D_nongametic_beta - beta*D_nongametic_diag'}
+    aggregate: regression
+    on: {generation: eq}
     scenarios: [am_from_rm]
     methods: [simulation]
     rests_on: [AM-equilibrium, Segregation, Independent-assortment]
-    note: 'Provisional (V19).'
+    note: >-
+      Provisional (V19). The last line, D^(eq)_kl = D^(eq)_{k/l} for k != l, a statement about site
+      pairs, in its effect-weighted reduced form (design 5.8; escape hatch): each side times beta_l,
+      summed over l != k, sum_{l != k} beta_l D^(eq)_kl = D_gametic_beta - beta_k D_kk against
+      sum_{l != k} beta_l D^(eq)_{k/l} = D_nongametic_beta - beta_k D_{k/k}, all averaged over the
+      window, regressed over sites (slope 1). The diagonal D_kk is the measured Var[x^(u)_k]
+      (D_gametic_diag), not p_k q_k, so that drift in allele frequencies does not count as a
+      difference. Both sides are nonzero at equilibrium (eq:D-eq), so their no-trend checks have a
+      scale; a difference of the two, a predicted zero, would not.
 
   - id: 'eq:D-eq'
     label: 'eq:D-eq'
-    status: todo
-    reason: >-
-      Waiting for the equilibrium window (G19, P4); site pairs, to be written in the reduced form
-      sum_l beta_l D^(eq)_{k/l} = cov(x_m, h_p) against p_k q_k beta_k rho_g^(eq) / (2 (1 -
-      rho_g^(eq))).
-    lhs: 'D^{(\mathrm{eq})}_{k/l}'
-    rhs: '\frac{p_k q_k\beta_k\; p_l q_l\beta_l}{\VAo} \cdot \frac{\rhogeq}{1-\rhogeq}'
+    lhs: {expr: 'D_nongametic_beta'}
+    rhs: {expr: 'p*q*beta * sum(p*q*beta**2; over=sites) / V_A0 * rho_g_eq / (1 - rho_g_eq)'}
     relation: '≈'
+    aggregate: regression
+    on: {generation: eq}
     scenarios: [am_from_rm]
     methods: [simulation]
     rests_on: [AM-equilibrium, Uniform-inflation, VA-inflation, Primary-AM, I5]
-    note: 'Provisional (V19, V20): its last two lines follow from VA-inflation but write `=` (C10).'
+    note: >-
+      Provisional (V19, V20): its last two lines follow from VA-inflation but write `=` (C10), so
+      judged as `≈`. Sides [0, last], a statement about site pairs, in its effect-weighted reduced
+      form (design 5.8; escape hatch): the sum over l (l = k included, which the first line covers
+      through eq:D-nongametic-recursion) of beta_l D^(eq)_{k/l}, psgs's D_nongametic_beta averaged
+      over the window, regressed over sites on p_k q_k beta_k (sum_l p_l q_l beta_l^2) / V_A^(0)
+      rho_g^(eq) / (1 - rho_g^(eq)) (slope 1); the sum is V_A^(0) / 2, so the right side is
+      p_k q_k beta_k rho_g^(eq) / (2 (1 - rho_g^(eq))).
 
   - id: 'eq:covx-eq'
     label: 'eq:covx-eq'
-    status: todo
-    reason: >-
-      Waiting for the equilibrium window (G19, P4); site pairs, to be written in the reduced form
-      sum_{l != k} beta_l Cov[x_ik, x_il] = cov(x, g) - beta var(x) at equilibrium.
-    lhs: '\Cov\big[\,x_{ik},\, x_{il}\,\big]'
-    rhs: '\frac{4\, p_k q_k\beta_k\; p_l q_l\beta_l}{\VAo} \cdot \frac{\rhogeq}{1-\rhogeq}'
+    lhs: {expr: 'cov(x, g_add; by=site) - beta*var(x; by=site)'}
+    rhs: {expr: '4*p*q*beta * (sum(p*q*beta**2; over=sites) - p*q*beta**2) / V_A0 * rho_g_eq / (1 - rho_g_eq)'}
     relation: '≈'
+    aggregate: regression
+    on: {generation: eq}
     scenarios: [am_from_rm]
     methods: [simulation]
     rests_on: [AM-equilibrium, Uniform-inflation, VA-inflation]
-    note: 'Provisional (V19, V20): the second equality follows from VA-inflation but writes `=` (C10).'
+    note: >-
+      Provisional (V19, V20): the second equality follows from VA-inflation but writes `=` (C10),
+      so judged as `≈`. Sides [0, last], a statement about site pairs (k != l), in its
+      effect-weighted reduced form (design 5.8; escape hatch): sum_{l != k} beta_l Cov[x_ik, x_il]
+      = Cov[x_ik, g_i] - beta_k Var[x_ik], averaged over the window, regressed over sites on
+      4 p_k q_k beta_k (sum_{l != k} p_l q_l beta_l^2) / V_A^(0) rho_g^(eq) / (1 - rho_g^(eq))
+      (slope 1). The middle side, 4 D^(eq)_{k/l}, is eq:D-eq times 4 with eq:D-eq-gametic.
 
   # R78: eq:gamma-split restates eq:gamma-from-D one generation later.
   - label: 'eq:gamma-split'
