@@ -325,6 +325,10 @@
       m.addEventListener('blur', hideTip);
       pl.marker = m;
       layer.append(m);
+      // A display with a marker leaves the marker room when it extends into the gutter
+      // (reader.fit).
+      const disp = pl.target && !pl.p.quote && pl.target.closest('.display');
+      if (disp && !disp.closest('.box, figure')) disp.setAttribute('data-vmark', '');
     });
     place();
   }
@@ -386,6 +390,10 @@
       const y = anchorY(pl);
       if (y === null || isNaN(y)) { pl.marker.hidden = true; return; }
       pl.marker.hidden = false;
+      // Beside the number of a display that extends into the gutter, the marker moves to the
+      // gutter's outer edge so that it never covers the number.
+      const disp = pl.target && !pl.p.quote && pl.target.closest('.display[data-vmark]');
+      pl.marker.classList.toggle('vmark-edge', !!disp && disp.classList.contains('fit-extend'));
       rows.push({ m: pl.marker, y: y - base });
     });
     rows.sort((a, b) => a.y - b.y);

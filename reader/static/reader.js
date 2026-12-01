@@ -12,7 +12,7 @@
   if (!reader.article) return;
 
   const NARROW_CARDS = '(max-width: 1199.98px)';
-  const NARROW_OUTLINE = '(max-width: 799.98px)';
+  const NARROW_OUTLINE = '(max-width: 899.98px)';
   const narrowCards = () => window.matchMedia(NARROW_CARDS).matches;
   const narrowOutline = () => window.matchMedia(NARROW_OUTLINE).matches;
 
@@ -125,8 +125,8 @@
   }
 
   // ---- narrow windows -----------------------------------------------------------------------
-  // Below about 1200 px the cards are a drawer over the page; below about 800 px the outline is
-  // behind a button.
+  // Below about 1200 px the cards are a drawer over the page; below about 900 px the outline is
+  // behind a button, so that the article keeps its measure (design 5.1 says about 800 px).
   reader.setDrawer = function (open, byUser) {
     if (open && !narrowCards()) open = false;
     if (open && !byUser && !narrowCards()) return;
@@ -356,6 +356,7 @@
   // inside its own block. Before any of that, a numbered display that cannot be centered beside
   // its number is set against the number, as amsmath does.
   const TAG_GAP_EM = 0.75;
+  const MARK_ROOM = 22;   // px a status marker needs at the gutter's outer edge (verify.js)
 
   reader.fit = function (scope, opts) {
     const o = Object.assign({ floor: 0.8, gutter: 0 }, opts);
@@ -386,7 +387,9 @@
       const w = right - left;
       const tw = tag ? tag.getBoundingClientRect().width + TAG_GAP_EM * em : 0;
       const avail = d.clientWidth;
-      const extra = o.gutter && !d.closest('.box, figure, .preview, .card') ? o.gutter : 0;
+      // A display with a status marker leaves the marker its room at the gutter's edge.
+      let extra = o.gutter && !d.closest('.box, figure, .preview, .card') ? o.gutter : 0;
+      if (extra && d.hasAttribute('data-vmark')) extra = Math.max(0, extra - MARK_ROOM);
       return { d, k, w, tw, avail, extra };
     });
     plans.forEach((p) => {
