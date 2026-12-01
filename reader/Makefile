@@ -40,7 +40,7 @@ fixture: node_modules/katex/package.json
 test-interface: fixture node_modules/playwright/package.json
 	node tests/interface/accept.mjs $(FIXTURE)
 
-# The verification layer (task T6): the synthetic document tests/fixtures/verify.tex built with
+# The verification layer (task T6): the synthetic document tests/fixtures/verify/verify.tex built with
 # the three synthetic bundles of tests/verify_bundles.py (full, toy, plan only), then its scripted
 # acceptance run, with a screenshot of each state's card in $(VERIFY_SHOTS).
 VERIFY ?= /n/scratch/users/$(shell echo $(USER) | cut -c1)/$(USER)/psgw_reader/verify
@@ -49,7 +49,7 @@ VERIFY_SHOTS ?= /n/scratch/users/$(shell echo $(USER) | cut -c1)/$(USER)/psgw_re
 test-verify: node_modules/katex/package.json node_modules/playwright/package.json
 	$(PYTHON) tests/verify_bundles.py $(VERIFY)/bundles
 	for b in full toy plan; do \
-	  $(PYTHON) -m psgw_reader build --doc tests/fixtures/verify.tex \
+	  $(PYTHON) -m psgw_reader build --doc tests/fixtures/verify/verify.tex \
 	    --bundle $(VERIFY)/bundles/$$b/reader.json --out $(VERIFY)/$$b || exit 1; \
 	done
 	node tests/interface/verify.mjs $(VERIFY) $(VERIFY_SHOTS)

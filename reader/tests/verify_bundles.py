@@ -1,4 +1,4 @@
-"""Synthetic reader bundles (``psgs.reader_bundle/1``) for ``fixtures/verify.tex``.
+"""Synthetic reader bundles (``psgs.reader_bundle/1``) for ``fixtures/verify/verify.tex``.
 
 Every state of design 8.3 appears once: for statements confirmed, partly, inconclusive, not run,
 discrepancy, error, not checkable, definition and skipped, plus one whose records judged an older
@@ -22,7 +22,7 @@ import json
 import sys
 from pathlib import Path
 
-TEX = Path(__file__).resolve().parent / "fixtures" / "verify.tex"
+TEX = Path(__file__).resolve().parent / "fixtures" / "verify" / "verify.tex"
 
 SVG = ('<svg class="fig" viewBox="0 0 360 150" role="img" aria-label="deviation within its '
        'tolerance band" xmlns="http://www.w3.org/2000/svg"><line class="ax" x1="46" x2="350" '

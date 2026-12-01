@@ -429,12 +429,30 @@ def render_marked(em: Any, n: Node, m: dict[str, Any], inner: Any) -> str:
     after = "".join(m["after"])
     if n.type == "text" and m["at"]:
         text = n["text"]
-        parts, last = [], 0
+        terms = n.get("terms") or []          # glossary terms, [start, end, entry id] (T5)
+        cuts = []
         for off, html in m["at"]:
-            parts.append(inner(Node("text", text=text[last:off])))
+            # Never cut through a glossary term: a quoted stretch that starts inside a term
+            # starts before it, one that ends inside a term ends after it.
+            for a, b, _ in terms:
+                if a < off < b:
+                    off = a if 'data-edge="start"' in html else b
+            cuts.append((off, html))
+        cuts.sort(key=lambda x: x[0])
+        parts, last = [], 0
+
+        def piece(a: int, b: int) -> str:
+            node = Node("text", text=text[a:b])
+            sub = [[x - a, y - a, e] for x, y, e in terms if a <= x and y <= b]
+            if sub:
+                node["terms"] = sub
+            return inner(node)
+
+        for off, html in cuts:
+            parts.append(piece(last, off))
             parts.append(html)
             last = off
-        parts.append(inner(Node("text", text=text[last:])))
+        parts.append(piece(last, len(text)))
         return before + "".join(parts) + after
     body = inner(n)
     if n.type == "display" and body.startswith("<div") and body.endswith("</div>"):

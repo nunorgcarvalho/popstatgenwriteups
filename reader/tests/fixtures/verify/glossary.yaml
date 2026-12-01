@@ -1,0 +1,25 @@
+# A synthetic glossary for the verification fixture (verify.tex): a term that occurs inside
+# quoted statements, so that the tests see glossary marks and verification marks together.
+schema_version: 1
+
+document:
+  id: verify
+  title: Verification Fixture
+  source: verify.tex
+
+placeholders: {i: draw}
+
+kinds:
+  - {id: quantity, title: Variables}
+  - {id: term, title: Other terms}
+
+entries:
+  - id: sample-mean
+    term: sample mean
+    symbol: '\bar{x}'
+    kind: quantity
+    definition: The average of the draws in a sample.
+  - id: draw
+    term: draw
+    kind: term
+    definition: One value taken from the population.

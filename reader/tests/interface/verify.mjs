@@ -1,5 +1,5 @@
 // The verification layer's acceptance run (design 10.1, task T6), on three sites built from the
-// synthetic document tests/fixtures/verify.tex with the synthetic bundles of
+// synthetic document tests/fixtures/verify/verify.tex with the synthetic bundles of
 // tests/verify_bundles.py (`make test-verify` builds them):
 //
 //   node reader/tests/interface/verify.mjs SITES_DIR [SHOTS_DIR]
@@ -186,6 +186,24 @@ try {
     assert(await card.getAttribute('data-kind') === 'vplace', 'a statement card');
     assert((await card.locator('.card-title').innerText()) === fill('v_statementIn', { n: '1' }), 'title');
     assert((await card.locator('.v-quote').innerText()).startsWith('It follows that the sample mean'), 'the statement as written');
+  });
+
+  await check('glossary and verification together: terms inside a quoted statement stay live', async () => {
+    const inQuote = await page.evaluate(() => {
+      const pl = window.reader.verification.placeOf[window.reader.data.verification.items['claim:Q-unbiased'].place];
+      const r = document.createRange();
+      r.setStartAfter(pl.start);
+      r.setEndBefore(pl.end);
+      return [...document.querySelectorAll('.term[data-gloss="sample-mean"]')].some((t) => r.intersectsNode(t));
+    });
+    assert(inQuote, 'the term is marked inside the quoted stretch');
+    const { card } = await openCard(page, 'claim:Q-unbiased');
+    const term = card.locator('.v-quote .term[data-gloss="sample-mean"]');
+    assert(await term.count() === 1, 'the statement card shows the term');
+    await term.click();
+    assert((await page.evaluate(() => window.reader.cards.keys()))[0] === 'gloss:sample-mean', 'glossary card pinned');
+    await page.evaluate(() => window.reader.cards.close('gloss:sample-mean'));
+    await shotCard(page.locator('.card[data-key="place:' + (await placeOf(page, 'claim:Q-unbiased')) + '"]'), 'quote-with-glossary-term');
   });
 
   await check('7.3 cannot be checked yet: the plan\'s reason, verbatim', async () => {

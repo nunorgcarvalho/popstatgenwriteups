@@ -112,6 +112,12 @@ def test_quoted_stretches_are_marked_exactly(full_site):
         b = page.index(f'<span class="vq" data-item="{iid}" data-place="{pid}" data-edge="end">')
         between = html.unescape(re.sub(r"<[^>]+>", "", page[page.index(">", a) + 1:b]))
         assert " ".join(between.split()) == text, (iid, between)
+    # The glossary's terms inside quoted stretches keep their marks (tests/fixtures/verify has
+    # its own glossary.yaml, with "sample mean").
+    pid = data["items"]["claim:Q-unbiased"]["place"]
+    a = page.index(f'data-place="{pid}" data-edge="start"></span>')
+    b = page.index(f'data-place="{pid}" data-edge="end"></span>')
+    assert '<span class="term" data-gloss="sample-mean">sample mean</span>' in page[a:b]
     # The second "The sum of the weights is one." is the one near sec:change (the first is near
     # eq:v-row-a): two distinct places.
     assert data["items"]["claim:Q-weights"]["place"] != data["items"]["claim:Q-weights-2"]["place"]
@@ -152,6 +158,20 @@ def test_another_version_places_by_anchor_and_does_not_fail(tmp_path):
     assert any("not placed" in w for w in res.warnings)
     data = (tmp_path / "site" / "data" / "verification.js").read_text()
     assert '"matches":false' in data and '"unplaced":["assumption:I1"]' in data
+
+
+def test_a_quote_end_never_cuts_a_glossary_term():
+    """A split inside a marked term moves outside it, and each piece keeps its own terms."""
+    from psgw_reader.emit import esc
+    from psgw_reader.glossary import text_html
+    from psgw_reader.tex.ir import Node
+    n = Node("text", text="the sample mean is unbiased and the sample mean falls")
+    n["terms"] = [[4, 15, "sample-mean"], [36, 47, "sample-mean"]]
+    s, e = '<i data-edge="start"></i>', '<i data-edge="end"></i>'
+    m = {"before": [], "after": [], "at": [(8, s), (41, e)]}   # both inside a term
+    out = verification.render_marked(None, n, m, lambda x: text_html(x, esc))
+    term = '<span class="term" data-gloss="sample-mean">sample mean</span>'
+    assert out == f"the {s}{term} is unbiased and the {term}{e} falls"
 
 
 def test_bundle_schema_is_checked(tmp_path):
