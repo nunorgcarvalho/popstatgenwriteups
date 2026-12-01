@@ -72,3 +72,34 @@ Text. % \begin{tikzpicture} this one is a comment \end{tikzpicture}
 """
     (root / "w" / "doc.tex").write_text(doc)
     return root / "w" / "doc.tex"
+
+
+def run_stage1(tex: Path, scratch: Path) -> Path:
+    """pdflatex + bibtex + pdflatex x2 in ``scratch`` (design stage 1), leaving the .aux, .bbl and PDF.
+
+    bibtex will not follow a ``../../../bib/references`` path out of its working directory, so the
+    scratch directory mirrors the writeup's depth under the repository root and links ``bib`` at
+    that root. Returns the working directory holding the outputs. Used only by tests that read the
+    real document; the converter's own stage 1 supersedes it.
+    """
+    import os
+    import subprocess
+
+    tex = tex.resolve()
+    repo = tex
+    while repo != repo.parent and not (repo / "bib").is_dir():
+        repo = repo.parent
+    depth = len(tex.parent.relative_to(repo).parts)
+    scratch.mkdir(parents=True, exist_ok=True)
+    (scratch / "bib").symlink_to(repo / "bib")
+    work = scratch.joinpath(*["d"] * depth)
+    work.mkdir(parents=True)
+    env = dict(os.environ, TEXINPUTS=f"{tex.parent}:{repo / 'tex'}:")
+    jobname = tex.stem
+    steps = [["pdflatex"], ["bibtex", jobname], ["pdflatex"], ["pdflatex"]]
+    for step in steps:
+        cmd = step + (["-interaction=nonstopmode", str(tex)] if step[0] == "pdflatex" else [])
+        r = subprocess.run(cmd, cwd=work, env=env, capture_output=True, text=True, timeout=600)
+        if r.returncode != 0 and step[0] == "pdflatex":
+            raise RuntimeError(f"stage 1 failed at {step}:\n{r.stdout[-1500:]}")
+    return work
