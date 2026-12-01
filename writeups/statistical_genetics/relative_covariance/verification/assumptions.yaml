@@ -1,6 +1,8 @@
-# Assumptions of relative_covariance.tex (v2): one entry per box (34: 31 assumptions and 3
-# approximations), plus the 13 implicit assumptions I1-I13 of popstatgensim
-# docs/integration/psgw_v2_inventory.md (Part 2, section 2.4).
+# Assumptions of relative_covariance.tex (v2, 4bfcd8a): one entry per box (40: 35 assumptions and 5
+# approximations; a 41st box, Unlinked, sits inside a tracked deletion, `removed`, which the sync
+# tool blanks, so it has no entry), plus the implicit assumptions I1, I3-I11 and I13-I15 of
+# popstatgensim docs/integration/psgw_v2_inventory.md (Parts 2.4 and 6.3.4). I2 became the box
+# Founder-equilibrium and I12 was withdrawn at 4bfcd8a.
 # Format: popstatgensim docs/architecture/integration_design.md, sections 4.2-4.5 and 5.5.
 #
 # A box's id, kind and statement come from the .tex through `box:`; an entry adds only what the
@@ -16,7 +18,8 @@
 #   derived      a measured deviation against a tolerance. With no `tolerance`, the policy of
 #                document.yaml applies (D-0032): `=` 2%, `≈` 5%, a predicted zero 0.01, absolute
 #                for a correlation or fraction and otherwise relative to the `of:` scale.
-#   sensitivity  a sweep (only Large-Ne: the founder-count sweep of design section 4.4).
+#   sensitivity  a sweep (design section 4.4): Large-Ne over the founder count; Large-Me over the
+#                number of sites and Moderate-AM over the assortment strength (4bfcd8a).
 # `decided_by` (design section 4.5): `structural` when the entry has a predicate, `measured`
 # otherwise; written out only where an entry has a predicate but its measured checks cover the
 # whole statement.
@@ -24,7 +27,9 @@
 # Scope (D-0033, D-0034): every box is in force from its position to the end of the document
 # except No-mutation (replaced by No-recent-mutation) and Random-mating (revoked at the start of
 # Section 3). Where the text says assortative mating breaks an assumption for mates, the
-# assumption ends for mates only (`partial_ends`). Effects-genotype-independence, whose related
+# assumption ends for mates only (`partial_ends`). At 4bfcd8a the "breaks" sentences are gone; the
+# partial ends are anchored at the sentences that state the violating covariances, for mates and
+# (GE-indep-across, GE-joint-indep-across) for parent-offspring pairs, provisionally (V18). Effects-genotype-independence, whose related
 # text says "no assortative mating", is revoked with Random-mating, provisionally. Unrelated-mates
 # and Max-MRCAs hold for the whole document (convention `well_behaved_scope: document`).
 #
@@ -36,6 +41,9 @@
 #
 # `expect` names only the scenarios where a verdict is intended: the violation study rm_linked,
 # and the assortative scenarios for the boxes the text says assortative mating breaks.
+#
+# Entries in sec:am-compounding and sec:am-equilibrium are `provisional` (V19): the user marks those
+# two sections as not fully revised (\toself, L1789).
 #
 # An entry whose every check needs a quantity popstatgensim lacks is `status: todo` with a
 # `reason`. Where only part of an entry is uncheckable, the entry stays active and its `note`
@@ -70,8 +78,11 @@
 - box: GE-indep-across
   expect: {am_from_rm: violated, relatives_am: violated, relatives_am_uk: violated}
   partial_ends:
-    - revoked_at: {quote: 'which breaks \assumptionid{GE-indep-across} and \assumptionid{GE-joint-indep-across}'}
+    - revoked_at: {quote: 'One mate''s environment is correlated with the other''s genetic value and environmental value'}
       pairs: [mates]
+      when: {breaks: revokes}
+    - revoked_at: {quote: 'causes the same genetic-environmental value correlation to appear in parent-offspring pairs'}
+      pairs: [parent_offspring]
       when: {breaks: revokes}
   checks:
     structural:
@@ -87,19 +98,29 @@
         rhs: {expr: '0'}
       - lhs: {expr: 'corr(e[i], g[j]; pairs=parent_offspring+full_siblings+grandparent_grandchild+avuncular+first_cousins+unrelated, members=anchored)'}
         rhs: {expr: '0'}
+  provisional: >-
+    V18: at 4bfcd8a the sentence that said assortative mating breaks this box is gone (inventory
+    E1). Reading (a): keep D-0034's partial revocations, anchored at the sentences that now state
+    the violating covariances, for mates (L1675, Cov[e_m, g_p]) and for parent-offspring pairs
+    (L1787, Cov[e_m, g_i], E3), until the user writes explicit statements. Reading (b) drops them.
   note: >-
-    Revoked for mates where the text says assortative mating breaks it (D-0034). Under
-    assortative mating the correlation also reaches lineal relatives (a parent's e with the
-    child's g, through the other parent) and the mates' parents; the text names only mates, so
-    the entry does too, and those rows are expected to be violated in the assortative scenarios.
-    Both orders are measured because parent-offspring pairs are ordered (i the parent).
+    Revoked for mates and, from L1787, for parent-offspring pairs (D-0034, provisionally under
+    V18). Under assortative mating the correlation also reaches other relatives through the
+    parents; the text names only these two relations, so the entry does too, and the other rows
+    are expected to be violated in the assortative scenarios. Both orders are measured because
+    parent-offspring pairs are ordered (i the parent).
 
 - box: Env-indep
   expect: {am_from_rm: violated, relatives_am: violated, relatives_am_uk: violated}
   partial_ends:
-    - revoked_at: {quote: 'breaking \assumptionid{Env-indep}'}
+    - revoked_at: {quote: 'One mate''s environment is correlated with the other''s genetic value and environmental value'}
       pairs: [mates]
       when: {breaks: revokes}
+  provisional: >-
+    V18: the "breaking Env-indep" sentence is gone at 4bfcd8a (inventory E2), while L1675 still
+    states Cov[e_m, e_p] = V_E^2 rho_y / V_Y^(0) for mates. Reading (a): the mates' partial
+    revocation is anchored there until the user writes an explicit statement. No parent-offspring
+    end: the text states none, and the offspring's e is drawn independently.
   checks:
     structural:
       - pairs: all
@@ -117,8 +138,9 @@
       - lhs: {expr: 'corr(e[i], e[j]; pairs=parent_offspring+full_siblings+grandparent_grandchild+avuncular+first_cousins+unrelated, members=anchored)'}
         rhs: {expr: '0'}
   note: >-
-    Revoked for mates at the sentence that says assortative mating breaks it (D-0034); the user
-    indicated that the mates' ancestors are likely meant too, which the entry does not yet say.
+    Revoked for mate pairs (D-0034), at the sentence that states the mates' environmental
+    covariance (provisionally, V18); the user indicated that the mates' ancestors are likely meant
+    too, which the entry does not yet say.
 
 - box: Biallelic
   checks:
@@ -311,7 +333,7 @@
     standard deviations.
 
 - box: Random-mating
-  justifies: [Random-mates-unrelated, I2, I4]
+  justifies: [Random-mates-unrelated, I4]
   expect: {rm: holds, relatives_rm: holds, relatives_rm_uk: holds,
            am_from_rm: violated, relatives_am: violated, relatives_am_uk: violated}
   ends:
@@ -388,8 +410,11 @@
 - box: GE-joint-indep-across
   expect: {am_from_rm: violated, relatives_am: violated, relatives_am_uk: violated}
   partial_ends:
-    - revoked_at: {quote: 'which breaks \assumptionid{GE-indep-across} and \assumptionid{GE-joint-indep-across}'}
+    - revoked_at: {quote: 'One mate''s environment is correlated with the other''s genetic value and environmental value'}
       pairs: [mates]
+      when: {breaks: revokes}
+    - revoked_at: {quote: 'causes the same genetic-environmental value correlation to appear in parent-offspring pairs'}
+      pairs: [parent_offspring]
       when: {breaks: revokes}
   checks:
     structural:
@@ -411,9 +436,13 @@
         rhs: {expr: '0'}
       - lhs: {expr: 'corr(e[i], h_p[j]; pairs=parent_offspring+full_siblings+grandparent_grandchild+avuncular+first_cousins+unrelated, members=anchored)'}
         rhs: {expr: '0'}
+  provisional: >-
+    V18, as GE-indep-across: the partial revocations for mates (L1675) and parent-offspring pairs
+    (L1787) are anchored at the sentences that state the covariances, until the user rules.
   note: >-
-    As GE-indep-across, at the level of each parental haplotype. Revoked for mates (D-0034); the
-    same caveat about lineal relatives and the mates' parents applies. The inventory's note that
+    As GE-indep-across, at the level of each parental haplotype. Revoked for mates and, from
+    L1787, parent-offspring pairs (D-0034, provisionally under V18); the same caveat about other
+    relatives applies. The relation-indexed derived checks already cover both relations. The inventory's note that
     eq:cov-geno-effects needs joint independence from the whole genotype matrix (Q2) is not
     tested by these pairwise correlations.
 
@@ -582,6 +611,167 @@
     structural: {capability: values_change_after_birth}
     path_model: assumed
 
+- box: Founder-equilibrium
+  decided_by: structural
+  provisional: >-
+    V16: which generation is the document's t = 0. Reading (a), used here: psgs's founders,
+    independent per allele and site on an unlinked genome, so the box holds by construction and
+    the derived checks measure only finite-sample disequilibrium. Under (b), a random-mating
+    burn-in before t = 0, the derived checks would decide.
+  checks:
+    structural:
+      all:
+        - {named: founders.in_equilibrium}
+        - {named: genome.is_unlinked}
+    path_model: assumed
+    derived:
+      - lhs: {expr: 'cov(x_m, x_p; by=site)'}
+        rhs: {expr: '0'}
+        aggregate: mean
+        tolerance: {of: 'mean(p*q; over=sites)'}
+        on: {generation: 0}
+      - lhs: {expr: 'var(g)'}
+        rhs: {expr: 'sum(2*p*q*beta**2; over=sites)'}
+        on: {generation: 0}
+      - lhs: {expr: 'D_matrix(; kind=nongametic, sites=sample(150))'}
+        rhs: {expr: '0'}
+        aggregate: mean
+        tolerance: {of: 'mean(p*q; over=sites)'}
+        on: {generation: 0}
+      - lhs: {expr: 'beta*(D_gametic_beta - beta*p*q)'}
+        rhs: {expr: '0'}
+        aggregate: mean
+        tolerance: {of: 'mean(beta**2*p*q; over=sites)'}
+        on: {generation: 0}
+  note: >-
+    Takes over the checks of the implicit I2 (at 4bfcd8a this box puts I2 in a box, inventory E4)
+    and the within-individual half of I3 (C4). At document time t = 0: Hardy-Weinberg as
+    D_{k/k} = 0 on average; linkage equilibrium weighted by the effects as V_A equal to the genic
+    variance (C5); the non-gametic D_{k/l} over a sample of 150 sites (D_matrix is capped at
+    40,000 entries), all of them 0; and the gametic D_kl for k != l through the reduced form
+    sum_{l != k} beta_l D_kl = D_gametic_beta - beta_k p_k q_k, weighted by beta_k so that a
+    linkage disequilibrium aligned with the effects (as assortment makes it) does not average
+    out, in units of the diagonal term beta_k^2 p_k q_k.
+
+- box: AM-equilibrium
+  status: todo
+  reason: >-
+    Waiting for the equilibrium window (inventory G19, Part 7 P4): the scenario's `equilibrium:
+    {from: t}` and the automatic no-trend check over the window, which popstatgensim does not
+    implement yet. The sweep below is what the entry keeps once the window exists.
+  provisional: >-
+    V19: sec:am-equilibrium is marked unrevised (L1789). V22: a simulated population is taken to
+    be at equilibrium from t = 12 (theory: V_A within 0.4% of its equilibrium value at h^2_0 = 0.5,
+    r = 0.5); the related text's "six to ten generations" (R99) is a note, not a claim.
+  checks:
+    path_model: assumed
+  note: >-
+    Derived (design 4.5): the automatic no-trend check of the equilibrium window, over gamma_k per
+    site, D, V_A^(t) and rho_g^(t); it comes from the scenario's `equilibrium`, so the entry
+    writes no derived check of its own. Sensitivity, once the window exists: the generation at
+    which the window starts. R99 ("reached after roughly six to ten generations", Sunde et al.) is
+    operational as the first window start at which the no-trend check holds.
+
+- box: Large-Me
+  justifies: [Uniform-inflation, VA-inflation]
+  provisional: >-
+    V19 (sec:am-equilibrium unrevised) and V21: "M_e >> 1" has no threshold, so, as for Large-Ne
+    (V7), "large" is operational: above the number of sites at which Uniform-inflation and
+    VA-inflation trip at the plan's tolerances.
+  checks:
+    path_model: assumed
+    derived:
+      - lhs: {expr: 'M_e'}
+        rhs: {expr: '1'}
+        relation: '>'
+    sensitivity:
+      parameter: {population.genome.n_sites: [20, 50, 100, 200, 2000]}
+      driver: 'M_e'
+      replicates: 4
+      scenarios: [am_from_rm]
+      targets: [Uniform-inflation.derived, VA-inflation.derived]
+  note: >-
+    The derived check reports the scenario's M_e (psgs M_e, eq:Me-def, standardized at the
+    reference frequencies over the causal sites); its relation only says M_e > 1. The box's two
+    displays, eq:Me-def (a definition) and eq:Me-bound (a self check, R87), are covered by this
+    entry; eq:Me-bound also has its own claim. The sweep over the number of causal sites is the
+    violation study for Uniform-inflation and VA-inflation (Part 7 step 5.2 allows it in place of
+    a separate am_few_sites scenario). Its targets are todo until the equilibrium window lands.
+
+- box: Moderate-AM
+  justifies: [Uniform-inflation, VA-inflation]
+  provisional: >-
+    V19 (sec:am-equilibrium unrevised) and V21: "1 - rho_g^(eq) is not close to zero" has no
+    threshold; operational as the assortment strength at which Uniform-inflation and VA-inflation
+    trip.
+  checks:
+    path_model: assumed
+    derived:
+      - lhs: {expr: 'corr(g[i], g[j]; pairs=mates, members=parents)'}
+        rhs: {expr: '1'}
+        relation: '<'
+    sensitivity:
+      parameter: {'population.schedule[-1].mating.assortment.r': [0.2, 0.5, 0.8, 0.95]}
+      driver: 'corr(g[i], g[j]; pairs=mates, members=parents)'
+      replicates: 4
+      scenarios: [am_from_rm]
+      targets: [Uniform-inflation.derived, VA-inflation.derived]
+  note: >-
+    The derived check reports the mates' genetic correlation of the latest generation, standing
+    in for rho_g^(eq) until the equilibrium window lands (G19); its relation only says it is below
+    the ceiling. By eq:rhog-eq rho_g^(eq) reaches 1 only when rho_y = 1 and h^2_0 >= 1/2, as the
+    related text says. The sweep's targets are todo until the window lands.
+
+- box: Uniform-inflation
+  kind: approximation
+  status: todo
+  reason: >-
+    Waiting for the equilibrium window (G19, P4): gamma^(eq)_k and rho_g^(eq) are averages over
+    the window's generations.
+  provisional: 'V19: sec:am-equilibrium is marked unrevised (L1789).'
+  checks:
+    path_model: assumed
+    derived:
+      - lhs: {expr: 'gamma'}
+        rhs: {expr: 'beta / (1 - corr(g[i], g[j]; pairs=mates))'}
+        relation: '≈'
+        aggregate: regression
+        on: {generation: eq}
+        error_scale: '2*corr(g[i], g[j]; pairs=mates)/(1 - corr(g[i], g[j]; pairs=mates)) * mean(2*p*q*beta**2; over=sites) / sum(2*p*q*beta**2; over=sites)'
+  note: >-
+    Derived at equilibrium: per site gamma^(eq)_k against beta_k / (1 - rho_g^(eq)), as a
+    regression across sites (slope 1). The stated error per site, the neglected term
+    (2 rho_g^(eq) / (1 - rho_g^(eq))) (2 p_k q_k beta_k^2 / V_A^(0)), is at most
+    (2 rho_g^(eq) / (1 - rho_g^(eq))) M_e^{-1/2} by eq:Me-bound; error_scale reports its mean over
+    sites. eq:gamma-eq-approx is this box's display and has no separate claim. The justification
+    sizes the term with VA-inflation's own result (Q3).
+
+- box: VA-inflation
+  kind: approximation
+  status: todo
+  reason: >-
+    Waiting for the equilibrium window (G19, P4): V_A^(eq) and rho_g^(eq) are averages over the
+    window's generations.
+  provisional: 'V19: sec:am-equilibrium is marked unrevised (L1789).'
+  checks:
+    path_model: assumed
+    derived:
+      - lhs: {expr: 'var(g_add)'}
+        rhs: {expr: 'sum(2*p*q*beta**2; over=sites) / (1 - corr(g[i], g[j]; pairs=mates))'}
+        relation: '≈'
+        on: {generation: eq}
+        error_scale: 'corr(g[i], g[j]; pairs=mates) / (2*(1 - corr(g[i], g[j]; pairs=mates))*M_e)'
+      - lhs: {expr: 'sum(2*p*q*beta**2; over=sites) / (1 - corr(g[i], g[j]; pairs=mates))'}
+        rhs: {expr: 'var(g_add)'}
+        relation: '>'
+        on: {generation: eq}
+  note: >-
+    Derived at equilibrium: V_A^(eq) against V_A^(0) / (1 - rho_g^(eq)), judged as `≈` (the box
+    writes `=`, C10, reading V20), with the stated relative error rho_g^(eq) / (2 (1 - rho_g^(eq))
+    M_e) as error_scale, and the sign check the justification states: dropping the term overstates
+    V_A^(eq), so the prediction exceeds the measurement. eq:VA-eq is this box's display and has no
+    separate claim. V_A^(0) is the genic variance (V3, C5).
+
 # ------------------------------------------------------------------------------------------------
 # Implicit assumptions (inventory section 2.4)
 # ------------------------------------------------------------------------------------------------
@@ -596,33 +786,6 @@
     A reading, not a check: convention expectation: within_population (V5) in document.yaml.
     Every derived check in this translation is a moment over the individuals (or sites) of one
     simulated population, judged across replicates.
-
-- implicit: I2
-  quote: 'since the mates are themselves the offspring of random mating'
-  statement: >-
-    The base generation (the first mates of Section 3) is in Hardy-Weinberg and linkage
-    equilibrium: Var[x_ik] = 2 p_k q_k and no covariance between variants.
-  checks:
-    structural:
-      all:
-        - {named: founders.in_equilibrium}
-        - {named: genome.is_unlinked}
-        - {named: mating.is_random, args: {phase: first}}
-    path_model: assumed
-    derived:
-      - lhs: {expr: 'cov(x_m, x_p; by=site)'}
-        rhs: {expr: '0'}
-        aggregate: mean
-        tolerance: {of: 'mean(p*q; over=sites)'}
-        on: {generation: 0}
-      - lhs: {expr: 'var(g)'}
-        rhs: {expr: 'sum(2*p*q*beta**2; over=sites)'}
-        on: {generation: 0}
-  note: >-
-    Measured at document time t = 0: Hardy-Weinberg as D_{k/k} = 0 on average, and linkage
-    equilibrium weighted by the effects as V_A equal to the genic variance (C5). Not checked
-    yet: the unweighted off-diagonal D_kl and D_{k/l}. Missing: a reduced form of the site-pair
-    disequilibrium over all pairs (D_matrix takes a sample of sites).
 
 - implicit: I3
   quote: 'treat each founder allele as having its own independent effect that is completely uncorrelated with every other founder allele'
@@ -661,6 +824,10 @@
     design section 3.7.
   checks:
     path_model: assumed
+  note: >-
+    Since 4bfcd8a the leg rule is used in every generation (eq:D-nongametic-recursion, L1814, with
+    rho_y / V_Y^(t)), not only at t = 0, so the rank-one check, once it exists, applies to the
+    mates of every generation.
 
 - implicit: I6
   quote: 'Since mothers and fathers are exchangeable under \assumptionid{Primary-AM}'
@@ -729,22 +896,17 @@
 - implicit: I11
   quote: 'switches to primary assortative mating at generation $t=0$'
   statement: 'Assortative mating starts at t = 0 from a randomly mating population.'
+  provisional: >-
+    V16 (a): the document's t = 0 is psgs's founder generation, which mates assortatively from the
+    start, and the random mating before it is read as "the founders' ancestors mated at random":
+    the founders are in Hardy-Weinberg and linkage equilibrium (Founder-equilibrium). Under
+    reading (b) the check is a random-mating first phase (mating.is_random, phase first).
   checks:
-    structural: {named: mating.is_random, args: {phase: first}}
+    structural: {named: founders.in_equilibrium}
     path_model: assumed
   note: >-
-    The assortative scenarios run random mating first and set the document's t = 0 at the first
-    assortative phase (generation_origin: {phase: 1}).
-
-- implicit: I12
-  quote: 'For clarity, we temporarily assume there are only two variants in the genome.'
-  statement: 'The genome has only two variants (temporary, Section 3.1.1).'
-  ends: {until: {quote: 'We also generalize from two variants to $M$ variants'}}
-  checks:
-    path_model: assumed
-  note: >-
-    The only explicitly temporary assumption. The simulation scenarios have many sites; the
-    results stated for two variants hold pairwise for any two of them.
+    am_from_rm mates assortatively from the founders (generation_origin: {generation: 0}); the
+    relatives designs keep a random-mating burn-in, which the predicate does not need.
 
 - implicit: I13
   quote: 'We treat this expected IBD state as an estimate of the realized variant-specific IBD state.'
@@ -754,3 +916,46 @@
   note: >-
     A reading, not a check: it fixes what "given the pedigree" means for the claims (hat
     quantities are pedigree expectations; realized ones are measured).
+
+- implicit: I14
+  quote: 'Throughout this section, assume all quantities are their expectations conditioned on'
+  statement: >-
+    Every quantity of the section is its expectation given the pedigree P and the effect sizes
+    beta, averaged over genotypes, environments and transmissions.
+  ends: {until: {section_end: 'sec:am'}}
+  provisional: >-
+    V17: "this section" is read as all of sec:am (the subsection it sits in is sec:am-dynamics);
+    either way the checks read moments within one population (convention section3_expectation).
+  checks:
+    path_model: assumed
+  note: >-
+    A reading, not a check (inventory 6.3.4): in one simulated population beta is fixed (psgs draws
+    effects once per trait), and a moment over the individuals, or the pairs of a named relation,
+    of one generation averages over genotypes, environments and transmissions; "given P" is the
+    relation the claim names. This is the existing convention expectation: within_population (V5),
+    so nothing extra is measured.
+
+- implicit: I15
+  quote: 'We can trace chains between any two variables in order to obtain their covariance.'
+  statement: >-
+    The individuals who mate carry their generation's within-individual covariances: matching
+    decides who pairs with whom, not who mates.
+  checks:
+    structural: {named: mating.no_selection, args: {phase: all}}
+    path_model: assumed
+    derived:
+      - lhs: {expr: '(var(g[i]; pairs=mates) + var(g[j]; pairs=mates)) / 2'}
+        rhs: {expr: 'var(g)'}
+        on: {generation: -2}
+      - lhs: {expr: '(var(y[i]; pairs=mates) + var(y[j]; pairs=mates)) / 2'}
+        rhs: {expr: 'var(y)'}
+        on: {generation: -2}
+  note: >-
+    f0d1518 stated it with the removed table ("the covariance between two variables belonging to
+    the same individual remains unchanged"); 4bfcd8a uses it without saying so, at L1674 (the
+    mates' Cov[x^(u)_mk, y_m] = p_k q_k gamma^(0)_k) and L1812-L1814 (the parents' gamma^(t)).
+    Structural: no fertility selection (every individual mates under the scenarios' monogamous
+    matching with balanced sexes). Derived: the genetic and phenotypic variances of the mates of
+    the parents' generation against that whole generation. Not checked yet: gamma and D among the
+    mates against the whole generation. Missing: a site statistic restricted to the members of a
+    relation.
