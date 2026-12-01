@@ -4,7 +4,7 @@ DOC ?= ../writeups/statistical_genetics/relative_covariance/relative_covariance.
 OUT ?= /n/scratch/users/$(shell echo $(USER) | cut -c1)/$(USER)/psgw_reader/$(basename $(notdir $(DOC)))
 PORT ?= 8000
 
-.PHONY: doctor build check test fixture test-interface test-verify shots serve clean
+.PHONY: doctor build check test fixture test-interface test-verify shots contact serve clean
 
 node_modules/katex/package.json: package.json package-lock.json
 	npm ci --no-audit --no-fund
@@ -56,6 +56,12 @@ test-verify: node_modules/katex/package.json node_modules/playwright/package.jso
 
 shots: node_modules/playwright/package.json
 	node shots/shots.mjs $(SHOTS_OF)
+
+# F8: contact sheets of the numbered displays, the PDF beside the reader, one per section part.
+F8 ?= /n/scratch/users/$(shell echo $(USER) | cut -c1)/$(USER)/psgw_reader/f8
+contact: node_modules/playwright/package.json
+	$(PYTHON) shots/contact_pdf.py $(OUT) $(F8)
+	node shots/contact.mjs $(OUT) $(F8)
 
 # 127.0.0.1 only, gzip-compressed; forward the port to view it from a laptop (README).
 serve:
