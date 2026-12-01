@@ -259,7 +259,8 @@ table.rc-table tr.rc-rule-below2 > * { border-bottom: 3px double currentColor; }
 table.rc-table.rc-size-tiny { font-size: 0.5em; } table.rc-table.rc-size-scriptsize { font-size: 0.7em; }
 table.rc-table.rc-size-footnotesize { font-size: 0.8em; } table.rc-table.rc-size-small { font-size: 0.9em; }
 table.rc-table.rc-size-large { font-size: 1.2em; } table.rc-table.rc-size-Large { font-size: 1.44em; }
-table.rc-table table.rc-table { margin: 0 auto; }
+/* LaTeX size commands are absolute: a table nested in a cell does not shrink a second time. */
+table.rc-table table.rc-table { margin: 0 auto; font-size: 1em; }
 
 /* ---- notes and tracked changes (4.8) -------------------------------------------------------- */
 .note.todo { color: var(--todo); }

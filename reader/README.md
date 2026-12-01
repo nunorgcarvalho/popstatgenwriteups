@@ -129,3 +129,34 @@ blocks. Text that follows a display is written as `<p class="cont">`.
 4.2. It finds the real `tex/config.sty` through `\input@path`. The tests never store a copy of a
 writeup. The tests that read the real document find it by path and are skipped when it is
 absent.
+
+## The interface
+
+`static/` holds the reading interface: `reader.css`, and classic scripts that share one global
+object, `window.reader`. They are not modules, so the site opens from disk. The build copies
+them into `assets/`. `strings.js` (every phrase the interface says) and `state.js` (data
+registry, remembered view choices) load in `<head>`, so the remembered theme applies before the
+first paint. The others load at the end of `<body>` in the order of `SCRIPT_ORDER` in
+`psgw_reader/build.py`. Each registers on `reader.on('init')`, and `reader.js` emits that event
+on `DOMContentLoaded`. A data file (`data/<name>.js`, calling `reader.register(name, value)`)
+can therefore be included anywhere after `state.js`. A data file can also be loaded later with
+`reader.load(name)`.
+
+The interface reads only the attributes of the page contract (design 5.6), never TeX, and
+computes no numbers. Later layers add to a card through `reader.cardSections` (a function called
+with `{key, kind, target, body}` after a card is drawn) and add kinds of object to
+`reader.kinds`.
+
+It is developed against a hand-made fixture page (`tests/fixture/page.html`, synthetic, with
+one of each object of the contract and a small glossary in `glossary.json`). `npm ci` also
+installs Playwright for the tests and screenshots. They use the Chromium cached in
+`~/.cache/ms-playwright`.
+
+```
+make fixture          # typeset the fixture into $(FIXTURE)
+make test-interface   # the scripted acceptance run on the fixture, opened from file://; exit 1 on a failure
+make shots            # screenshots at 1600, 1200 and 800 px, light and dark; SHOTS_OF=<site> for another build
+```
+
+`shots/shots.mjs SITE OUT [--section ID]` writes the screenshots to OUT (default
+`/n/scratch/users/<u>/<user>/psgw_reader/shots/<site name>/`).
