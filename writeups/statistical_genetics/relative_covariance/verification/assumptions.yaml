@@ -653,11 +653,6 @@
 
 - box: Founder-equilibrium
   decided_by: structural
-  provisional: >-
-    V16: which generation is the document's t = 0. Reading (a), used here: psgs's founders,
-    independent per allele and site on an unlinked genome, so the box holds by construction and
-    the derived checks measure only finite-sample disequilibrium. Under (b), a random-mating
-    burn-in before t = 0, the derived checks would decide.
   checks:
     structural:
       all:
@@ -684,6 +679,11 @@
         tolerance: {of: 'mean(beta**2*p*q; over=sites)'}
         on: {generation: 0}
   note: >-
+    Decided (D-0057, V16): the document's t = 0 is the founder generation, with assortment from the
+    first mating. The founders are psgs's founders, independent per allele and site on an unlinked
+    genome, so the box holds by construction and the derived checks measure only finite-sample
+    disequilibrium. The text's "switch from a randomly mating population to assortative mating at
+    t = 0" (I11) conveys that the founders themselves have random-mating ancestry.
     Takes over the checks of the implicit I2 (at 4bfcd8a this box puts I2 in a box, inventory E4)
     and the within-individual half of I3 (C4). At document time t = 0: Hardy-Weinberg as
     D_{k/k} = 0 on average; linkage equilibrium weighted by the effects as V_A equal to the genic
@@ -938,17 +938,16 @@
 - implicit: I11
   quote: 'switches to primary assortative mating at generation $t=0$'
   statement: 'Assortative mating starts at t = 0 from a randomly mating population.'
-  provisional: >-
-    V16 (a): the document's t = 0 is psgs's founder generation, which mates assortatively from the
-    start, and the random mating before it is read as "the founders' ancestors mated at random":
-    the founders are in Hardy-Weinberg and linkage equilibrium (Founder-equilibrium). Under
-    reading (b) the check is a random-mating first phase (mating.is_random, phase first).
   checks:
     structural: {named: founders.in_equilibrium}
     path_model: assumed
   note: >-
-    am_from_rm mates assortatively from the founders (generation_origin: {generation: 0}); the
-    relatives designs keep a random-mating burn-in, which the predicate does not need.
+    Decided (D-0057, V16): the document's t = 0 is the founder generation, which mates
+    assortatively from the start, and the random mating before it is read as "the founders'
+    ancestors mated at random", so the founders are in Hardy-Weinberg and linkage equilibrium
+    (Founder-equilibrium). am_from_rm mates assortatively from the founders (generation_origin:
+    {generation: 0}); the relatives designs keep a random-mating burn-in, which the predicate does
+    not need.
 
 - implicit: I13
   quote: 'We treat this expected IBD state as an estimate of the realized variant-specific IBD state.'

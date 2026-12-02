@@ -1356,7 +1356,7 @@ claims:
   # ==========================================================================================
   # Section 3.2, First generation of mates (sec:am-first-gen-mates, 4bfcd8a)
   # ==========================================================================================
-  # Document time t = 0 is psgs's founder generation (reading V16 (a), scenarios.yaml): every
+  # Document time t = 0 is psgs's founder generation (reading V16, decided, D-0057; scenarios.yaml): every
   # claim below is measured at a literal generation (`on`) or over generations with `on_symbol`.
 
   # R65: the founders' disequilibrium coefficients (Founder-equilibrium in terms of D).

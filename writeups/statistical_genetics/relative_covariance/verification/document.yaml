@@ -21,12 +21,14 @@ conventions:
   random_mating: sex_stratified   # V4, D-0035: random pairing of females with males counts as Random-mating
   genetic_value: own_genotype     # D-0038: g is the value of the own genotype (dominance, GxG included)
   environmental_value: remainder  # D-0038: e = y - g, indirect genetic effects included
-  # Readings of the 4bfcd8a revision (inventory Part 6.6.2), not yet ruled by the user: each is the
-  # inventory's default, and the entries that depend on one say `provisional`.
-  document_time: founders         # V16 (a): the document's t = 0 is psgs's founder generation, which
-                                  # mates assortatively from the start (scenarios.yaml
-                                  # generation_origin); option b keeps a random-mating burn-in
-  approx_after_approximation: approx  # V20, C10: a display that follows from Uniform-inflation or
+  # Readings of the 4bfcd8a revision (inventory Part 6.6.2). The user decided V16, V17 and V20 to V23
+  # on 2026-12-02 (D-0057); V18 and V19 stay provisional by that decision, and the entries that
+  # depend on them say `provisional`.
+  document_time: founders         # V16, decided (D-0057): the document's t = 0 is psgs's founder
+                                  # generation, which mates assortatively from the start (scenarios.yaml
+                                  # generation_origin); the text's "switch from random mating to AM"
+                                  # conveys that the founders have random-mating ancestry
+  approx_after_approximation: approx  # V20, decided (D-0057; C10): a display that follows from Uniform-inflation or
                                       # VA-inflation but writes `=` is judged as `≈`
   section3_expectation: within_population  # V17, decided (D-0057): "Throughout this section, assume
                                            # all quantities are their expectations conditioned on
@@ -74,5 +76,6 @@ notes:
   Founder-equilibrium: >-
     psgs's founders are drawn independently per site and per allele, on an unlinked genome, so they
     are in Hardy-Weinberg and linkage equilibrium by construction (founders.in_equilibrium,
-    genome.is_unlinked). Under reading V16 (a) the document's t = 0 is that founder generation; the
-    derived checks at t = 0 measure the remaining finite-sample disequilibrium.
+    genome.is_unlinked). Under the decided reading V16 (D-0057) the document's t = 0 is that founder
+    generation, with assortment from the first mating; the derived checks at t = 0 measure the
+    remaining finite-sample disequilibrium.
