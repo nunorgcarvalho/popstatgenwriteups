@@ -1,0 +1,59 @@
+# The four founder-redraw measure nodes of rm_redraw, rebuilt with psgs 32975c7 plus the graft fix (e2d55e8)
+# in /n/scratch/users/n/nur479/w183301/psgs; see rerun_founder_redraw.sh. Otherwise the same as rm_redraw.yaml.
+# Measure time: these nodes hold the per-site close-family IBD requests (p q Theta_uv, x_u x_v by site), each
+# 800 to 1650 s at N 20000 in the rm primary, so 160 min predicted (200 min allocated); a first try at 10 min was cancelled.
+project_name: psgw-pilot
+project_root: /n/scratch/users/n/nur479/psgw_pilot/project
+class: rm_redraw_fix
+simulator:
+  script: unused.py
+  python_executable: python
+  arguments: {}
+randomness:
+  project_seed: 123456
+slurm:
+  partition: short
+  account: ''
+  cpus_per_task: 1
+  max_array_size: 1000
+  python_executable: /n/groups/price/nuno/.venv_py13/bin/python
+  setup: module load gcc/14.2.0 && export OMP_NUM_THREADS=1 PYTHONPATH=/n/scratch/users/n/nur479/w183301/psgs/src:/n/scratch/users/n/nur479/w121001/pathMgr/src
+resources:
+  max_job_time_minutes: 540
+  min_time_minutes: 5
+  default_time_minutes: 10
+  default_ram_gb: 2
+  min_ram_gb: 1
+  max_ram_gb: 64
+  safety_time_multiplier: 1.25
+  safety_ram_multiplier: 1.25
+  oom_retry_multiplier: 2.0
+  timeout_retry_multiplier: 2.0
+  kinds:
+    population:
+      time_minutes: 1
+      ram_gb: 3.2
+      cpus: 1
+    traits:
+      time_minutes: 0.5
+      ram_gb: 2
+      cpus: 1
+    measure:
+      time_minutes: 160
+      ram_gb: 3
+      cpus: 1
+retry:
+  max_attempts: 2
+  auto:
+  - not_started_due_to_group_failure
+  - failed_node
+paths:
+  manifests_dir: manifests
+  registry_dir: registry
+  nodes_dir: nodes
+  plans_dir: plans
+  logs_dir: logs
+  outputs_dir: outputs
+  pilot_sets_dir: pilot_sets
+  resource_models_dir: resource_models
+  state_dir: state

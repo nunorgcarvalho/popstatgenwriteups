@@ -82,3 +82,16 @@ verdict), exports every record (`judge/results.jsonl`), and runs `check judge` o
 ## Ceiling check
 
 Every job is at most 8 h and 16 GB; total allocated CPU time (tasks x limit, one core) 53.3 CPU hours. Expected use 12 to 16 CPU hours.
+
+## After the run (2026-12-01)
+
+The pilot ran; results and the full run's resources are in `../RUN_PLAN.md` section 7. Files added afterwards:
+
+| file | what |
+|---|---|
+| `collect_pilot.sh` | now collects with simmgr v2 (`PSGW_SIMMGR`, default scratch `w183301/simmgr`, v2 `4153ae8`), rewrites every plan's resource assessment with it, judges with the frozen psgs and writes the report to `judge/report/` |
+| `rerun_founder_redraw.sh`, `configs/rm_redraw_fix.yaml` | the rebuild of the four founder-redraw measures with psgs 32975c7 plus the graft fix e2d55e8 (scratch `w183301/psgs`) |
+| `publish_pilot.sh` | the reader bundle and the dashboard panel with current psgs `integration`, into `dash_sidecars/pilot/` |
+| `compare_verdicts.py` | pilot verdicts against the toy run's, result by result |
+| `full_run_resources.py`, `full_run_resources.{json,md}` | the full run's per-class resources block, CPU hours and wall time from the pilot's trusted figures (founder-redraw studies in their own class `rm_founder`) |
+| `archive_pilot.sh` | the durable copy at `/n/groups/price/nuno/psgw_runs/pilot/` (no population or traits artifacts) |
