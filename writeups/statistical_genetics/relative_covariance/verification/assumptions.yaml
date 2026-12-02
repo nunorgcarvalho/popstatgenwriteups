@@ -397,10 +397,14 @@
         aggregate: mean
         tolerance: {of: 'mean(p*q; over=sites)'}
         error_scale: 'mean(p*q; over=sites) / (2*N_e)'
+        on_symbol:
+          N_e: {generation: -2}
       - lhs: {expr: 'mean(f)'}
         rhs: {expr: '0'}
         tolerance: {of: '1'}
         error_scale: '1/(2*N_e)'
+        on_symbol:
+          N_e: {generation: -2}
   note: >-
     The box's equation (the covariance of an individual's two alleles, D_{k/k}, in units of
     p_k q_k) and its justification (the mean realized inbreeding coefficient). It shows that

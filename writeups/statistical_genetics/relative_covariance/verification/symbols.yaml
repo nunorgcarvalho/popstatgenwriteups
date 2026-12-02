@@ -835,6 +835,7 @@ symbols:
   - tex: 'N_e'
     id: N_e
     psgs: 'N_e(; baseline=0)'
+    on: {generation: 3}
     kind: 'generation parameter'
     ref: [S96]
     note: >-
@@ -848,6 +849,10 @@ symbols:
       the expected inbreeding of a cohort measures N_e one generation earlier, with
       `on_symbol: {N_e: {generation: 3}}` when the cohort is generation 4, the last of the rm scenario (R30,
       eq:var-x/exact, the Large-Ne and Random-mates-unrelated checks).
+      The symbol's own `on: {generation: 3}` (the parents' generation in the rm scenario, four
+      generations after the founders) places the Large-Ne sweep's driver, 1/(2 N_e), which takes no
+      `on_symbol` in psgs (its check has no options); every other use names its place itself
+      (`on_symbol`, the derived checks at generation -2, the parents' generation of the last).
 
   - tex: '\Iinfo_{ij}'
     id: I_info
