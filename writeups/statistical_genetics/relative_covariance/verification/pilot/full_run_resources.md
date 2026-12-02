@@ -15,7 +15,7 @@
 | rm_sweep | traits | 64 | 6 | 0.02 | 0.9 (run_plan) | 15 min, 4 GB | 137.93x, 4.44x | 2.0, 3.2 | 0.0 |
 | rm_sweep | measure | 70 | 6 | 2.04 | 1.245 (slurm) | 30 min, 4 GB | 2.45x, 3.21x | 3.3, 3.2 | 2.4 |
 | amrm_core | population | 6 | 1 | 0.53 | 2.3 (run_plan) | 15 min, 8 GB | 28.14x, 3.48x | 12.0, 3.68 | 0.1 |
-| amrm_core | measure | 6 | 1 | 305.68 | 3.218 (slurm) | 540 min (ceiling), 8 GB | 1.77x, 2.49x | 432.0, 5.15 | 30.6 |
+| amrm_core | measure | 6 | 1 | 305.68 | 3.218 (slurm) | 660 min, 8 GB | 2.16x, 2.49x | 489.1, 5.15 | 30.6 |
 | amrm_sweep | population | 32 | 1 | 0.38 | 2.3 (run_plan) | 15 min, 8 GB | 39.38x, 3.48x | 12.0, 3.68 | 0.2 |
 | amrm_sweep | measure | 36 | 6 | 0.23 | 2.3 (run_plan) | 15 min, 8 GB | 11.07x, 3.48x | 2.0, 3.68 | 0.1 |
 | relrm | population | 6 | 1 | 0.13 | 0.8 (run_plan) | 15 min, 4 GB | 118.49x, 5.0x | 12.0, 3.2 | 0.0 |
@@ -25,4 +25,4 @@
 | relrmuk | traits | 6 | 1 | 0.09 | 0.9 (run_plan) | 15 min, 4 GB | 168.78x, 4.44x | 12.0, 3.2 | 0.0 |
 | relrmuk | measure | 6 | 1 | 207.93 | 2.279 (slurm) | 420 min, 8 GB | 2.02x, 3.51x | 332.7, 3.65 | 20.8 |
 
-Expected 108.5 CPU h; cap (allocated x tasks) 300.0 CPU h; longest chain 306 min.
+Expected 108.5 CPU h; cap (allocated x tasks) 312.0 CPU h; longest chain 306 min.

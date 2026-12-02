@@ -226,7 +226,8 @@ dashboard panel with current psgs `integration` (`pilot/publish_pilot.sh`).
 
 **Full run, per class** (`pilot/full_run_resources.py`, output `pilot/full_run_resources.{json,md}`): 780 studies expanded with
 simmgr, each distinct node counted once, in the first class that has it. Rule: the allocation is at least twice the largest
-pilot figure of the class (time per task = nodes per task x per-node time), at least 15 min and 4 GB, at most 9 h and 128 GB.
+pilot figure of the class (time per task = nodes per task x per-node time), at least 15 min and 4 GB, at most 9 h and 128 GB,
+except the 6 am_from_rm primary measure jobs, which may use up to 12 h (D-0052, the short partition's limit).
 The `block` column is what goes into `resources.kinds.<kind>` of the class config (simmgr multiplies it by 1.25, times the nodes
 of a group, and rounds up to the allocation shown).
 
@@ -247,7 +248,7 @@ of a group, and rounds up to the allocation shown).
 | rm_sweep | traits | 64 | 6 | 0.02 | 0.9 (run_plan) | 15 min, 4 GB | 137.93x, 4.44x | 2.0, 3.2 | 0.0 |
 | rm_sweep | measure | 70 | 6 | 2.04 | 1.245 (slurm) | 30 min, 4 GB | 2.45x, 3.21x | 3.3, 3.2 | 2.4 |
 | amrm_core | population | 6 | 1 | 0.53 | 2.3 (run_plan) | 15 min, 8 GB | 28.14x, 3.48x | 12.0, 3.68 | 0.1 |
-| amrm_core | measure | 6 | 1 | 305.68 | 3.218 (slurm) | 540 min (ceiling), 8 GB | 1.77x, 2.49x | 432.0, 5.15 | 30.6 |
+| amrm_core | measure | 6 | 1 | 305.68 | 3.218 (slurm) | 660 min, 8 GB | 2.16x, 2.49x | 489.1, 5.15 | 30.6 |
 | amrm_sweep | population | 32 | 1 | 0.38 | 2.3 (run_plan) | 15 min, 8 GB | 39.38x, 3.48x | 12.0, 3.68 | 0.2 |
 | amrm_sweep | measure | 36 | 6 | 0.23 | 2.3 (run_plan) | 15 min, 8 GB | 11.07x, 3.48x | 2.0, 3.68 | 0.1 |
 | relrm | population | 6 | 1 | 0.13 | 0.8 (run_plan) | 15 min, 4 GB | 118.49x, 5.0x | 12.0, 3.2 | 0.0 |
@@ -257,17 +258,17 @@ of a group, and rounds up to the allocation shown).
 | relrmuk | traits | 6 | 1 | 0.09 | 0.9 (run_plan) | 15 min, 4 GB | 168.78x, 4.44x | 12.0, 3.2 | 0.0 |
 | relrmuk | measure | 6 | 1 | 207.93 | 2.279 (slurm) | 420 min, 8 GB | 2.02x, 3.51x | 332.7, 3.65 | 20.8 |
 
-Expected 108.5 CPU h; cap (allocated x tasks) 300.0 CPU h; longest chain 306 min.
+Expected 108.5 CPU h; cap (allocated x tasks) 312.0 CPU h; longest chain 306 min.
 
-- **amrm_core measure is the one exception to the 2x margin**: 2 x 306 min is 10.2 h, above the 9 h ceiling, so it is
-  allocated the ceiling (1.77x). A node 1.77x slower than the pilot's would time out, and its retry cannot get more time.
-  Options for the user: accept (the pilot node ran in 5.1 h on compute-b; the 2.5x slowdown seen once on a short rm_sweep
-  task was on a shared node), raise the ceiling for these 6 jobs (short allows 12 h), or split the am_from_rm measure node into
-  two (a psgs change: measure nodes by request cost).
+- **amrm_core measure gets 12 h** (D-0052, user decision 2026-12-02): 2 x 306 min is 10.2 h, above the 9 h ceiling of every
+  other job, so these 6 jobs have their own ceiling of 720 min (the short partition's limit). The allocation is then 660 min
+  (2.16x the pilot's node), and the class's full-run config needs `resources.max_job_time_minutes: 720` (the json's
+  `max_job_time_minutes` gives it per class; 540 everywhere else). Considered and not taken: accepting 1.77x at 9 h, or
+  splitting the measure node. Why the node takes 5 h: see the profile of task-20261202-010133.
 - relatives_rm_uk measure at 420 min (2.02x) is the next closest to the ceiling.
 - **CPU hours**: expected 108.5 (node count x pilot per-node time; plus Slurm overhead of a few percent), against section 3's 76;
   the difference is the founder-redraw measures (+26) and the am_from_rm primaries (+15). Allocated cap (tasks x time limit)
-  300 CPU hours.
+  312 CPU hours (300 before the am_from_rm primaries got 660 min).
 - **Wall time**: the longest chain is am_from_rm (population 0.5 min, then the measure 5.1 h), so about 5.5 to 6.5 h from the
   first wave if the 6 am_from_rm, 6 relatives_rm_uk and 24 founder-redraw measures start together (the pilot's 47 tasks all
   started within minutes); fewer CPU slots stretch it towards 108 h / slots.
@@ -283,7 +284,9 @@ assumptions, structurally and in the measurements). The rest, and what is behind
 - Translation that does not scale to 13 generations: Max-MRCAs uses an absolute base generation, so nearly all full-sibling
   pairs violate it at full size (0.999 to 1.0, against 0.006 to 0.02 at toy size), which also leaves relatives_rm_uk's three
   kinship/degree identities with no pairs (the 3 errors); and the am_from_rm per-site equilibrium-window checks (eq:covx-eq,
-  eq:gamma-eq, eq:D-eq, eq:D-eq-gametic: 4 of the 7 discrepancies) see drift as a trend. Follow-up task-20261201-185132.
+  eq:gamma-eq, eq:D-eq, eq:D-eq-gametic: 4 of the 7 discrepancies) see drift as a trend. Follow-up task-20261201-185132
+  (pooled no-trend checks); Max-MRCAs now counts recent ancestors from `base_generation=latest-3` (D-0050,
+  task-20261202-010133).
 - Two rm discrepancies that may be real (code or document): eq:inbreeding-hat/realized (slope 0.973, z -73; toy 1.009 +- 0.029)
   and R30 (ratio 0.79, z -6.6). Follow-up task-20261201-185131.
 - eq:ibd-founder (the founder-redraw claim) holds (0.99994 +- 0.00005).
@@ -293,5 +296,5 @@ assumptions, structurally and in the measurements). The rest, and what is behind
 1. ~~Approve the pilot~~ Done (section 7).
 2. Fix the `write_sheet` key-sorting problem (section 4) before the full run, so the tool writes the full sheets itself.
 3. Whether to add replicates for the independence-type assumptions (section 6) before the full run, at 2 to 3 CPU hours per extra population of a relatives scenario.
-4. The am_from_rm primary measure (5.1 h) cannot get a 2x margin under the 9 h ceiling: accept 1.77x, raise the ceiling for those 6 jobs, or split the node (section 7).
+4. ~~The am_from_rm primary measure (5.1 h) cannot get a 2x margin under the 9 h ceiling~~ Decided: up to 12 h for those 6 jobs (D-0052, section 7).
 5. The full run should wait for the follow-ups of section 7 that change what is measured (task-20261201-185132, and 185131 if it finds a code error); 185130 only changes judging and can be applied to the records afterwards.

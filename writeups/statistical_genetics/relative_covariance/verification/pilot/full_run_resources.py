@@ -15,7 +15,8 @@ What it does:
    section 2 stands in (marked `run_plan`).
 3. Writes the resources block per class: the per-kind prediction that simmgr multiplies by its safety factor
    (1.25) to get the allocation, chosen so that the allocation is at least twice the observed figure (time:
-   at least 15 min for any job; memory: at least 4 GB), at most the user's ceiling (9 h, 128 GB per job).
+   at least 15 min for any job; memory: at least 4 GB), at most the user's ceiling (9 h, 128 GB per job;
+   12 h for the am_from_rm primary measure, D-0052: the short partition's limit).
    Groups: the class's `max_nodes_per_group` times the per-node time, which is what simmgr allocates.
 4. Estimates CPU hours (expected: node count x observed per-node time; cap: allocated time x tasks) and wall
    time (the longest chain population -> traits -> measure).
@@ -38,6 +39,9 @@ CLASSES = json.loads((HERE / "classes.json").read_text())
 ORDER = ["light", "rm_core", "rm_redraw", "rm_founder", "rm_sweep", "amrm_core", "amrm_sweep", "relrm", "relrmuk"]
 PLAN_CLASS_ALIAS = {"rm_redraw_fix": "rm_founder"}  # the pilot's rebuild of the founder-redraw measures
 CEILING_MIN, CEILING_GB = 540, 128
+# D-0052 (user, 2026-12-02): the 6 am_from_rm primary measure jobs may use up to 12 h (the short partition's limit);
+# every other job stays within 9 h and 128 GB.
+CEILING_MIN_BY = {("amrm_core", "measure"): 720}
 SAFETY = 1.25
 MARGIN = 2.0
 FLOOR_MIN, FLOOR_GB = 15, 4
@@ -141,6 +145,7 @@ def block(counts: dict, figs: dict) -> dict:
         group = GROUPING.get(c, 1)
         kinds = {}
         for kind in ("population", "traits", "measure"):
+            ceiling = CEILING_MIN_BY.get((c, kind), CEILING_MIN)
             n = counts.get((c, kind), 0)
             if not n:
                 continue
@@ -155,12 +160,12 @@ def block(counts: dict, figs: dict) -> dict:
                 continue
             per_task = group if kind != "population" else 1
             need_min = max(MARGIN * t * min(per_task, n), FLOOR_MIN)
-            alloc_min = min(round_time_minutes(need_min, FLOOR_MIN), CEILING_MIN)
+            alloc_min = min(round_time_minutes(need_min, FLOOR_MIN), ceiling)
             need_gb = max(MARGIN * (ram or 0), FLOOR_GB)
             alloc_gb = min(round_ram_gb(need_gb, FLOOR_GB), CEILING_GB)
             # the prediction per node simmgr is given, so that its allocation (prediction x safety x nodes per
             # task, rounded up by simmgr) is the one above
-            pred_min = math.ceil(min(need_min, CEILING_MIN) / SAFETY / min(per_task, n) * 10) / 10
+            pred_min = math.ceil(min(need_min, ceiling) / SAFETY / min(per_task, n) * 10) / 10
             pred_gb = math.ceil(need_gb / SAFETY * 100) / 100
             kinds[kind] = {
                 "nodes": n, "nodes_per_task": min(per_task, n),
@@ -169,13 +174,19 @@ def block(counts: dict, figs: dict) -> dict:
                 "allocated_min": alloc_min, "allocated_gb": alloc_gb,
                 "margin_time": round(alloc_min / (t * min(per_task, n)), 2),
                 "margin_ram": round(alloc_gb / ram, 2) if ram else None,
-                "capped_at_ceiling": need_min > CEILING_MIN,
+                "ceiling_min": ceiling,
+                "capped_at_ceiling": need_min > ceiling,
                 "block": {"time_minutes": pred_min, "ram_gb": pred_gb, "cpus": 1},
                 "expected_cpu_h": n * t / 60,
                 "cap_cpu_h": math.ceil(n / min(per_task, n)) * alloc_min / 60,
             }
         out[c] = kinds
     return out
+
+
+def max_job_time(res: dict) -> dict:
+    """Per class, the `resources.max_job_time_minutes` its full-run config needs (the largest ceiling of its kinds)."""
+    return {c: max([k["ceiling_min"] for k in kinds.values()] or [CEILING_MIN]) for c, kinds in res.items()}
 
 
 def main() -> None:
@@ -194,10 +205,12 @@ def main() -> None:
     chain = max(sum(k["observed_node_min"] for k in c.values() if k) for c in res.values())
     out = {"studies": studies, "studies_total": sum(studies.values()),
            "nodes": {f"{c}/{k}": n for (c, k), n in sorted(counts.items())},
-           "classes": res, "expected_cpu_hours": round(expected, 1), "cap_cpu_hours": round(cap, 1),
+           "classes": res, "max_job_time_minutes": max_job_time(res),
+           "expected_cpu_hours": round(expected, 1), "cap_cpu_hours": round(cap, 1),
            "longest_chain_min": round(chain, 1),
            "rule": (f"allocation >= {MARGIN:g}x the largest pilot node figure (time per task: nodes per task x per-node "
-                    f"time), at least {FLOOR_MIN} min and {FLOOR_GB} GB, at most {CEILING_MIN} min and {CEILING_GB} GB; "
+                    f"time), at least {FLOOR_MIN} min and {FLOOR_GB} GB, at most {CEILING_MIN} min and {CEILING_GB} GB "
+                    f"(D-0052: {', '.join(f'{c}/{k} {m} min' for (c, k), m in CEILING_MIN_BY.items())}); "
                     f"block = allocation / {SAFETY} (simmgr's safety factor) / nodes per task")}
     Path(a.output).write_text(json.dumps(out, indent=1) + "\n")
     if a.md:
