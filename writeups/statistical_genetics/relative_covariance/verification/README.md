@@ -66,7 +66,9 @@ one outcome that says something is wrong).
 The results of `sec:am-equilibrium` are judged over an equilibrium window of `am_from_rm` (design
 section 4.5): from `t = 12` in the full profile (V22), where each `(eq)` quantity is its mean over the
 window in each replicate, and every quantity read at equilibrium gets an automatic no-trend check
-(flag `equilibrium_trend`; a violated one means the population had not reached equilibrium). The
+(flag `equilibrium_trend`; a violated one means the population had not reached equilibrium). A
+per-site quantity read by a claim that is regressed over sites gets one pooled check, not one per
+site: the per-site drifts projected on the per-site window means, as a fraction of them. The
 toy profile's window, from `t = 3`, exercises the checks but is not at equilibrium, so its
 equilibrium verdicts say nothing about the document.
 

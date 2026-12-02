@@ -18,7 +18,16 @@
 #   (Hardy-Weinberg and linkage equilibrium, Outbred-founders);
 # - one trait y = additive + noise, h^2 = 0.5 in the founders, every site causal, effect
 #   variance proportional to (2pq)^alpha with alpha = -1 (Effects-alpha-minus-one) and genic
-#   calibration. The components are named `additive` and `noise`, not psgs's defaults `A` and
+#   calibration (`calibrate: genic`, written out although it is psgs's default; writing it does
+#   not change a study's digest): each draw of effects is scaled so that sum_k 2 p_k q_k beta_k^2
+#   is the spec's var, 0.5, which is the genic V_A^(0) of D-0018 (document.yaml V_A0: genic). The
+#   one exception is rm, `calibrate: 'none'` (75a510f), because its `traits` level redraws the
+#   effects to measure their spread over draws (R35, R36, R38, R40), which a rescaled draw removes.
+#   Consequence (task-20261201-185132): the predicate effects.not_rescaled (b8d831b) makes
+#   Many-variants and Effects-second-moment-var-constant structurally violated in every genic
+#   scenario, so the claims at whose position they are in force run there as violation studies.
+#   Whether that predicate belongs on the boxes is open (see the note of Many-variants). The
+#   components are named `additive` and `noise`, not psgs's defaults `A` and
 #   `E`, because a component named `A` would shadow the pair variable A (genotypic similarity)
 #   in an individual statistic;
 # - matings pair a female with a male (D-0035: this counts as Random-mating when the pairing is
@@ -107,7 +116,7 @@ rm_linked:
           traits:
           - name: y
             components:
-            - {kind: additive, name: additive, var: 0.5, alpha: -1.0}
+            - {kind: additive, name: additive, var: 0.5, alpha: -1.0, calibrate: genic}
             - {kind: noise, name: noise, var: 0.5}
         seed: {project: 102}
         schedule:
@@ -121,7 +130,7 @@ rm_linked:
           traits:
           - name: y
             components:
-            - {kind: additive, name: additive, var: 0.5, alpha: -1.0}
+            - {kind: additive, name: additive, var: 0.5, alpha: -1.0, calibrate: genic}
             - {kind: noise, name: noise, var: 0.5}
         seed: {project: 102}
         schedule:
@@ -135,7 +144,11 @@ rm_linked:
 # the 2% tolerance has margin; the gap is about 3.5% at t = 6 and 0.9% at t = 10), so 9 generations,
 # t = 12 to 20. The toy profile's window, t = 3 to 6, only exercises the machinery: the population is
 # not yet at equilibrium there. No `tolerance`: every quantity read at equilibrium is nonzero there,
-# so the no-trend check takes the policy's 1% of the window mean.
+# so the no-trend check takes the policy's 1% of the window mean. A per-site quantity read by a
+# claim regressed over sites (eq:gamma-eq, eq:D-eq, eq:D-eq-gametic, eq:covx-eq) gets one pooled
+# no-trend check (psgs `aggregate: projection`, design 4.5): its per-site drifts projected on its
+# per-site window means, within 1%. Judged site by site, drift and decaying sampling LD showed up as
+# "trends" at 3 to 49 of 2,000 sites in the full-size pilot (task-20261201-185132).
 am_from_rm:
   kind: simulation
   title: Assortative mating from random mating
@@ -159,7 +172,7 @@ am_from_rm:
           traits:
           - name: y
             components:
-            - {kind: additive, name: additive, var: 0.5, alpha: -1.0}
+            - {kind: additive, name: additive, var: 0.5, alpha: -1.0, calibrate: genic}
             - {kind: noise, name: noise, var: 0.5}
         seed: {project: 201}
         schedule:
@@ -175,7 +188,7 @@ am_from_rm:
           traits:
           - name: y
             components:
-            - {kind: additive, name: additive, var: 0.5, alpha: -1.0}
+            - {kind: additive, name: additive, var: 0.5, alpha: -1.0, calibrate: genic}
             - {kind: noise, name: noise, var: 0.5}
         seed: {project: 201}
         schedule:
@@ -211,7 +224,7 @@ relatives_rm:
           traits:
           - name: y
             components:
-            - {kind: additive, name: additive, var: 0.5, alpha: -1.0}
+            - {kind: additive, name: additive, var: 0.5, alpha: -1.0, calibrate: genic}
             - {kind: noise, name: noise, var: 0.5}
         mating:
           offspring: {kind: poisson}
@@ -227,7 +240,7 @@ relatives_rm:
           traits:
           - name: y
             components:
-            - {kind: additive, name: additive, var: 0.5, alpha: -1.0}
+            - {kind: additive, name: additive, var: 0.5, alpha: -1.0, calibrate: genic}
             - {kind: noise, name: noise, var: 0.5}
         mating:
           offspring: {kind: poisson}
@@ -252,7 +265,7 @@ relatives_rm_uk:
           traits:
           - name: y
             components:
-            - {kind: additive, name: additive, var: 0.5, alpha: -1.0}
+            - {kind: additive, name: additive, var: 0.5, alpha: -1.0, calibrate: genic}
             - {kind: noise, name: noise, var: 0.5}
         mating: &uk_mating
           partners: {q: [1.0, 0.163, 0.0323, 0.0095]}
@@ -274,7 +287,7 @@ relatives_rm_uk:
           traits:
           - name: y
             components:
-            - {kind: additive, name: additive, var: 0.5, alpha: -1.0}
+            - {kind: additive, name: additive, var: 0.5, alpha: -1.0, calibrate: genic}
             - {kind: noise, name: noise, var: 0.5}
         mating: *uk_mating
         seed: {project: 302}
@@ -299,7 +312,7 @@ relatives_am:
           traits:
           - name: y
             components:
-            - {kind: additive, name: additive, var: 0.5, alpha: -1.0}
+            - {kind: additive, name: additive, var: 0.5, alpha: -1.0, calibrate: genic}
             - {kind: noise, name: noise, var: 0.5}
         mating:
           offspring: {kind: poisson}
@@ -319,7 +332,7 @@ relatives_am:
           traits:
           - name: y
             components:
-            - {kind: additive, name: additive, var: 0.5, alpha: -1.0}
+            - {kind: additive, name: additive, var: 0.5, alpha: -1.0, calibrate: genic}
             - {kind: noise, name: noise, var: 0.5}
         mating:
           offspring: {kind: poisson}
@@ -349,7 +362,7 @@ relatives_am_uk:
           traits:
           - name: y
             components:
-            - {kind: additive, name: additive, var: 0.5, alpha: -1.0}
+            - {kind: additive, name: additive, var: 0.5, alpha: -1.0, calibrate: genic}
             - {kind: noise, name: noise, var: 0.5}
         mating: *uk_mating
         seed: {project: 304}
@@ -374,7 +387,7 @@ relatives_am_uk:
           traits:
           - name: y
             components:
-            - {kind: additive, name: additive, var: 0.5, alpha: -1.0}
+            - {kind: additive, name: additive, var: 0.5, alpha: -1.0, calibrate: genic}
             - {kind: noise, name: noise, var: 0.5}
         mating: *uk_mating
         seed: {project: 304}
@@ -421,7 +434,7 @@ screening_rm_uk:
           traits:
           - name: y
             components:
-            - {kind: additive, name: additive, var: 0.5, alpha: -1.0}
+            - {kind: additive, name: additive, var: 0.5, alpha: -1.0, calibrate: genic}
             - {kind: noise, name: noise, var: 0.5}
         mating: *uk_mating
         seed: {project: 305}
@@ -436,7 +449,7 @@ screening_rm_uk:
           traits:
           - name: y
             components:
-            - {kind: additive, name: additive, var: 0.5, alpha: -1.0}
+            - {kind: additive, name: additive, var: 0.5, alpha: -1.0, calibrate: genic}
             - {kind: noise, name: noise, var: 0.5}
         mating: *uk_mating
         seed: {project: 305}

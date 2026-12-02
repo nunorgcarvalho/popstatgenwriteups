@@ -477,6 +477,8 @@
   note: >-
     The derived check is the slope of log beta_k^2 on log 2 p_k q_k across causal sites, against
     the spec's alpha. Its tolerance is absolute (0.1 in the exponent) because alpha may be 0.
+    Structural: effects.not_rescaled is violated in every `calibrate: genic` scenario (all but rm);
+    see the note of Many-variants for why that is open.
 
 - box: Effects-second-moment-covar
   checks:
@@ -535,6 +537,16 @@
     justification's prediction Var[V_A | X] / E[V_A | X]^2 = (kappa - 3 + 2 mean LD score) / M
     (result R40). Missing: effect redraws on fixed genomes (replicate level `traits`) and a
     kappa function.
+    Structural (effects.not_rescaled, b8d831b, from toy triage A item 11): violated in every
+    scenario with `calibrate: genic` (all but rm), by design, since a rescaled draw has no spread
+    of V_A over draws. Open point (task-20261201-185132): the box itself is not false there (at
+    alpha = -1 the genic draw keeps E[beta_k^2 | p_k] = (V/M) (2 p_k q_k)^-1 exactly, by the
+    exchangeability of the standardized draws, and V_A is closer to M sigma_beta^2 than in an
+    uncalibrated draw); only statements about the spread over draws (R40, run on rm) are. Because
+    a structural violation makes every claim at whose position the box is in force a violation
+    study, the pilot had 57 am_from_rm, 7 relatives_rm and 2 relatives_rm_uk claims judged as
+    violation studies for this reason alone. Keeping the predicate on R40's scenario only (rm is
+    calibrate none) would make them admissible.
 
 - box: Kinship-screened
   checks:
