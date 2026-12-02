@@ -191,9 +191,10 @@ suggestions. 9 earlier recommendations are already resolved in the text.
   at most 0.2% of pairs of any relation break either box.
 - **Source:** D-0050; `~/thesisMgr/notes/psgw_max_mrcas_options_20261201.md`;
   task-20261201-185132.
-- **Unsure:** D-0053 places $t_B$ at the simulation's founders for the $N_e$ and inbreeding
-  claims (SC2), while D-0050 places "recent" at latest − 3 for Max-MRCAs and Unrelated-mates.
-  The document has a single $t_B$; the text may want to say that $t_B$ is chosen per question.
+- **Decided (D-0056a):** the baseline stays deliberately loose. The "recent" horizon for pedigree
+  structure (latest − 3 here) and $t_B$ for IBD and $N_e$ (the founders, D-0053) need not coincide;
+  the text may say that the baseline is chosen per question. The author may later give a more
+  satisfying definition of founders.
 
 ### SC2. $N_e$: keep the coalescent effective size; IBD since $t_B$ grows with time (decided, D-0055c)
 - **Where:** `sec:rm-random-mating`: the box Large-Ne (L1185-L1190), the approximation
@@ -217,9 +218,9 @@ suggestions. 9 earlier recommendations are already resolved in the text.
   $3 / (2 \times 40{,}000)$ with 40,000 the population's classical drift $N_e$; the current
   definition gives 13,335 for the same population. The inbreeding of their offspring matched
   (ratio 1.02).
-- **Detail to settle while writing:** which generation $t$ is. In the measurement above,
-  $t - t_B$ counts generations from $t_B$ to the *parents*; for an offspring in generation $t_i$
-  that is $t_i - 1 - t_B$. The exact form is $1 - (1 - \frac{1}{2N_e})^{t - t_B}$.
+- **Decided (D-0056b):** for an offspring in generation $t_i$, use $t_i - 1 - t_B$ generations
+  (from $t_B$ to the parents): $\E[f_{ik}] \approx \frac{t_i - 1 - t_B}{2 N_e}$. The exact form is
+  $1 - (1 - \frac{1}{2N_e})^{t_i - 1 - t_B}$.
 - **Source:** D-0055 (c); coordinator log 2026-12-02 01:18 (the author chose this option);
   task-20261201-185131, task-20261201-204333; D-0053 ($t_B$ = founders in the simulations).
 
