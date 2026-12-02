@@ -834,12 +834,20 @@ symbols:
 
   - tex: 'N_e'
     id: N_e
-    psgs: N_e
+    psgs: 'N_e(; baseline=0)'
     kind: 'generation parameter'
     ref: [S96]
     note: >-
-      Registered function: 1 / (2P), P the realized probability that alleles of two distinct
-      members of the generation are IBD since the baseline (default the previous generation).
+      Provisional (task-20261201-204333; the user is to confirm that the baseline t_B is the
+      founders for the rm-family scenarios). Registered function: 1 / (2P), P the realized
+      probability that alleles of two distinct members of the generation are IBD since the
+      baseline t_B (L1186-1196), here baseline=0, the founders: the same base that f and Theta
+      use. This is not the classical one-generation drift N_e (psgs's default baseline, the
+      generation before the one measured). The document's justification of E[f_ik] = 1/(2 N_e)
+      takes N_e in the parents' generation of the cohort, so a claim that reads 1/(2 N_e) as
+      the expected inbreeding of a cohort measures N_e one generation earlier, with
+      `on_symbol: {N_e: {generation: 3}}` when the cohort is generation 4, the last of the rm scenario (R30,
+      eq:var-x/exact, the Large-Ne and Random-mates-unrelated checks).
 
   - tex: '\Iinfo_{ij}'
     id: I_info

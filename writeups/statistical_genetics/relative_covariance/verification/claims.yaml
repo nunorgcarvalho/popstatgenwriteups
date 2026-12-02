@@ -782,14 +782,20 @@ claims:
     latex: '\Cov[x^{(m)}_{ik}, x^{(p)}_{ik}] \;=\; p_k q_k \E[ f_{ik}] \;=\; \frac{p_k q_k}{2 N_e} \;\approx\; 0'
     sides: [1, 2]
     for: {i: individuals, k: sites}
+    on_symbol:
+      N_e: {generation: 3}
     aggregate: mean
     scenarios: [rm]
     methods: [simulation]
     rests_on: [Random-mating, Large-Ne]
     note: >-
-      Equivalent to E[f_ik] = 1/(2 N_e) with N_e measured in the parents' generation (the N_e
-      function's default baseline is the previous generation). A natural target of the Large-Ne
-      sweep.
+      Equivalent to E[f_ik] = 1/(2 N_e) with N_e measured in the parents' generation (L1186-1196:
+      the IBD probability of distinct members of one generation, since the baseline t_B). Provisional
+      reading (task-20261201-204333; the user is to confirm that t_B is the founders for the
+      rm-family scenarios): N_e is the symbol's binding, baseline=0, measured at generation 3 (the
+      parents' generation of the last one, 4, where f is measured; the rm scenario has four generations
+      after the founders in both profiles, and the plan's `on` takes no negative generation).
+      Not the classical one-generation drift N_e. A natural target of the Large-Ne sweep.
 
   # R31: genotype variance under random mating.
   - label: 'eq:var-x'
@@ -808,10 +814,15 @@ claims:
     lhs: '\Var[x_{ik}]'
     rhs: '2 p_k q_k \Big(1 + \frac{1}{2 N_e}\Big)'
     for: {i: individuals, k: sites}
+    on_symbol:
+      N_e: {generation: 3}
     aggregate: regression
     scenarios: [rm]
     methods: [simulation]
     rests_on: [Random-mating, Large-Ne, Constant-freq]
+    note: >-
+      N_e as in R30 (provisional): baseline=0, measured in the parents' generation (generation 3 of the four),
+      so 1/(2 N_e) stands for E[f_ik] of the measured generation.
 
   - id: 'eq:var-x/inbreeding'
     label: 'eq:var-x'
