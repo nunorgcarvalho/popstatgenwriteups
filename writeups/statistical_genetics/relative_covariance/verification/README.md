@@ -18,7 +18,7 @@ The `.tex` is input only. Nothing here edits it; anything found wrong in it is r
 | `scenarios.yaml` | the simulations (each with a `toy` and a `full` profile; `rm` also has 100 effect redraws and 5 founder-allele redraws per population), the figure pedigrees and designed inbred pedigrees, and the path models for pathMgr |
 | `sync.lock` | the `.tex` as the translation last accepted it (a digest per anchor and their order), written only by `check sync --accept`; `make sync` compares against it to report changed statements and reordered anchors |
 | `Makefile` | the commands below |
-| `report/` | the generated report (`index.html`, `results.json`), committed with its provenance (D-0037) |
+| `report/` | the generated report of the full run (`index.html`, `report.md`, the reader bundle `reader.json`), committed with its provenance (D-0037, `SOURCES.txt`); `results.json` (59 MB) is in the durable copy `/n/groups/price/nuno/psgw_runs/full/` |
 
 Every scenario has a `title:` (a short plain name, such as "Assortative mating from random mating") and
 each `sensitivity` block a `title:` for its sweep (such as "Founder count"). The report, the web reader
