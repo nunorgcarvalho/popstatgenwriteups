@@ -790,9 +790,9 @@ claims:
     rests_on: [Random-mating, Large-Ne]
     note: >-
       Equivalent to E[f_ik] = 1/(2 N_e) with N_e measured in the parents' generation (L1186-1196:
-      the IBD probability of distinct members of one generation, since the baseline t_B). Provisional
-      reading (task-20261201-204333; the user is to confirm that t_B is the founders for the
-      rm-family scenarios): N_e is the symbol's binding, baseline=0, measured at generation 3 (the
+      the IBD probability of distinct members of one generation, since the baseline t_B). t_B is
+      the founders (D-0053 (a); reading of task-20261201-204333): N_e is the symbol's binding,
+      baseline=0, measured at generation 3 (the
       parents' generation of the last one, 4, where f is measured; the rm scenario has four generations
       after the founders in both profiles, and the plan's `on` takes no negative generation).
       Not the classical one-generation drift N_e. A natural target of the Large-Ne sweep.
@@ -821,7 +821,7 @@ claims:
     methods: [simulation]
     rests_on: [Random-mating, Large-Ne, Constant-freq]
     note: >-
-      N_e as in R30 (provisional): baseline=0, measured in the parents' generation (generation 3 of the four),
+      N_e as in R30 (t_B the founders, D-0053 (a)): baseline=0, measured in the parents' generation (generation 3 of the four),
       so 1/(2 N_e) stands for E[f_ik] of the measured generation.
 
   - id: 'eq:var-x/inbreeding'
