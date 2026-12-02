@@ -28,9 +28,10 @@ group (ids are never reused). Give: **Where** (section, label, line at a stated 
 the existing item rather than adding a second one. When the author changes the `.tex`, move the
 item to [Resolved](#resolved) with the commit that resolved it.
 
-**Counts** (2026-12-02): 45 items. 5 carry an author decision: 2 fully decided (SC1, SC2) and
-3 where the reading is decided but the wording is open (SC3, SC4, SC5); 40 are open
-suggestions. 9 earlier recommendations are already resolved in the text.
+**Counts** (2026-12-02): 47 items. 9 carry an author decision: 3 fully decided (SC1, SC2, SC11)
+and 6 where the reading is decided but the wording is open (SC3, SC4, SC5, SC7, SC8, DF6); 38 are
+open suggestions (SC10 is one the author means to investigate). 9 earlier recommendations are
+already resolved in the text.
 
 ---
 
@@ -105,7 +106,8 @@ suggestions. 9 earlier recommendations are already resolved in the text.
   `eq:gamma-eq-approx` and `eq:VA-eq-correction` already use `\approx`.
 - **Why:** The rule at L52; the verification judges these displays as approximations (5%) for
   now.
-- **Source:** inventory C10 and V20; translation notes on R93-R98.
+- **Source:** inventory C10 and V20; D-0057 (V20: the verification treats these displays as
+  approximations); translation notes on R93-R98.
 
 ---
 
@@ -257,9 +259,11 @@ suggestions. 9 earlier recommendations are already resolved in the text.
   `f0d1518` "breaks" sentences were removed in `4bfcd8a`, so the text now states covariances that
   contradict boxes still formally in force. D-0034 rules that breaking means revoking, for the
   named relations, "until the user writes explicit statements in section 3"; the verification
-  anchors the revocations at L1675 and L1787 provisionally.
-- **Source:** inventory C2, C12, V18; D-0034; translation notes on GE-indep-across, Env-indep,
-  GE-joint-indep-across.
+  anchors the revocations at L1675 and L1787 provisionally. D-0057 (V18) keeps them provisional:
+  the author believes the cross-individual boxes fail for more than mates and parents (see SC10),
+  so the final wording may be an approximation statement instead of revocations.
+- **Source:** inventory C2, C12, V18; D-0034; D-0057; translation notes on GE-indep-across,
+  Env-indep, GE-joint-indep-across.
 
 ### SC5. Random-mating and the two sexes (reading decided, D-0035; wording open)
 - **Where:** box Random-mating, L1159-L1167.
@@ -279,26 +283,42 @@ suggestions. 9 earlier recommendations are already resolved in the text.
   realized frequencies.
 - **Source:** inventory C3, V1, V2; "State of this document".
 
-### SC7. What $t = 0$ and "founders" mean in Section 3 (open)
+### SC7. What $t = 0$ and "founders" mean in Section 3 (reading decided, D-0057; wording open)
 - **Where:** `sec:am-dynamics`, L1498 ("starting with a randomly-mating population that then
   switches to primary assortative mating at generation $t=0$"); `sec:am-first-gen-mates`, L1630
   ("We begin at the founder generation, $t=0$") and the box Founder-equilibrium (L1636: "founders
   descend from many generations of random mating"); `sec:coalescence` and Outbred-founders
   (L710: alleles of the baseline generation $t_B$ are "called founder alleles").
-- **Change:** Say whether the Section 3 founders (generation $t = 0$, the first to mate
-  assortatively) are the same generation as Section 1.6's baseline $t_B$, or use a different word
-  for one of them.
+- **Decided (D-0057):** the document's $t = 0$ is the founders, with assortment from the first
+  mating; the "switch from random mating to assortative mating at $t=0$" wording (L1498) conveys
+  that the founders themselves have random-mating ancestry.
+- **Change:** Make the text say it: at L1498 (and L1630), that the founders at $t = 0$ descend from
+  a randomly mating population and mate assortatively from the first mating, so "switches" is not
+  read as a random-mating phase inside the model. Also say whether these founders (generation
+  $t = 0$) are the same generation as Section 1.6's baseline $t_B$ (the translation takes $t_B$ as
+  the founders, D-0053), or use a different word for one of them.
 - **Why:** "Founders" names two generations that coincide only if the baseline is placed where
-  assortative mating starts. The verification reads $t = 0$ as the simulation's founder
-  generation (provisional).
-- **Source:** inventory V16 and clash 13; translation `scenarios.yaml` and `document.yaml`.
+  assortative mating starts. The verification now reads $t = 0$ as the simulation's founder
+  generation.
+- **Source:** inventory V16 and clash 13; D-0057; translation `scenarios.yaml` and `document.yaml`.
 
-### SC8. "Throughout this section": which section (open)
+### SC8. "Throughout this section": which section (reading decided, D-0057; wording open)
 - **Where:** `sec:am-dynamics`, Commonly-used terms, L1512-L1513.
 - **Now:** "Throughout this section, assume all quantities are their expectations conditioned on
   $\Pinfo$ and $\bbeta$ unless stated otherwise."
-- **Change:** Say whether this covers `sec:am-dynamics` only or all of `sec:am`.
-- **Source:** inventory V17 and I14.
+- **Decided (D-0057):** the sentence is scoped to the AM-dynamics subsection that relies on path
+  analysis (`sec:am-dynamics`, L1494 to L2141), not all of `sec:am`. Path analysis gives the
+  pedigree and $\bbeta$, not the genotypes or the transmission.
+- **Change:** Write the scope and the conditioning explicitly. Say "in this subsection" in place of
+  "throughout this section", and say that the path-analysis results condition on $\Pinfo$ and
+  $\bbeta$ and average over genotypes $\Ginfo$, environments $\Einfo$ and transmission states
+  $\Tinfo$. The sentence before it (L1512) already says it ("akin to conditioning on the pedigree
+  ... but averaging across ..."), but the next sentence then says all quantities are "expectations
+  conditioned on $\Pinfo$ and $\bbeta$", which reads as if no averaging happened. Later
+  subsections (`sec:am-rel-values`, `sec:am-rel-geno`) should state what they condition on where
+  it differs ("given the path", "given the path and transmission", "given the path and
+  genotypes").
+- **Source:** inventory V17 and I14; D-0057; translation implicit I14.
 
 ### SC9. AM-equilibrium has no end (open, low)
 - **Where:** box AM-equilibrium, L1972; Appendix B caption of `fig:path-diagram-example`
@@ -307,6 +327,40 @@ suggestions. 9 earlier recommendations are already resolved in the text.
   By the scope rule it is in force through the appendices, where the path-diagram caption is a
   first-generation result ($t = 0$ to 1), not an equilibrium one.
 - **Source:** inventory C9.
+
+### SC10. Cross-individual gene-environment independence as an approximation (open; to investigate)
+- **Where:** boxes GE-indep-across, GE-joint-indep-across and Env-indep (the cross-individual
+  gene-environment boxes); `sec:am-first-gen-mates`, L1675 (mates); `sec:am-first-gen-offspring`,
+  L1787 (parent-offspring); `sec:am-model`, L1470.
+- **Now:** The text states covariances that contradict these boxes for mates (L1675) and for
+  parent-offspring pairs (L1787); the translation revokes them for those two relations,
+  provisionally (SC4).
+- **Change (the author's plan, D-0057):** After the accumulation under assortative mating is shown
+  (`sec:am-dynamics`), state cross-individual gene-environment independence as an approximation
+  that is broken for mates and parent-offspring pairs, instead of listing revocations. The author
+  believes the boxes fail for mates, lineal relatives, mates of lineal relatives and so on, and
+  means to investigate how far the failure reaches before choosing the wording; so SC4's explicit
+  revocation sentences wait on this.
+- **Why:** The author's belief is that the covariance between one individual's environment and
+  another's genetic value reaches every pair connected through a mating, not only mates and
+  parents. Naming only two relations (the translation's reading, V18) would leave the boxes in
+  force for the others.
+- **Source:** D-0057 (V18); inventory V18, C2, C12; SC4.
+
+### SC11. Any future GxG must be a deviation from the additive component (decided, D-0057; a note)
+- **Where:** boxes Additivity (L266-L271: "no gene-gene interactions (e.g., epistasis)"),
+  Linearity (L280-L285), and the variance components, `eq:additive-variance` and `eq:heritability`
+  (L379-L392).
+- **Decided (D-0057):** Linearity excludes GxG; $V_A$ and $h^2$ are additive (narrow-sense, L399).
+- **Change:** No edit now. If a later version adds gene-by-gene interaction, model it as a
+  deviation from the additive component (a separate term in $g_i$ orthogonal to the additive
+  part), so that $V_A$ and $h^2$ keep their meaning as the additive variance and the narrow-sense
+  heritability. A sentence to that effect where Additivity or Linearity is stated would record it
+  (optional).
+- **Why:** With GxG folded into the genetic value without a separate term, $\Var[g_i]$ would no
+  longer be the additive variance, and $h^2 = V_A / V_Y$ would stop being the narrow-sense
+  heritability that the text describes (L399) and that the results of Section 3 use.
+- **Source:** D-0057 (D-0038 leftovers); D-0038.
 
 ---
 
@@ -343,15 +397,19 @@ suggestions. 9 earlier recommendations are already resolved in the text.
   $t \geq t_B$"; SC1 says how $t_B$ is chosen.
 - **Source:** glossary (`recent-common-ancestor`, draft).
 
-### DF6. Two definitions of genetic degree (open)
+### DF6. Two definitions of genetic degree (reading decided, D-0057; wording open)
 - **Where:** `eq:genetic-degree` (L1038-L1046: a path length, integer, for a well-behaved
   pedigree) against `eq:degree-kinship` (L1052, $-\log_2 \widehat\pi_{ij}$), which Appendix A
   (L2223) and `fig:fractional-degree` (L2456: "$\ddeg_{ij} = -\log_2 \tfrac38 \approx 1.42$") use
   for any pedigree. The stated domain is $\R_{\geq 0} \cup \{\infty\}$.
-- **Change:** Say which one is the definition outside well-behaved pedigrees (the appendix's
-  reading makes `eq:degree-kinship` the general definition and `eq:genetic-degree` its value
-  under Unrelated-mates and Max-MRCAs).
-- **Source:** inventory C6; listed among the author's items in the coordinator log (2026-12-01).
+- **Decided (D-0057):** use the appendix definition, $-\log_2 \widehat\pi_{ij}$, as the general
+  genetic degree.
+- **Change:** Adopt it in the main text: state `eq:degree-kinship` as the definition and
+  `eq:genetic-degree` (the path length) as its value in a well-behaved pedigree, that is, under
+  Unrelated-mates and Max-MRCAs, where the integer degrees of the textbook classes come out.
+  The stated domain $\R_{\geq 0} \cup \{\infty\}$ then matches the definition.
+- **Source:** inventory C6; D-0057; listed among the author's items in the coordinator log
+  (2026-12-01).
 
 ### DF7. `u(i)` is never stated (open, minor)
 - **Where:** `sec:transmission-alleles`, L558 ("one of the two alleles of $u(i)$").
@@ -438,14 +496,15 @@ suggestions. 9 earlier recommendations are already resolved in the text.
   $\gamma$ is a recursion" sentence is hard to parse, and $D^{(t)}_{kl}$ has its own recursion
   (`eq:D-gametic-recursion`); it can be read off $\gamma$'s history, so the sentence is loose
   rather than wrong.
-- **Source:** inventory V23 and Q4.
+- **Source:** inventory V23 and Q4; D-0057 (V23: the verification reads the column as in (a) and
+  (b)). The wording stays open.
 
 ### VG3. "Large" and "not close to zero" have no threshold (open)
 - **Where:** Large-Ne (L1188: "large for the purposes of downstream approximations"), Large-Me
   (L2016: "$M_e \gg 1$"), Moderate-AM (L2021: "$1 - \rhogeq$ is not close to zero").
 - **Change:** Optional: tie each to the error term it controls (the VA-inflation justification
   already gives $\rhogeq / [2(1 - \rhogeq) M_e]$; for Large-Ne, $(t - t_B)/(2N_e)$ after SC2).
-- **Source:** inventory V7 and V21.
+- **Source:** inventory V7 and V21; D-0057 (V21: the verification runs sensitivity sweeps).
 
 ### VG4. The contraction argument is heuristic (open, low)
 - **Where:** `sec:am-compounding`, L1904.
