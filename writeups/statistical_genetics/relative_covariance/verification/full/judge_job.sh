@@ -12,6 +12,9 @@
 set -uo pipefail
 HERE="${1:?the full/ directory}"
 CODE="${PSGW_CODE:-/n/scratch/users/n/nur479/wfull}"
+# Judge/report code: psgs integration 417ef50 (a1aec6a + the judge fix 42a5f1c), frozen beside the run's code; it goes first
+# on PYTHONPATH. The run itself used psgs a1aec6a ($CODE/psgs). Set PSGW_JUDGE_CODE=$CODE to judge with the run's own psgs.
+JCODE="${PSGW_JUDGE_CODE:-$CODE/psgs_judge}"
 RUN="${PSGW_FULL_RUN:-/n/scratch/users/n/nur479/psgw_full/run}"
 SIDE="${PSGW_FULL_SIDECARS:-/n/scratch/users/n/nur479/dash_sidecars/full}"
 PILOT_JUDGED="${PSGW_PILOT_JUDGED:-/n/scratch/users/n/nur479/psgw_pilot/project/judge/judged.jsonl}"
@@ -19,10 +22,11 @@ ROOT=$(grep '^project_root:' "$RUN/configs/light.yaml" | sed 's/^project_root: *
 OUT="$ROOT/judge"; mkdir -p "$OUT"
 module load gcc/14.2.0
 source ~/alkes_nuno/.venv_py13/bin/activate
-export OMP_NUM_THREADS=1 PYTHONPATH="$CODE/psgs/src:$CODE/pathMgr/src:$CODE/falconer:$CODE/simmgr"
+export OMP_NUM_THREADS=1 PYTHONPATH="$JCODE/src:$CODE/psgs/src:$CODE/pathMgr/src:$CODE/falconer:$CODE/simmgr"
 set -e
 echo "[$(date +%T)] collect and export"; "$HERE/collect_full.sh" --export
 cp "$RUN/plan.json" "$RUN/requirements_full.json" "$OUT/"
+[ -f "$OUT/judged.jsonl" ] && [ ! -f "$OUT/judged_v1.jsonl" ] && cp "$OUT/judged.jsonl" "$OUT/judged_v1.jsonl"   # keep the first judgment
 set +e
 echo "[$(date +%T)] judge"
 /usr/bin/time -v python -m popstatgensim check judge "$RUN/plan.json" --requirements "$RUN/requirements_full.json" \
@@ -44,8 +48,9 @@ python -m popstatgensim check panel "$RUN/plan.json" "$OUT/judged.jsonl" $SYM --
   -o "$SIDE/panel.json" --title "Verification (full run)"
 cat > "$SIDE/report/SOURCES.txt" <<EOT
 Inputs of reader.json and the report (the full psgw verification run, task-20261202-010134).
-plan.json   compiled plan of the psgw verification translation at dc5bbc6 (tex commit 862c66f), frozen psgs a1aec6a.
-records     $OUT/judged.jsonl: psgs check judge (frozen psgs a1aec6a) of the run's measurement records
+plan.json   compiled plan of the psgw verification translation at dc5bbc6 (tex commit 862c66f); run with frozen psgs a1aec6a.
+Judge code  frozen psgs integration 417ef50 (a1aec6a + judge fix 42a5f1c, task-20261202-163928), $JCODE.
+records     $OUT/judged.jsonl: psgs check judge (psgs 417ef50) of the run's measurement records
             ($OUT/results.jsonl, simmgr v2 4153ae8 export)$( [ -n "$SYM" ] && echo ", plus pathMgr dc500eb's symbolic results")
 Built by verification/full/judge_job.sh on $(date +%Y-%m-%d).
 EOT

@@ -50,9 +50,12 @@ job list `fake_calls.tsv`); the sheets (3.3 MB) are in the run directory and the
 - **Run**: 339 array tasks in 27 arrays, all COMPLETED; 1676 nodes (176 population, 720 traits, 780 measure), every one
   succeeded on its first attempt (no retries). 51.3 CPU h used (expected 70 to 85.5; cap 268.8). Closest to a limit: one
   am_from_rm primary measure at 132.5 of 180 min (the other five 85 to 92 min); peak memory 3.1 GB of 8 GB.
-- **Judgment** (`../report/`): 485 results (472 psgs, 13 pathMgr symbolic): 238 holds, 24 by construction, 44 violated,
-  159 inconclusive, 2 error, 13 not run, 5 not applicable; no discrepancies and no unexpected violations. Claims: 60
+- **Judgment** (`../report/`, with the judge fix below): 485 results (472 psgs, 13 pathMgr symbolic): 240 holds, 24 by construction, 44 violated,
+  159 inconclusive, 0 error, 13 not run, 5 not applicable; no discrepancies and no unexpected violations. Claims: 60
   confirmed, 11 partly, 51 inconclusive, 7 not run (pilot: 43, 8, 61, 7 discrepancies, 3 errors). The 44 violations are
   by design (assortative-mating scenarios against random-mating boxes, rm_linked against Independent-assortment, and
   Primary-AM on rm). The 2 errors are Founder-equilibrium's `D_matrix(sites=sample(150))` check, whose site sample differs
-  by replicate (a judge limitation; the quantity is about 1% of its tolerance).
+  by replicate. The first judgment (psgs a1aec6a) gave 2 errors there (238 holds); psgs 417ef50 (judge fix 42a5f1c: a
+  mean-aggregated check is judged on per-replicate means when the replicates share no labels) turns them into holds
+  (240 holds, 0 errors), nothing else changes. The judge and report code is frozen as `wfull/psgs_judge`; the first judgment
+  is kept as `judge/judged_v1.jsonl(.gz)`.

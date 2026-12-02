@@ -1,6 +1,7 @@
 The full-size verification report of relative_covariance.tex (D-0037), from the full psgw verification run of 2026-12-02.
 
-Code (frozen with git archive, never a live checkout): popstatgensim integration a1aec6a; simmgr v2 4153ae8;
+Code (frozen with git archive, never a live checkout): popstatgensim integration a1aec6a (the run) and 417ef50 (the judge and report: a1aec6a plus the
+judge fix 42a5f1c, task-20261202-163928, frozen as /n/scratch/users/n/nur479/wfull/psgs_judge); simmgr v2 4153ae8;
 popstatgenwriteups verification dc5bbc6 (tex commit 862c66f); pathMgr integration dc500eb; falconer 3cf6198.
 Plan digest e294423e1989607090f55767cb888053482c2f3321f2bc710be553589443d408, profile full; seeds and replicates in
 report.md ("What was checked").
@@ -8,6 +9,6 @@ report.md ("What was checked").
 Files: index.html (the report), report.md (its text form), reader.json (the web reader's verification bundle).
 Not committed here (59 MB): results.json, the full judged records. It is in the durable copy,
 /n/groups/price/nuno/psgw_runs/full/judge/report/results.json.gz, with the measurement records (results.jsonl.gz),
-the judged records (judged.jsonl.gz), pathMgr's symbolic.jsonl and the comparison with the pilot (compare_pilot.txt).
+the judged records (judged.jsonl.gz; the first judgment, with a1aec6a, as judged_v1.jsonl.gz), pathMgr's symbolic.jsonl and the comparison with the pilot (compare_pilot.txt).
 
 Built by verification/full/judge_job.sh (psgs check judge, pathmgr check, psgs check report).

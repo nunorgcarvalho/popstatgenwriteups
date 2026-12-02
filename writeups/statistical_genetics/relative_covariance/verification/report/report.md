@@ -93,14 +93,14 @@
 
 485 results.
 
-| method | holds | by_construction | violated | inconclusive | error | not_run | not_applicable | total |
-|---|---|---|---|---|---|---|---|---|
-| spec | 89 | 24 | 17 |  |  |  |  | 130 |
-| simulation | 113 |  | 27 | 159 | 2 |  | 2 | 303 |
-| pedigree |  |  |  |  |  | 13 |  | 13 |
-| self | 26 |  |  |  |  |  |  | 26 |
-| symbolic | 10 |  |  |  |  |  | 3 | 13 |
-| all | 238 | 24 | 44 | 159 | 2 | 13 | 5 | 485 |
+| method | holds | by_construction | violated | inconclusive | not_run | not_applicable | total |
+|---|---|---|---|---|---|---|---|
+| spec | 89 | 24 | 17 |  |  |  | 130 |
+| simulation | 115 |  | 27 | 159 |  | 2 | 303 |
+| pedigree |  |  |  |  | 13 |  | 13 |
+| self | 26 |  |  |  |  |  | 26 |
+| symbolic | 10 |  |  |  |  | 3 | 13 |
+| all | 240 | 24 | 44 | 159 | 13 | 5 | 485 |
 
 ## Discrepancies (0)
 
@@ -284,11 +284,6 @@ none
 - `eq:covx-eq` [derived, simulation, =, Assortative mating from random mating (am_from_rm)]: inconclusive, needs 71157 replicates (have 6)
 - `eq:covx-eq` [derived, simulation, ≈, Assortative mating from random mating (am_from_rm)]: inconclusive, needs 10 replicates (have 6)
 - `fig:path-diagram-example` [derived, simulation, =, Assortative mating from random mating (am_from_rm)]: inconclusive, needs 47 replicates (have 6)
-
-## Errors (2)
-
-- `Founder-equilibrium` [derived, simulation, =, Random mating (rm)]: error (the two sides share no label of 'site_pair' in every replicate)
-- `Founder-equilibrium` [derived, simulation, =, Assortative mating from random mating (am_from_rm)]: error (the two sides share no label of 'site_pair' in every replicate)
 
 ## Conventions in use
 
