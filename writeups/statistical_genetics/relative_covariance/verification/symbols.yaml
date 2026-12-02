@@ -599,7 +599,10 @@ symbols:
     ref: [S69]
     note: >-
       no binding: psgs's IBD is "since the founders", t_B = generation 0, the default of every IBD
-      variable; a later baseline is the option `base_generation` of a request, not a quantity.
+      variable (D-0053 (a): t_B is the simulation's founders in the rm-family scenarios); a later
+      baseline is the option `base_generation` of a request, not a quantity. Which common ancestors
+      count as "recent" for Max-MRCAs and the well-behaved pedigree is a separate reading (D-0050):
+      those within three generations above the youngest, `base_generation=latest-3`.
 
   - tex: ['\Theta^{(uv)}_{ijk}', '\IBD(x^{(u)}_{ik}, x^{(v)}_{jk})', '\IBD(G^{(u)}_{ik}, G^{(v)}_{jk})']
     id: Theta_uv

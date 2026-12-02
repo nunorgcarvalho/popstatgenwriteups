@@ -304,27 +304,29 @@
   checks:
     path_model: assumed
     derived:
-      - lhs: {expr: 'fraction(max_mrcas_violated > 0; pairs=parent_offspring+full_siblings+grandparent_grandchild+avuncular+first_cousins, members=anchored, base_generation=1)'}
+      - lhs: {expr: 'fraction(max_mrcas_violated > 0; pairs=parent_offspring+full_siblings+grandparent_grandchild+avuncular+first_cousins, members=anchored, base_generation=latest-3)'}
         rhs: {expr: '0'}
   note: >-
     Holds for the whole document (D-0033). Measured per relation as the fraction of pairs that
     violate any clause of the box (double relatives). relatives_rm_uk, with several matching
     rounds, is where violations are expected first. A sweep over population size and partner
     models (inventory A19) is not written.
-  provisional: >-
-    Reading (task-20261201-062751 item 4): the document means recent ancestors. It works with the
-    recent coalescence graph, alleles not older than the baseline generation t_B (L694), calls the
-    MRCAs "recent common ancestors" (L956-963) and Outbred-founders makes generation t_B the
-    founders (L709). Common ancestry traced back to the simulation's generation 0 is background
-    relatedness of a finite population, which the document does not count. So the check passes
-    base_generation=1 (individuals at or before generation 1 are founders). The first toy run
-    (base generation 0) had 2.2% (relatives_rm) and 3.1% (relatives_rm_uk) of one relation's pairs
-    violating; with base_generation=1 the toy gives 0.6% and 0.8% (the other relations 0). The
-    document does not name t_B, so the value is a reading. Limitation: base_generation is an
-    absolute generation, and 1 is "three generations back" only in the 4-generation scenarios
-    (rm, relatives_rm, relatives_rm_uk and the toy relatives_am*); in the 12-generation full
-    profile of the others it is nearly the old reading. A base relative to the latest generation
-    (for example 3 back) would need a psgs option.
+    Reading of "recent" (D-0050, the user's decision 2026-12-02): recent common ancestors are
+    those within three generations above the youngest generation, so the check passes
+    base_generation=latest-3 (individuals at or before the latest generation minus 3 are
+    founders), in every scenario. The document is written from the present: it works with the
+    recent coalescence graph, alleles not older than the baseline generation t_B (L694), calls
+    the MRCAs "recent common ancestors" (L956-963), and Outbred-founders makes generation t_B the
+    founders (L709). "Recent" is deliberately arbitrary and tailored to the sample: above some
+    large degree a relationship implies no detectable IBD in real data, so pedigree relationships
+    older than that are background relatedness, absorbed into Outbred-founders' baseline. Three
+    generations is the depth of second cousins, the deepest relation checked, which therefore
+    keeps its kinship of 1/64. In the 4-generation scenarios (rm, the toy runs) latest-3 is
+    generation 1, the earlier provisional reading (task-20261201-062751 item 4: the toy gives 0.6%
+    and 0.8% of one relation's pairs violating there); in the 12- and 20-generation full-profile
+    designs an absolute generation 1 counted 11 or 19 generations of background relatedness of a
+    finite population (pilot: 99.9 to 100% of first cousins, half siblings, half first cousins and
+    second cousins violating; notes/psgw_max_mrcas_options_20261201.md in thesisMgr, option 1).
 
 # ------------------------------------------------------------------------------------------------
 # Section 2, Additive genetics under random mating

@@ -581,9 +581,9 @@ claims:
   # n_cpaths == 2*n_mrca selected pairs by the path count the formula uses).
   # They are written in the document's LaTeX and lowered (the identity form honors the claim's
   # `where`, `members` and `base_generation`): per class of degree_classes, the largest difference
-  # of the two sides over the pairs kept. Every request uses base_generation=1, the provisional
-  # reading of the Max-MRCAs check (assumptions.yaml), so the pairs kept, the MRCAs and the kinship
-  # are relative to the same founders.
+  # of the two sides over the pairs kept. Every request uses base_generation=latest-3, the reading
+  # of "recent" of the Max-MRCAs check (D-0050, assumptions.yaml: three generations above the
+  # youngest), so the pairs kept, the MRCAs and the kinship are relative to the same founders.
   - label: 'eq:kinship-well-behaved'
     lhs: '\widehat\Theta_{ij}'
     rhs: '\frac14 \, |\Cset(i,j)| \; 2^{- |\Cpath(i,j)|}'
@@ -591,7 +591,7 @@ claims:
     options:
       where: 'max_mrcas_violated + unrelated_mates_violated == 0'
       members: anchored
-      base_generation: 1
+      base_generation: latest-3
     scenarios: [relatives_rm_uk]
     methods: [self]
     rests_on: [Outbred-founders, Unrelated-mates, Max-MRCAs]
@@ -610,7 +610,7 @@ claims:
     options:
       where: 'max_mrcas_violated + unrelated_mates_violated == 0'
       members: anchored
-      base_generation: 1
+      base_generation: latest-3
     scenarios: [relatives_rm_uk]
     methods: [self]
     rests_on: [Outbred-founders, Unrelated-mates, Max-MRCAs]
@@ -628,7 +628,7 @@ claims:
     options:
       where: 'max_mrcas_violated + unrelated_mates_violated + abs(n_mrca - 1) * abs(n_mrca - 2) == 0'
       members: anchored
-      base_generation: 1
+      base_generation: latest-3
     scenarios: [relatives_rm_uk]
     methods: [self]
     rests_on: [Outbred-founders, Unrelated-mates, Max-MRCAs]
