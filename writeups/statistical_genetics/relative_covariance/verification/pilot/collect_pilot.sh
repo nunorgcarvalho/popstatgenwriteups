@@ -48,6 +48,9 @@ req["studies"] = [s for s in req["studies"] if s["digest"] in keep]
 (out / "requirements_pilot.json").write_text(json.dumps(req))
 print(len(req["studies"]), "pilot studies")
 PY
-python -m popstatgensim check judge "$PLAN" --requirements "$REQ" --measurements "$OUT/results.jsonl" -o "$OUT/judged.jsonl" > "$OUT/judge.log"
+# check judge exits non-zero when a result is violated or an error: record it and go on to the report
+rc=0; python -m popstatgensim check judge "$PLAN" --requirements "$REQ" --measurements "$OUT/results.jsonl" \
+  -o "$OUT/judged.jsonl" > "$OUT/judge.log" 2>&1 || rc=$?
+echo "check judge exit status $rc (non-zero: some results violated or errors; see judge.log)"
 python -m popstatgensim check report "$PLAN" "$OUT/judged.jsonl" -o "$OUT/report" --title "relative_covariance verification: full-size pilot"
 echo "judged: $OUT/judged.jsonl (log judge.log); report: $OUT/report; assessment: $OUT/resource_assessment.tsv"

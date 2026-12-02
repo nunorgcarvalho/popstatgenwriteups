@@ -105,12 +105,16 @@ def pilot_figures(config_path: str) -> dict:
         plan_class[d.name] = PLAN_CLASS_ALIAS.get(m.group(1), m.group(1)) if m else None
     conn = sqlite3.connect(f"file:{registry_path(cfg)}?mode=ro", uri=True)
     conn.row_factory = sqlite3.Row
+    # the founder-redraw measures and their parents (the redrawn population and its traits)
+    founder = set(FOUNDER_NODES)
+    for nid in FOUNDER_NODES:
+        founder |= {r[0] for r in conn.execute("SELECT parent FROM edges WHERE child = ?", (nid,))}
     out: dict[tuple[str, str], dict] = {}
     for a in conn.execute("SELECT a.*, n.kind FROM attempts a JOIN nodes n ON n.id = a.node_id"):
         a = dict(a)
         c = plan_class.get(a["plan_id"])
         # the founder-redraw nodes ran first inside rm_redraw (plan_003): count them with their own class
-        if c == "rm_redraw" and a["node_id"] in FOUNDER_NODES:
+        if c == "rm_redraw" and a["node_id"] in founder:
             c = "rm_founder"
         f = out.setdefault((c, a["kind"]), {"n": 0, "time_min": None, "ram_gb": None, "ram_source": None,
                                             "timeouts_at_min": []})
