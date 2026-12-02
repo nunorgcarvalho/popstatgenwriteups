@@ -386,6 +386,9 @@
     value about 0). Both list rm, the sweep's scenario. Not targets: eq:var-x/exact (exact in
     N_e) and eq:additive-variance-effects/M-sigma2 (a moment over effect redraws, replicate level
     `traits`).
+    The driver 1/(2 N_e) is N_e as in Random-mates-unrelated (provisional): baseline=0, in the
+    parents' generation (the symbol's own `on`, generation 3 of rm's four; a sweep driver takes
+    no `on_symbol`).
 
 - box: Random-mates-unrelated
   justifies: [Unrelated-mates]
@@ -410,6 +413,11 @@
     p_k q_k) and its justification (the mean realized inbreeding coefficient). It shows that
     Random-mating suffices for Unrelated-mates; under assortative mating it stays in force but is
     not what the text relies on (D-0033).
+    N_e (provisional, task-20261201-204333): the error scales 1/(2 N_e) stand for E[f] of the
+    measured generation, and the document's N_e is IBD since t_B in the parents' generation
+    (L1186-1196), so N_e is measured there (`on_symbol`, generation -2, the one before the last)
+    with the baseline of the symbol's binding (baseline=0, the founders; the user is to confirm
+    that t_B is the founders for the rm-family scenarios).
 
 - box: GE-joint-indep-within
   checks:
