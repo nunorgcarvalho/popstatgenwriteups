@@ -50,7 +50,8 @@ records     $OUT/judged.jsonl: psgs check judge (frozen psgs a1aec6a) of the run
 Built by verification/full/judge_job.sh on $(date +%Y-%m-%d).
 EOT
 echo "[$(date +%T)] compare with the pilot"
-python "$HERE/../pilot/compare_verdicts.py" "$OUT/judged.jsonl" "$PILOT_JUDGED" --json "$OUT/compare_pilot.json" > "$OUT/compare_pilot.txt" 2>&1 || true
+{ echo "NOTE: written by pilot/compare_verdicts.py called as (full, pilot): read 'toy' as the pilot and 'pilot' as the full run."; echo
+  python "$HERE/../pilot/compare_verdicts.py" "$OUT/judged.jsonl" "$PILOT_JUDGED" --json "$OUT/compare_pilot.json" 2>&1; } > "$OUT/compare_pilot.txt" || true
 python - "$OUT/judged.jsonl" <<'PY'
 import json, sys
 from collections import Counter
