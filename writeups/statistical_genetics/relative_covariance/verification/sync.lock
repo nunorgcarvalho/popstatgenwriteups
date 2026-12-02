@@ -1348,8 +1348,8 @@
         "scope_as_of"
       ]
     },
-    "section_end:sec:am": {
-      "digest": "850ad532211a1ef5",
+    "section_end:sec:am-dynamics": {
+      "digest": "cc96e119042fc2a4",
       "roles": [
         "end"
       ]
@@ -1582,7 +1582,7 @@
     "label:eq:D-eq-gametic",
     "label:eq:D-eq",
     "label:eq:covx-eq",
-    "section_end:sec:am",
+    "section_end:sec:am-dynamics",
     "label:fig:path-diagram-example",
     "label:eq:copath-mu",
     "label:eq:ram",

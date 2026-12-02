@@ -962,15 +962,20 @@
 - implicit: I14
   quote: 'Throughout this section, assume all quantities are their expectations conditioned on'
   statement: >-
-    Every quantity of the section is its expectation given the pedigree P and the effect sizes
-    beta, averaged over genotypes, environments and transmissions.
-  ends: {until: {section_end: 'sec:am'}}
-  provisional: >-
-    V17: "this section" is read as all of sec:am (the subsection it sits in is sec:am-dynamics);
-    either way the checks read moments within one population (convention section3_expectation).
+    Every quantity of the dynamics subsection (sec:am-dynamics), which relies on path analysis, is
+    its expectation given the pedigree P and the effect sizes beta, averaged over genotypes,
+    environments and transmissions.
+  ends: {until: {section_end: 'sec:am-dynamics'}}
   checks:
     path_model: assumed
   note: >-
+    Decided (D-0057, V17): "this section" is the subsection that relies on path analysis,
+    sec:am-dynamics (the sentence sits in it), not all of sec:am. Path analysis gives the pedigree
+    and the effect sizes, not the genotypes or the transmission, so the path-analysis results
+    condition on the pedigree P and beta and average over genotypes, environments and transmission
+    states. The later subsections of sec:am are not covered by this sentence; what they condition
+    on is for the document to say there. Either way the checks read moments within one population
+    (convention section3_expectation).
     A reading, not a check (inventory 6.3.4): in one simulated population beta is fixed (psgs draws
     effects once per trait), and a moment over the individuals, or the pairs of a named relation,
     of one generation averages over genotypes, environments and transmissions; "given P" is the

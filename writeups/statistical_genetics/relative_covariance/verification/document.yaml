@@ -28,10 +28,12 @@ conventions:
                                   # generation_origin); option b keeps a random-mating burn-in
   approx_after_approximation: approx  # V20, C10: a display that follows from Uniform-inflation or
                                       # VA-inflation but writes `=` is judged as `≈`
-  section3_expectation: within_population  # V17: "Throughout this section, assume all quantities
-                                           # are their expectations conditioned on P and beta"
-                                           # (implicit I14, scoped to the end of sec:am); read as
-                                           # moments over the individuals of one population
+  section3_expectation: within_population  # V17, decided (D-0057): "Throughout this section, assume
+                                           # all quantities are their expectations conditioned on
+                                           # P and beta" (implicit I14) holds in the AM-dynamics
+                                           # subsection that relies on path analysis (sec:am-dynamics),
+                                           # not all of sec:am; read as moments over the individuals
+                                           # of one population
 
 # D-0032: exact claims beyond 2% of the prediction, predicted zeros beyond 0.01 absolute,
 # approximations beyond 5%, decisions at 3 standard errors. Any entry may override.
