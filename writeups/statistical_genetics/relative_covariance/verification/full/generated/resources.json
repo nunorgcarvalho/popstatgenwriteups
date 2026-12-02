@@ -1,0 +1,622 @@
+{
+ "studies": {
+  "amrm_core": 6,
+  "light": 32,
+  "relrm": 6,
+  "relrmuk": 6,
+  "rm_core": 6,
+  "rm_founder": 24,
+  "rm_redraw": 594,
+  "rm_sweep": 70,
+  "amrm_sweep": 36
+ },
+ "studies_total": 780,
+ "nodes": {
+  "amrm_core/measure": 6,
+  "amrm_core/population": 6,
+  "amrm_sweep/measure": 36,
+  "amrm_sweep/population": 32,
+  "light/measure": 32,
+  "light/population": 32,
+  "light/traits": 20,
+  "relrm/measure": 6,
+  "relrm/population": 6,
+  "relrm/traits": 6,
+  "relrmuk/measure": 6,
+  "relrmuk/population": 6,
+  "relrmuk/traits": 6,
+  "rm_core/measure": 6,
+  "rm_core/population": 6,
+  "rm_core/traits": 6,
+  "rm_founder/measure": 24,
+  "rm_founder/population": 24,
+  "rm_founder/traits": 24,
+  "rm_redraw/measure": 594,
+  "rm_redraw/traits": 594,
+  "rm_sweep/measure": 70,
+  "rm_sweep/population": 64,
+  "rm_sweep/traits": 64
+ },
+ "classes": {
+  "light": {
+   "population": {
+    "nodes": 32,
+    "nodes_per_task": 6,
+    "tasks": 6,
+    "figure_node_min": 0.168,
+    "figure_source": "pilot",
+    "figure_peak_gb": 0.5,
+    "peak_source": "run_plan",
+    "allocated_min": 15,
+    "allocated_gb": 4,
+    "margin_time": 14.91,
+    "margin_ram": 8.0,
+    "ceiling_min": 540,
+    "block": {
+     "time_minutes": 2.0,
+     "ram_gb": 3.2,
+     "cpus": 1
+    },
+    "expected_cpu_h": 0.08945221794976128,
+    "likely_cpu_h": 0.08945221794976128,
+    "cap_cpu_h": 1.5
+   },
+   "traits": {
+    "nodes": 20,
+    "nodes_per_task": 6,
+    "tasks": 4,
+    "figure_node_min": 0.043,
+    "figure_source": "pilot",
+    "figure_peak_gb": 0.2,
+    "peak_source": "run_plan",
+    "allocated_min": 15,
+    "allocated_gb": 4,
+    "margin_time": 58.55,
+    "margin_ram": 20.0,
+    "ceiling_min": 540,
+    "block": {
+     "time_minutes": 2.0,
+     "ram_gb": 3.2,
+     "cpus": 1
+    },
+    "expected_cpu_h": 0.014232865969340007,
+    "likely_cpu_h": 0.014232865969340007,
+    "cap_cpu_h": 1.0
+   },
+   "measure": {
+    "nodes": 32,
+    "nodes_per_task": 6,
+    "tasks": 6,
+    "figure_node_min": 1.253,
+    "figure_source": "pilot",
+    "figure_peak_gb": 1.0,
+    "peak_source": "run_plan",
+    "allocated_min": 30,
+    "allocated_gb": 4,
+    "margin_time": 3.99,
+    "margin_ram": 4.0,
+    "ceiling_min": 540,
+    "block": {
+     "time_minutes": 2.1,
+     "ram_gb": 3.2,
+     "cpus": 1
+    },
+    "expected_cpu_h": 0.6680739360385471,
+    "likely_cpu_h": 0.6680739360385471,
+    "cap_cpu_h": 3.0
+   }
+  },
+  "rm_core": {
+   "population": {
+    "nodes": 6,
+    "nodes_per_task": 1,
+    "tasks": 6,
+    "figure_node_min": 0.106,
+    "figure_source": "pilot",
+    "figure_peak_gb": 0.7,
+    "peak_source": "run_plan",
+    "allocated_min": 15,
+    "allocated_gb": 4,
+    "margin_time": 140.9,
+    "margin_ram": 5.71,
+    "ceiling_min": 540,
+    "block": {
+     "time_minutes": 12.0,
+     "ram_gb": 3.2,
+     "cpus": 1
+    },
+    "expected_cpu_h": 0.010645946264266966,
+    "likely_cpu_h": 0.010645946264266966,
+    "cap_cpu_h": 1.5
+   },
+   "traits": {
+    "nodes": 6,
+    "nodes_per_task": 1,
+    "tasks": 6,
+    "figure_node_min": 0.069,
+    "figure_source": "pilot",
+    "figure_peak_gb": 0.9,
+    "peak_source": "run_plan",
+    "allocated_min": 15,
+    "allocated_gb": 4,
+    "margin_time": 218.3,
+    "margin_ram": 4.44,
+    "ceiling_min": 540,
+    "block": {
+     "time_minutes": 12.0,
+     "ram_gb": 3.2,
+     "cpus": 1
+    },
+    "expected_cpu_h": 0.006871247291564941,
+    "likely_cpu_h": 0.006871247291564941,
+    "cap_cpu_h": 1.5
+   },
+   "measure": {
+    "nodes": 6,
+    "nodes_per_task": 1,
+    "tasks": 6,
+    "figure_node_min": 98.189,
+    "figure_source": "pilot",
+    "figure_peak_gb": 1.427,
+    "peak_source": "slurm",
+    "allocated_min": 240,
+    "allocated_gb": 4,
+    "margin_time": 2.44,
+    "margin_ram": 2.8,
+    "ceiling_min": 540,
+    "block": {
+     "time_minutes": 157.2,
+     "ram_gb": 3.2,
+     "cpus": 1
+    },
+    "expected_cpu_h": 9.818898957173028,
+    "likely_cpu_h": 9.818898957173028,
+    "cap_cpu_h": 24.0
+   }
+  },
+  "rm_redraw": {
+   "traits": {
+    "nodes": 594,
+    "nodes_per_task": 35,
+    "tasks": 17,
+    "figure_node_min": 0.087,
+    "figure_source": "pilot",
+    "figure_peak_gb": 0.9,
+    "peak_source": "run_plan",
+    "allocated_min": 15,
+    "allocated_gb": 4,
+    "margin_time": 4.93,
+    "margin_ram": 4.44,
+    "ceiling_min": 540,
+    "block": {
+     "time_minutes": 0.4,
+     "ram_gb": 3.2,
+     "cpus": 1
+    },
+    "expected_cpu_h": 0.8599003994464874,
+    "likely_cpu_h": 0.8599003994464874,
+    "cap_cpu_h": 4.25
+   },
+   "measure": {
+    "nodes": 594,
+    "nodes_per_task": 35,
+    "tasks": 17,
+    "figure_node_min": 0.796,
+    "figure_source": "pilot",
+    "figure_peak_gb": 0.9,
+    "peak_source": "run_plan",
+    "allocated_min": 60,
+    "allocated_gb": 4,
+    "margin_time": 2.15,
+    "margin_ram": 4.44,
+    "ceiling_min": 540,
+    "block": {
+     "time_minutes": 1.3,
+     "ram_gb": 3.2,
+     "cpus": 1
+    },
+    "expected_cpu_h": 7.882583198547363,
+    "likely_cpu_h": 7.882583198547363,
+    "cap_cpu_h": 17.0
+   }
+  },
+  "rm_founder": {
+   "population": {
+    "nodes": 24,
+    "nodes_per_task": 1,
+    "tasks": 24,
+    "figure_node_min": 0.138,
+    "figure_source": "pilot",
+    "figure_peak_gb": 1.2,
+    "peak_source": "run_plan",
+    "allocated_min": 15,
+    "allocated_gb": 4,
+    "margin_time": 108.59,
+    "margin_ram": 3.33,
+    "ceiling_min": 540,
+    "block": {
+     "time_minutes": 12.0,
+     "ram_gb": 3.2,
+     "cpus": 1
+    },
+    "expected_cpu_h": 0.055251720746358236,
+    "likely_cpu_h": 0.055251720746358236,
+    "cap_cpu_h": 6.0
+   },
+   "traits": {
+    "nodes": 24,
+    "nodes_per_task": 1,
+    "tasks": 24,
+    "figure_node_min": 0.069,
+    "figure_source": "pilot",
+    "figure_peak_gb": 0.9,
+    "peak_source": "run_plan",
+    "allocated_min": 15,
+    "allocated_gb": 4,
+    "margin_time": 216.4,
+    "margin_ram": 4.44,
+    "ceiling_min": 540,
+    "block": {
+     "time_minutes": 12.0,
+     "ram_gb": 3.2,
+     "cpus": 1
+    },
+    "expected_cpu_h": 0.027725858688354494,
+    "likely_cpu_h": 0.027725858688354494,
+    "cap_cpu_h": 6.0
+   },
+   "measure": {
+    "nodes": 24,
+    "nodes_per_task": 1,
+    "tasks": 24,
+    "figure_node_min": 66.492,
+    "figure_source": "pilot",
+    "figure_peak_gb": 1.043,
+    "peak_source": "worker",
+    "allocated_min": 180,
+    "allocated_gb": 4,
+    "margin_time": 2.71,
+    "margin_ram": 3.84,
+    "ceiling_min": 540,
+    "block": {
+     "time_minutes": 106.4,
+     "ram_gb": 3.2,
+     "cpus": 1
+    },
+    "expected_cpu_h": 26.596697196960452,
+    "likely_cpu_h": 13.298348598480226,
+    "cap_cpu_h": 72.0
+   }
+  },
+  "rm_sweep": {
+   "population": {
+    "nodes": 64,
+    "nodes_per_task": 6,
+    "tasks": 11,
+    "figure_node_min": 0.036,
+    "figure_source": "pilot",
+    "figure_peak_gb": 0.7,
+    "peak_source": "run_plan",
+    "allocated_min": 15,
+    "allocated_gb": 4,
+    "margin_time": 69.34,
+    "margin_ram": 5.71,
+    "ceiling_min": 540,
+    "block": {
+     "time_minutes": 2.0,
+     "ram_gb": 3.2,
+     "cpus": 1
+    },
+    "expected_cpu_h": 0.038459358215332036,
+    "likely_cpu_h": 0.038459358215332036,
+    "cap_cpu_h": 2.75
+   },
+   "traits": {
+    "nodes": 64,
+    "nodes_per_task": 6,
+    "tasks": 11,
+    "figure_node_min": 0.018,
+    "figure_source": "pilot",
+    "figure_peak_gb": 0.9,
+    "peak_source": "run_plan",
+    "allocated_min": 15,
+    "allocated_gb": 4,
+    "margin_time": 137.93,
+    "margin_ram": 4.44,
+    "ceiling_min": 540,
+    "block": {
+     "time_minutes": 2.0,
+     "ram_gb": 3.2,
+     "cpus": 1
+    },
+    "expected_cpu_h": 0.01933397928873698,
+    "likely_cpu_h": 0.01933397928873698,
+    "cap_cpu_h": 2.75
+   },
+   "measure": {
+    "nodes": 70,
+    "nodes_per_task": 6,
+    "tasks": 12,
+    "figure_node_min": 2.042,
+    "figure_source": "pilot",
+    "figure_peak_gb": 1.245,
+    "peak_source": "slurm",
+    "allocated_min": 30,
+    "allocated_gb": 4,
+    "margin_time": 2.45,
+    "margin_ram": 3.21,
+    "ceiling_min": 540,
+    "block": {
+     "time_minutes": 3.3,
+     "ram_gb": 3.2,
+     "cpus": 1
+    },
+    "expected_cpu_h": 2.3822895652718015,
+    "likely_cpu_h": 2.3822895652718015,
+    "cap_cpu_h": 6.0
+   }
+  },
+  "amrm_core": {
+   "population": {
+    "nodes": 6,
+    "nodes_per_task": 1,
+    "tasks": 6,
+    "figure_node_min": 0.533,
+    "figure_source": "pilot",
+    "figure_peak_gb": 2.3,
+    "peak_source": "run_plan",
+    "allocated_min": 15,
+    "allocated_gb": 8,
+    "margin_time": 28.14,
+    "margin_ram": 3.48,
+    "ceiling_min": 540,
+    "block": {
+     "time_minutes": 12.0,
+     "ram_gb": 3.68,
+     "cpus": 1
+    },
+    "expected_cpu_h": 0.053310352563858035,
+    "likely_cpu_h": 0.053310352563858035,
+    "cap_cpu_h": 1.5
+   },
+   "measure": {
+    "nodes": 6,
+    "nodes_per_task": 1,
+    "tasks": 6,
+    "figure_node_min": 75.0,
+    "figure_source": "profile 61501230",
+    "figure_peak_gb": 3.218,
+    "peak_source": "slurm",
+    "allocated_min": 180,
+    "allocated_gb": 8,
+    "margin_time": 2.4,
+    "margin_ram": 2.49,
+    "ceiling_min": 720,
+    "block": {
+     "time_minutes": 120.0,
+     "ram_gb": 5.15,
+     "cpus": 1
+    },
+    "expected_cpu_h": 7.5,
+    "likely_cpu_h": 5.385,
+    "cap_cpu_h": 18.0
+   }
+  },
+  "amrm_sweep": {
+   "population": {
+    "nodes": 32,
+    "nodes_per_task": 6,
+    "tasks": 6,
+    "figure_node_min": 0.381,
+    "figure_source": "pilot",
+    "figure_peak_gb": 2.3,
+    "peak_source": "run_plan",
+    "allocated_min": 15,
+    "allocated_gb": 8,
+    "margin_time": 6.56,
+    "margin_ram": 3.48,
+    "ceiling_min": 540,
+    "block": {
+     "time_minutes": 2.0,
+     "ram_gb": 3.68,
+     "cpus": 1
+    },
+    "expected_cpu_h": 0.20314494874742295,
+    "likely_cpu_h": 0.20314494874742295,
+    "cap_cpu_h": 1.5
+   },
+   "measure": {
+    "nodes": 36,
+    "nodes_per_task": 6,
+    "tasks": 6,
+    "figure_node_min": 0.226,
+    "figure_source": "pilot",
+    "figure_peak_gb": 2.3,
+    "peak_source": "run_plan",
+    "allocated_min": 15,
+    "allocated_gb": 8,
+    "margin_time": 11.07,
+    "margin_ram": 3.48,
+    "ceiling_min": 540,
+    "block": {
+     "time_minutes": 2.0,
+     "ram_gb": 3.68,
+     "cpus": 1
+    },
+    "expected_cpu_h": 0.13554231882095336,
+    "likely_cpu_h": 0.13554231882095336,
+    "cap_cpu_h": 1.5
+   }
+  },
+  "relrm": {
+   "population": {
+    "nodes": 6,
+    "nodes_per_task": 1,
+    "tasks": 6,
+    "figure_node_min": 0.127,
+    "figure_source": "pilot",
+    "figure_peak_gb": 0.8,
+    "peak_source": "run_plan",
+    "allocated_min": 15,
+    "allocated_gb": 4,
+    "margin_time": 118.49,
+    "margin_ram": 5.0,
+    "ceiling_min": 540,
+    "block": {
+     "time_minutes": 12.0,
+     "ram_gb": 3.2,
+     "cpus": 1
+    },
+    "expected_cpu_h": 0.012659272352854412,
+    "likely_cpu_h": 0.012659272352854412,
+    "cap_cpu_h": 1.5
+   },
+   "traits": {
+    "nodes": 6,
+    "nodes_per_task": 1,
+    "tasks": 6,
+    "figure_node_min": 0.089,
+    "figure_source": "pilot",
+    "figure_peak_gb": 0.9,
+    "peak_source": "run_plan",
+    "allocated_min": 15,
+    "allocated_gb": 4,
+    "margin_time": 169.33,
+    "margin_ram": 4.44,
+    "ceiling_min": 540,
+    "block": {
+     "time_minutes": 12.0,
+     "ram_gb": 3.2,
+     "cpus": 1
+    },
+    "expected_cpu_h": 0.008858606815338137,
+    "likely_cpu_h": 0.008858606815338137,
+    "cap_cpu_h": 1.5
+   },
+   "measure": {
+    "nodes": 6,
+    "nodes_per_task": 1,
+    "tasks": 6,
+    "figure_node_min": 82.609,
+    "figure_source": "pilot",
+    "figure_peak_gb": 1.984,
+    "peak_source": "slurm",
+    "allocated_min": 180,
+    "allocated_gb": 4,
+    "margin_time": 2.18,
+    "margin_ram": 2.02,
+    "ceiling_min": 540,
+    "block": {
+     "time_minutes": 132.2,
+     "ram_gb": 3.2,
+     "cpus": 1
+    },
+    "expected_cpu_h": 8.260947842995327,
+    "likely_cpu_h": 8.260947842995327,
+    "cap_cpu_h": 18.0
+   }
+  },
+  "relrmuk": {
+   "population": {
+    "nodes": 6,
+    "nodes_per_task": 1,
+    "tasks": 6,
+    "figure_node_min": 0.127,
+    "figure_source": "pilot",
+    "figure_peak_gb": 0.8,
+    "peak_source": "run_plan",
+    "allocated_min": 15,
+    "allocated_gb": 4,
+    "margin_time": 117.93,
+    "margin_ram": 5.0,
+    "ceiling_min": 540,
+    "block": {
+     "time_minutes": 12.0,
+     "ram_gb": 3.2,
+     "cpus": 1
+    },
+    "expected_cpu_h": 0.01271938681602478,
+    "likely_cpu_h": 0.01271938681602478,
+    "cap_cpu_h": 1.5
+   },
+   "traits": {
+    "nodes": 6,
+    "nodes_per_task": 1,
+    "tasks": 6,
+    "figure_node_min": 0.089,
+    "figure_source": "pilot",
+    "figure_peak_gb": 0.9,
+    "peak_source": "run_plan",
+    "allocated_min": 15,
+    "allocated_gb": 4,
+    "margin_time": 168.78,
+    "margin_ram": 4.44,
+    "ceiling_min": 540,
+    "block": {
+     "time_minutes": 12.0,
+     "ram_gb": 3.2,
+     "cpus": 1
+    },
+    "expected_cpu_h": 0.008887502352396647,
+    "likely_cpu_h": 0.008887502352396647,
+    "cap_cpu_h": 1.5
+   },
+   "measure": {
+    "nodes": 6,
+    "nodes_per_task": 1,
+    "tasks": 6,
+    "figure_node_min": 207.934,
+    "figure_source": "pilot",
+    "figure_peak_gb": 2.279,
+    "peak_source": "slurm",
+    "allocated_min": 420,
+    "allocated_gb": 8,
+    "margin_time": 2.02,
+    "margin_ram": 3.51,
+    "ceiling_min": 540,
+    "block": {
+     "time_minutes": 332.7,
+     "ram_gb": 3.65,
+     "cpus": 1
+    },
+    "expected_cpu_h": 20.793435700734456,
+    "likely_cpu_h": 20.793435700734456,
+    "cap_cpu_h": 42.0
+   }
+  }
+ },
+ "max_job_time_minutes": {
+  "light": 540,
+  "rm_core": 540,
+  "rm_redraw": 540,
+  "rm_founder": 540,
+  "rm_sweep": 540,
+  "amrm_core": 540,
+  "amrm_sweep": 540,
+  "relrm": 540,
+  "relrmuk": 540
+ },
+ "max_nodes_per_group": {
+  "light": 6,
+  "rm_core": 1,
+  "rm_redraw": 35,
+  "rm_founder": 1,
+  "rm_sweep": 6,
+  "amrm_core": 1,
+  "amrm_sweep": 6,
+  "relrm": 1,
+  "relrmuk": 1
+ },
+ "tasks": 234,
+ "expected_cpu_hours": 85.5,
+ "likely_cpu_hours": 70.0,
+ "cap_cpu_hours": 237.8,
+ "longest_chain_min": 208.2,
+ "longest_task": {
+  "class": "relrmuk",
+  "min": 207.9
+ },
+ "max_allocated_min": 420,
+ "max_allocated_gb": 8,
+ "rule": "allocation per task >= 2x (nodes per task x figure), at least 15 min and 4 GB, at most 540 min and 128 GB (D-0052: amrm_core/measure up to 720 min only if needed); figure = pilot's largest succeeded node time and trusted peak, except amrm_core/measure from the 010133 profile; block = per-node need / 1.25"
+}

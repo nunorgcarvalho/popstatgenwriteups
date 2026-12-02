@@ -1,0 +1,20 @@
+{
+ "light": {"select": [{"scenario":"screening_rm_uk"},{"scenario":"relatives_am"},{"scenario":"relatives_am_uk"}],
+  "group": 6, "note": "screening, relatives_am, relatives_am_uk (1 to 6 min each)"},
+ "rm_core": {"select": [{"scenario":"rm"}],
+  "group": 1, "note": "rm primary measures (pilot 98 min)"},
+ "rm_redraw": {"select": [{"scenario":"rm","draws":["trait_redraw"]}],
+  "group": 35, "note": "rm: 99 trait redraws per replicate (under a minute each)"},
+ "rm_founder": {"select": [{"scenario":"rm","draws":["founder_redraw"]}],
+  "group": 1, "note": "rm: 4 founder redraws per replicate (per-site close-family IBD requests, about 1 h each in the pilot)"},
+ "rm_sweep": {"select": [{"scenario":"rm","sweep":"Large-Ne.sensitivity"}],
+  "group": 6, "note": "rm Large-Ne sweep"},
+ "amrm_core": {"select": [{"scenario":"am_from_rm"}],
+  "group": 1, "note": "am_from_rm primary measures (pilot 306 min; profiled 75 min with the current plan, task-20261202-010133)"},
+ "amrm_sweep": {"select": [{"scenario":"am_from_rm","sweep":"Large-Me.sensitivity"},{"scenario":"am_from_rm","sweep":"Moderate-AM.sensitivity"}],
+  "group": 6, "note": "am_from_rm Large-Me and Moderate-AM sweeps"},
+ "relrm": {"select": [{"scenario":"relatives_rm"}],
+  "group": 1, "note": "relatives_rm (pilot 83 min)"},
+ "relrmuk": {"select": [{"scenario":"relatives_rm_uk"}],
+  "group": 1, "note": "relatives_rm_uk (pilot 208 min)"}
+}

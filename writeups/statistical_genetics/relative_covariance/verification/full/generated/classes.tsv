@@ -1,0 +1,10 @@
+class	studies	note
+light	32	screening, relatives_am, relatives_am_uk (1 to 6 min each)
+rm_core	6	rm primary measures (pilot 98 min)
+rm_redraw	594	rm: 99 trait redraws per replicate (under a minute each)
+rm_founder	24	rm: 4 founder redraws per replicate (per-site close-family IBD requests, about 1 h each in the pilot)
+rm_sweep	70	rm Large-Ne sweep
+amrm_core	6	am_from_rm primary measures (pilot 306 min; profiled 75 min with the current plan, task-20261202-010133)
+amrm_sweep	36	am_from_rm Large-Me and Moderate-AM sweeps
+relrm	6	relatives_rm (pilot 83 min)
+relrmuk	6	relatives_rm_uk (pilot 208 min)

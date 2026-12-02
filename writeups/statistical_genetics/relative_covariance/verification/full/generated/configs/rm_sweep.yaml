@@ -1,0 +1,56 @@
+project_name: psgw-full
+project_root: /n/scratch/users/n/nur479/psgw_full/project
+class: rm_sweep
+simulator:
+  script: unused.py
+  python_executable: python
+  arguments: {}
+randomness:
+  project_seed: 123456
+slurm:
+  partition: short
+  account: ''
+  cpus_per_task: 1
+  max_array_size: 1000
+  python_executable: /n/groups/price/nuno/.venv_py13/bin/python
+  setup: module load gcc/14.2.0 && export OMP_NUM_THREADS=1 PYTHONPATH=/n/scratch/users/n/nur479/wfull/psgs/src:/n/scratch/users/n/nur479/wfull/pathMgr/src:/n/scratch/users/n/nur479/wfull/falconer
+resources:
+  max_job_time_minutes: 540
+  max_nodes_per_group: 6
+  min_time_minutes: 15
+  default_time_minutes: 30
+  default_ram_gb: 4
+  min_ram_gb: 4
+  max_ram_gb: 128
+  safety_time_multiplier: 1.25
+  safety_ram_multiplier: 1.25
+  oom_retry_multiplier: 2.0
+  timeout_retry_multiplier: 2.0
+  kinds:
+    population:
+      time_minutes: 2.0
+      ram_gb: 3.2
+      cpus: 1
+    traits:
+      time_minutes: 2.0
+      ram_gb: 3.2
+      cpus: 1
+    measure:
+      time_minutes: 3.3
+      ram_gb: 3.2
+      cpus: 1
+retry:
+  max_attempts: 2
+  auto:
+  - not_started_due_to_group_failure
+  - failed_node
+paths:
+  manifests_dir: manifests
+  registry_dir: registry
+  nodes_dir: nodes
+  plans_dir: plans
+  logs_dir: logs
+  outputs_dir: outputs
+  pilot_sets_dir: pilot_sets
+  resource_models_dir: resource_models
+  state_dir: state
