@@ -617,7 +617,8 @@ claims:
     note: >-
       Restricted to the well-behaved pairs, as eq:kinship-well-behaved (L1046: "in a well-behaved
       pedigree"). psgs's d_deg follows the path-length definition eq:genetic-degree (not
-      -log2(pi_hat), which is d_deg_kinship, inventory C6), so this is a real check of the kinship
+      -log2(pi_hat), which is d_deg_kinship; C6 decided in D-0057: that is the general definition and
+      the path length its well-behaved special case), so this is a real check of the kinship
       formula against the path lengths, on well-behaved pairs. The textbook degrees per class
       (self 0, parent-offspring 1, ..., second cousins 5) are the same statement class by class.
 
@@ -1836,9 +1837,9 @@ claims:
     methods: [simulation]
     rests_on: [Primary-AM, I5, I15, Founder-equilibrium, Segregation, Independent-assortment]
     note: >-
-      Provisional (V19, V23). Column t = 1, row Var[x^{perp(u) (t+1)}_ik]: read as the residual of
-      generation t + 1 = 2 in terms of generation-1 quantities (V23: the row is labeled t+1 while
-      the caption says every column gives its generation's own value), that is 1/2 (p_k q_k -
+      Provisional (V19; V23 decided, D-0057). Column t = 1, row Var[x^{perp(u) (t+1)}_ik]: read as the residual of
+      generation t + 1 = 2 in terms of generation-1 quantities (V23, decided in D-0057: the row is
+      labeled t+1 while the caption says every column gives its generation's own value), that is 1/2 (p_k q_k -
       D^(1)_{k/k}). Maternal residual; the paternal one is the same by I6.
 
   - id: 'tab:am-recursion/V_A'
@@ -1880,17 +1881,17 @@ claims:
     methods: [simulation]
     rests_on: [GE-indep-within, Constant-fitness, Primary-AM, I5]
     note: >-
-      Provisional (V19, V23). Column t = 1, row rho_g^(t): rho_y h^2_(1), the generation-1 mates
-      (eq:rhog-t at t = 1). V23: the t <= 0 cell rho_y h^2_0 holds at t = 0 only.
+      Provisional (V19; V23 decided, D-0057). Column t = 1, row rho_g^(t): rho_y h^2_(1), the generation-1 mates
+      (eq:rhog-t at t = 1). V23 (decided, D-0057): the t <= 0 cell rho_y h^2_0 holds at t = 0 only.
 
   # ==========================================================================================
   # Section 3.5, Equilibrium (sec:am-equilibrium, 4bfcd8a). Provisional (V19). Every (eq) symbol is
   # the window mean of its (t) twin over am_from_rm's equilibrium window (t >= 12 in the full
-  # profile, V22, provisional; design 4.5), one value per replicate; the scenario adds a no-trend
+  # profile, V22, decided in D-0057; design 4.5), one value per replicate; the scenario adds a no-trend
   # check per quantity read at equilibrium. The escape-hatch claims give `on: {generation: eq}`
   # for their raw requests. rho_y, which carries its own generation letter, is read over the
   # window with `on_symbol`. Displays written `=` after VA-inflation or Uniform-inflation are judged
-  # as `≈` (V20, C10, provisional).
+  # as `≈` (V20, decided in D-0057; C10).
   # ==========================================================================================
   - label: 'eq:gamma-eq-quadratic'
     status: skip
@@ -1997,7 +1998,7 @@ claims:
     rests_on: [AM-equilibrium, Uniform-inflation]
     note: 'Provisional (V19).'
 
-  # R94, R95: written `=` after VA-inflation; judged as `≈` (V20, C10).
+  # R94, R95: written `=` after VA-inflation; judged as `≈` (V20, decided in D-0057; C10).
   - id: 'eq:hsq-eq'
     label: 'eq:hsq-eq'
     lhs: '\hsqeq'
@@ -2007,7 +2008,7 @@ claims:
     methods: [simulation]
     rests_on: [AM-equilibrium, VA-inflation, GE-indep-within, I8]
     note: >-
-      Provisional (V19, V20). Sides [0, last]. The first two equalities are exact, the rest follow
+      Provisional (V19; V20 decided, D-0057). Sides [0, last]. The first two equalities are exact, the rest follow
       from VA-inflation but are written `=` (C10); judged as `≈` (5%, VA-inflation's error scale).
 
   - label: 'eq:rhog-quadratic'
@@ -2025,7 +2026,7 @@ claims:
     methods: [simulation]
     rests_on: [AM-equilibrium, VA-inflation, Primary-AM, I5]
     note: >-
-      Provisional (V19, V20): written `=` after VA-inflation (C10), judged as `≈`. rho_y is the
+      Provisional (V19; V20 decided, D-0057): written `=` after VA-inflation (C10), judged as `≈`. rho_y is the
       measured mates' correlation (D-0009) averaged over the window; h^2_0 is the founders'.
 
   # R96-R98: site pairs at equilibrium.
@@ -2059,7 +2060,7 @@ claims:
     methods: [simulation]
     rests_on: [AM-equilibrium, Uniform-inflation, VA-inflation, Primary-AM, I5]
     note: >-
-      Provisional (V19, V20): its last two lines follow from VA-inflation but write `=` (C10), so
+      Provisional (V19; V20 decided, D-0057): its last two lines follow from VA-inflation but write `=` (C10), so
       judged as `≈`. Sides [0, last], a statement about site pairs, in its effect-weighted reduced
       form (design 5.8; escape hatch): the sum over l (l = k included, which the first line covers
       through eq:D-nongametic-recursion) of beta_l D^(eq)_{k/l}, psgs's D_nongametic_beta averaged
@@ -2078,7 +2079,7 @@ claims:
     methods: [simulation]
     rests_on: [AM-equilibrium, Uniform-inflation, VA-inflation]
     note: >-
-      Provisional (V19, V20): the second equality follows from VA-inflation but writes `=` (C10),
+      Provisional (V19; V20 decided, D-0057): the second equality follows from VA-inflation but writes `=` (C10),
       so judged as `≈`. Sides [0, last], a statement about site pairs (k != l), in its
       effect-weighted reduced form (design 5.8; escape hatch): sum_{l != k} beta_l Cov[x_ik, x_il]
       = Cov[x_ik, g_i] - beta_k Var[x_ik], averaged over the window, regressed over sites on

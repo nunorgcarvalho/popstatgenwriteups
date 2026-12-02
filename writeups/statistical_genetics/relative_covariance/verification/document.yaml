@@ -72,7 +72,10 @@ notes:
     Revoked for mate pairs (D-0034), provisionally (V18): at 4bfcd8a the sentence that said
     assortative mating breaks it is gone, and the entry anchors the revocation at the sentence that
     still states the mates' environmental covariance. The user indicated that the mates' ancestors
-    are likely meant too, which the entry does not yet say.
+    are likely meant too, which the entry does not yet say. D-0057 keeps the revocation provisional:
+    the author believes cross-individual independence fails for mates, lineal relatives, mates of
+    lineal relatives and so on, and may later state it as an approximation that is broken for mates
+    and parent-offspring pairs, after the accumulation under assortative mating is shown.
   Founder-equilibrium: >-
     psgs's founders are drawn independently per site and per allele, on an unlinked genome, so they
     are in Hardy-Weinberg and linkage equilibrium by construction (founders.in_equilibrium,

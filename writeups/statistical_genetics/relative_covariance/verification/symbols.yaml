@@ -792,9 +792,11 @@ symbols:
     note: >-
       psgs `d_deg` follows eq:genetic-degree: the coalescence-path length, minus 1 for full
       relatives, and infinity when unrelated. The kinship form, -log2(\widehat\pi_{ij}) (Appendix
-      A's general definition, C6), is psgs `d_deg_kinship`; bind it only where a claim means the
+      A's general definition, adopted as the general one in D-0057, C6), is psgs `d_deg_kinship`; bind it only where a claim means the
       kinship form. The two agree on well-behaved pedigrees (D-0033 makes that the whole
-      document's setting), which is what eq:kinship-degree and eq:degree-kinship check. A bare
+      document's setting), which is what eq:kinship-degree and eq:degree-kinship check; the
+      binding stays d_deg for that reason (D-0057 adopts the kinship form as the general
+      definition, which changes nothing here on well-behaved pedigrees). A bare
       \ddeg names no pair.
 
   - tex: '\widehat\pi_{ij}'
@@ -1003,7 +1005,7 @@ symbols:
     note: >-
       Mates' genetic correlation at equilibrium (sec:am-equilibrium, L1977-L2140): the binding of
       \rhogt averaged over the scenario's equilibrium window (design 4.5; am_from_rm, t >= 12 in the
-      full profile, V22, provisional). Each replicate's window mean is one value, and the scenario's
+      full profile, V22, decided in D-0057). Each replicate's window mean is one value, and the scenario's
       no-trend check of the window covers it.
 
   # S106 "convergence": a term (psgs values are fixed at birth).

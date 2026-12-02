@@ -93,14 +93,18 @@ mating" are revoked with `Random-mating`, provisionally (D-0034); random pairing
 males is random mating (D-0035); `g` is the value of the own genotype, dominance and gene-by-gene
 interaction included, and `e = y - g` (D-0038).
 
-The readings of the 4bfcd8a revision that the user has not ruled on yet (inventory V16 to V23) are
-written in as the inventory's defaults and marked `provisional` (assumption entries) or
-"Provisional" in the notes (claims): the document's `t = 0` is psgs's founder generation (V16);
-"this section" is all of Section 3 (V17); the revocations of the GE-independence boxes are
-anchored at the sentences that state the covariances (V18); Compounding and Equilibrium are
-unrevised (V19); `=` after an approximation is judged as `≈` (V20); `M_e >> 1` and moderate
-assortment are sweeps (V21); equilibrium from `t = 12` (V22); and the first column of
-`tab:am-recursion` (V23).
+The user decided the readings of the 4bfcd8a revision (inventory V16 to V23, C6) on 2026-12-02
+(D-0057): the document's `t = 0` is the founder generation, with assortment from the first mating
+(V16); the convention "expectations conditioned on the pedigree and the effect sizes" holds in the
+dynamics subsection that relies on path analysis, `sec:am-dynamics`, not all of `sec:am` (V17);
+`=` after an approximation is judged as `≈` (V20); `M_e >> 1` and moderate assortment are sweeps
+(V21); equilibrium from `t = 12` (V22); the first column of `tab:am-recursion` is read as the notes
+say (V23); and the appendix's `-log2(pi-hat)` is the general genetic degree (C6). Two stay
+`provisional` (assumption entries) or "Provisional" (claim notes) by that decision: the revocations
+of the cross-individual gene-environment boxes for mates and parent-offspring pairs (V18, with the
+author's view in the entries' notes) and the unrevised Compounding and Equilibrium sections (V19).
+The 14 `rests_on` lists rescoped at D-0038 are also still provisional, until the author reviews
+them with the document.
 
 ## What is not checked yet
 

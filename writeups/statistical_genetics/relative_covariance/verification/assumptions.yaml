@@ -103,6 +103,11 @@
     E1). Reading (a): keep D-0034's partial revocations, anchored at the sentences that now state
     the violating covariances, for mates (L1675, Cov[e_m, g_p]) and for parent-offspring pairs
     (L1787, Cov[e_m, g_i], E3), until the user writes explicit statements. Reading (b) drops them.
+    Decided (D-0057): keep (a), provisional.
+    Author's view (D-0057): the cross-individual gene-environment boxes are expected to fail for mates, lineal relatives, mates of lineal
+    relatives and so on, so the document may later state cross-individual gene-environment
+    independence as an approximation that is broken for mates and parent-offspring pairs, after the
+    accumulation under assortative mating is shown. The partial revocations stay provisional until then.
   note: >-
     Revoked for mates and, from L1787, for parent-offspring pairs (D-0034, provisionally under
     V18). Under assortative mating the correlation also reaches other relatives through the
@@ -121,6 +126,11 @@
     states Cov[e_m, e_p] = V_E^2 rho_y / V_Y^(0) for mates. Reading (a): the mates' partial
     revocation is anchored there until the user writes an explicit statement. No parent-offspring
     end: the text states none, and the offspring's e is drawn independently.
+    Decided (D-0057): keep (a), provisional.
+    Author's view (D-0057): the cross-individual gene-environment boxes are expected to fail for mates, lineal relatives, mates of lineal
+    relatives and so on, so the document may later state cross-individual gene-environment
+    independence as an approximation that is broken for mates and parent-offspring pairs, after the
+    accumulation under assortative mating is shown. The partial revocations stay provisional until then.
   checks:
     structural:
       - pairs: all
@@ -467,7 +477,12 @@
         rhs: {expr: '0'}
   provisional: >-
     V18, as GE-indep-across: the partial revocations for mates (L1675) and parent-offspring pairs
-    (L1787) are anchored at the sentences that state the covariances, until the user rules.
+    (L1787) are anchored at the sentences that state the covariances, until the user writes
+    explicit statements. Decided (D-0057): keep, provisional.
+    Author's view (D-0057): the cross-individual gene-environment boxes are expected to fail for mates, lineal relatives, mates of lineal
+    relatives and so on, so the document may later state cross-individual gene-environment
+    independence as an approximation that is broken for mates and parent-offspring pairs, after the
+    accumulation under assortative mating is shown. The partial revocations stay provisional until then.
   note: >-
     As GE-indep-across, at the level of each parental haplotype. Revoked for mates and, from
     L1787, parent-offspring pairs (D-0034, provisionally under V18); the same caveat about other
@@ -695,9 +710,10 @@
 
 - box: AM-equilibrium
   provisional: >-
-    V19: sec:am-equilibrium is marked unrevised (L1789). V22: a simulated population is taken to
-    be at equilibrium from t = 12 (theory: V_A within 0.4% of its equilibrium value at h^2_0 = 0.5,
-    r = 0.5); the related text's "six to ten generations" (R99) is a note, not a claim.
+    V19: sec:am-equilibrium is marked unrevised (L1789), and stays provisional by decision
+    (D-0057). V22, decided (D-0057): a simulated population is taken to be at equilibrium from
+    t = 12 (theory: V_A within 0.4% of its equilibrium value at h^2_0 = 0.5, r = 0.5); the related
+    text's "six to ten generations" (R99) is a note, not a claim.
   checks:
     equilibrium: true
     path_model: assumed
@@ -715,8 +731,9 @@
 - box: Large-Me
   justifies: [Uniform-inflation, VA-inflation]
   provisional: >-
-    V19 (sec:am-equilibrium unrevised) and V21: "M_e >> 1" has no threshold, so, as for Large-Ne
-    (V7), "large" is operational: above the number of sites at which Uniform-inflation and
+    V19 (sec:am-equilibrium unrevised; stays provisional, D-0057). V21, decided (D-0057):
+    "M_e >> 1" has no threshold, so, as for Large-Ne (V7), "large" is operational, by sensitivity
+    sweeps: above the number of sites at which Uniform-inflation and
     VA-inflation trip at the plan's tolerances.
   checks:
     path_model: assumed
@@ -742,9 +759,9 @@
 - box: Moderate-AM
   justifies: [Uniform-inflation, VA-inflation]
   provisional: >-
-    V19 (sec:am-equilibrium unrevised) and V21: "1 - rho_g^(eq) is not close to zero" has no
-    threshold; operational as the assortment strength at which Uniform-inflation and VA-inflation
-    trip.
+    V19 (sec:am-equilibrium unrevised; stays provisional, D-0057). V21, decided (D-0057):
+    "1 - rho_g^(eq) is not close to zero" has no threshold; operational, by a sensitivity sweep, as
+    the assortment strength at which Uniform-inflation and VA-inflation trip.
   checks:
     path_model: assumed
     derived:
@@ -805,7 +822,7 @@
         on: {generation: eq}
   note: >-
     Derived at equilibrium: V_A^(eq) against V_A^(0) / (1 - rho_g^(eq)), judged as `≈` (the box
-    writes `=`, C10, reading V20), with the stated relative error rho_g^(eq) / (2 (1 - rho_g^(eq))
+    writes `=`, C10, V20 decided in D-0057), with the stated relative error rho_g^(eq) / (2 (1 - rho_g^(eq))
     M_e) as error_scale, and the sign check the justification states: dropping the term overstates
     V_A^(eq), so the prediction exceeds the measurement. eq:VA-eq is this box's display and has no
     separate claim. V_A^(0) is the genic variance (V3, C5).
