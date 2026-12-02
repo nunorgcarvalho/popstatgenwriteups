@@ -23,10 +23,9 @@
 #   is the spec's var, 0.5, which is the genic V_A^(0) of D-0018 (document.yaml V_A0: genic). The
 #   one exception is rm, `calibrate: 'none'` (75a510f), because its `traits` level redraws the
 #   effects to measure their spread over draws (R35, R36, R38, R40), which a rescaled draw removes.
-#   Consequence (task-20261201-185132): the predicate effects.not_rescaled (b8d831b) makes
-#   Many-variants and Effects-second-moment-var-constant structurally violated in every genic
-#   scenario, so the claims at whose position they are in force run there as violation studies.
-#   Whether that predicate belongs on the boxes is open (see the note of Many-variants). The
+#   Genic calibration does not violate Many-variants or Effects-second-moment-var-constant: the
+#   effects.not_rescaled clause they carried (b8d831b) is removed (D-0051; see the note of
+#   Many-variants), so claims after those boxes are admissible in the genic scenarios. The
 #   components are named `additive` and `noise`, not psgs's defaults `A` and
 #   `E`, because a component named `A` would shadow the pair variable A (genotypic similarity)
 #   in an individual statistic;

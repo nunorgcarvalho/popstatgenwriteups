@@ -479,10 +479,7 @@
 - box: Effects-second-moment-var-constant
   justifies: [Many-variants]
   checks:
-    structural:
-      all:
-        - {named: effects.frequency_form}
-        - {named: effects.not_rescaled}
+    structural: {named: effects.frequency_form}
     path_model: assumed
     derived:
       - lhs: {expr: 'cov(log(beta**2), log(2*p*q); over=sites, sites=causal) / var(log(2*p*q); over=sites, sites=causal)'}
@@ -491,8 +488,8 @@
   note: >-
     The derived check is the slope of log beta_k^2 on log 2 p_k q_k across causal sites, against
     the spec's alpha. Its tolerance is absolute (0.1 in the exponent) because alpha may be 0.
-    Structural: effects.not_rescaled is violated in every `calibrate: genic` scenario (all but rm);
-    see the note of Many-variants for why that is open.
+    No effects.not_rescaled clause (D-0051): genic calibration does not break the box (see the
+    note of Many-variants).
 
 - box: Effects-second-moment-covar
   checks:
@@ -537,7 +534,6 @@
 
 - box: Many-variants
   checks:
-    structural: {named: effects.not_rescaled}
     path_model: assumed
     derived:
       - lhs: {expr: 'var(g)'}
@@ -551,16 +547,15 @@
     justification's prediction Var[V_A | X] / E[V_A | X]^2 = (kappa - 3 + 2 mean LD score) / M
     (result R40). Missing: effect redraws on fixed genomes (replicate level `traits`) and a
     kappa function.
-    Structural (effects.not_rescaled, b8d831b, from toy triage A item 11): violated in every
-    scenario with `calibrate: genic` (all but rm), by design, since a rescaled draw has no spread
-    of V_A over draws. Open point (task-20261201-185132): the box itself is not false there (at
-    alpha = -1 the genic draw keeps E[beta_k^2 | p_k] = (V/M) (2 p_k q_k)^-1 exactly, by the
-    exchangeability of the standardized draws, and V_A is closer to M sigma_beta^2 than in an
-    uncalibrated draw); only statements about the spread over draws (R40, run on rm) are. Because
-    a structural violation makes every claim at whose position the box is in force a violation
-    study, the pilot had 57 am_from_rm, 7 relatives_rm and 2 relatives_rm_uk claims judged as
-    violation studies for this reason alone. Keeping the predicate on R40's scenario only (rm is
-    calibrate none) would make them admissible.
+    No structural check (D-0051, the user's decision 2026-12-02): the effects.not_rescaled clause
+    (b8d831b, toy triage A item 11) is removed here and from Effects-second-moment-var-constant.
+    Genic calibration does not make the box false: at alpha = -1 the genic draw keeps
+    E[beta_k^2 | p_k] = (V/M) (2 p_k q_k)^-1 exactly, by the exchangeability of the standardized
+    draws, and V_A is closer to M sigma_beta^2 than in an uncalibrated draw. Only statements about
+    the spread of V_A over effect redraws (R40) need uncalibrated draws, and they run on rm, which
+    does not calibrate. With the clause, every claim at whose position the box is in force was a
+    violation study in every genic scenario (pilot: 57 am_from_rm, 7 relatives_rm and
+    2 relatives_rm_uk claims, task-20261201-185132).
 
 - box: Kinship-screened
   checks:
